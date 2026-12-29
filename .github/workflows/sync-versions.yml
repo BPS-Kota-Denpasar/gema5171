@@ -23,8 +23,10 @@ jobs:
             exit 1
           fi
           PAYLOAD=$(jq -n --arg s "$SYNC_WEBHOOK_SECRET" '{action: "syncAllFromGitHubWebhook", args: [$s]}')
-          RESP=$(curl -sSL -X POST "$GAS_API_URL" \
+          # Jangan pakai -X POST bersama -L agar curl mengubah redirect 302 GAS menjadi GET
+          RESP=$(curl -sSL \
             -H "Content-Type: text/plain;charset=utf-8" \
-            -d "$PAYLOAD")
+            -d "$PAYLOAD" \
+            "$GAS_API_URL")
           echo "GAS Response: $RESP"
           echo "$RESP" | grep -q '"ok":true'
