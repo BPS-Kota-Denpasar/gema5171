@@ -259,7 +259,7 @@ stateDiagram-v2
 | `AdminService.js` | Endpoint Panel Admin, sesi token, RBAC, CRUD master data, export/monitoring. | Backend GAS |
 | `WilkerstatService.js` | Pembacaan, cache berjenjang, dan validasi sheet `Master_Wilkerstat`. | Backend GAS |
 | `Config.js` | Konstanta sheet, cache bootstrap, hashing password, dan helper keamanan. | Backend GAS |
-| `Setup.js` | Inisialisasi idempoten Spreadsheet/Drive (`setupDatabase`) dan reset password darurat. | Backend GAS |
+| `Setup.js` | Inisialisasi idempoten Spreadsheet/Drive (`setupDatabase`), auto-sync PDF GitHub -> Drive (`syncDocsFromGitHubToDrive`, `installDocsSyncTrigger`), dan reset password darurat. | Backend GAS |
 | `AGENTS.md` / `SKILL.md` / `docs/` | Dokumentasi internal pengembang & panduan PDF User/Admin. | Lokal |
 
 ---
