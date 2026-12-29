@@ -1,169 +1,166 @@
-# GEMA-5171 : Generator dan Manajemen Laporan Perjalanan Dinas BPS Kota Denpasar
+<div align="center">
 
-Aplikasi Web App **BPS Kota Denpasar (5171)** dengan arsitektur **Frontend HTML di GitHub Pages** dan **Backend API di Google Apps Script** (terhubung ke **Google Sheets**, **Google Docs**, dan **Google Drive**) untuk membuat laporan perjalanan dinas (Perjadin) berformat PDF secara otomatis, lengkap dengan dukungan multi-kegiatan, form dinamis, wilayah kerja statistik berjenjang (`MasterWilkerstat`), kompresi foto di browser, pemantauan duplikat & hapus lengkap laporan, kontrol versi, serta Panel Admin dengan Role-Based Access Control (RBAC).
+# GEMA-5171
 
-> **URL Aplikasi (GitHub Pages)**
-> - **Portal Petugas:** `https://bps-kota-denpasar.github.io/gema5171/`
-> - **Form per Kegiatan:** `https://bps-kota-denpasar.github.io/gema5171/?kegiatan=<Kode_Kegiatan>`
-> - **Panel Admin:** `https://bps-kota-denpasar.github.io/gema5171/admin.html`
+### Generator dan Manajemen Laporan Perjalanan Dinas — BPS Kota Denpasar
+
+[![Live Portal](https://img.shields.io/badge/Live_Portal-GitHub_Pages-F37021?style=for-the-badge&logo=githubpages&logoColor=white)](https://bps-kota-denpasar.github.io/gema5171/)
+[![Panel Admin](https://img.shields.io/badge/Panel_Admin-RBAC_Protected-3730A3?style=for-the-badge&logo=shield&logoColor=white)](https://bps-kota-denpasar.github.io/gema5171/admin.html)
+[![Backend](https://img.shields.io/badge/Backend-Google_Apps_Script-4285F4?style=for-the-badge&logo=googleappsscript&logoColor=white)](https://github.com/BPS-Kota-Denpasar/gema5171)
+[![Database](https://img.shields.io/badge/Database-Google_Sheets-34A853?style=for-the-badge&logo=googlesheets&logoColor=white)](https://github.com/BPS-Kota-Denpasar/gema5171)
+[![Conventional Commits](https://img.shields.io/badge/Conventional_Commits-1.0.0-FE5196?style=for-the-badge&logo=conventionalcommits&logoColor=white)](https://www.conventionalcommits.org/)
+
+Aplikasi web **BPS Kota Denpasar (5171)** untuk pembuatan, pemantauan, dan pengelolaan laporan perjalanan dinas (Perjadin) berformat **PDF** secara otomatis — menggunakan arsitektur **Hybrid** (*Frontend statis di GitHub Pages* + *Backend API di Google Apps Script*).
+
+[Portal Petugas](https://bps-kota-denpasar.github.io/gema5171/) · [Panel Admin](https://bps-kota-denpasar.github.io/gema5171/admin.html) · [Riwayat Perubahan](VERSIONS.md)
+
+</div>
+
+---
+
+## Ringkasan Akses Cepat
+
+| Halaman | URL | Keterangan |
+| :--- | :--- | :--- |
+| **Portal Petugas** | `https://bps-kota-denpasar.github.io/gema5171/` | Pilih **Nama Petugas** → **Kegiatan** → **Formulir** atau **Daftar Perjalanan Dinas** |
+| **Form per Kegiatan** | `https://bps-kota-denpasar.github.io/gema5171/?kegiatan=<KODE>` | Akses langsung ke form kegiatan tertentu |
+| **Panel Admin** | `https://bps-kota-denpasar.github.io/gema5171/admin.html` | Manajemen kegiatan, form builder, petugas, monitoring, dan export Excel |
+| **Backend API** | `<GAS_WEB_APP_URL>/exec` | Endpoint `POST` JSON internal (dikonfigurasi di [`config-frontend.js`](config-frontend.js)) |
 
 ---
 
 ## Fitur Utama
 
-### 1. Portal Petugas & Form Pelaporan Dinamis (`index.html`)
-- **Portal & Header Berikon GEMA-5171**: Header selalu menampilkan ikon aplikasi **GEMA-5171**, nama aplikasi, dan subjudul instansi di halaman Portal maupun Form.
-- **Alur Pilih Nama -> Kegiatan -> Form**: Saat membuka URL utama, petugas memilih nama terlebih dahulu, lalu memilih salah satu kegiatan aktif (lengkap dengan info **Periode Pelaksanaan**), sehingga nama petugas otomatis terisi pada formulir.
-- **Form Dinamis & Master Wilkerstat**: Tampilan form menyesuaikan field yang dibutuhkan kegiatan (wajib: **Nama Petugas**, **Tanggal**, **Foto 1 & Foto 2**; sisanya mengikuti template Google Docs termasuk tipe `time`, `textarea`, `select`, `repeater`, dan `wilkerstat` 4 level).
-- **Pembatasan Rentang Tanggal Kegiatan**: Tanggal yang bisa dipilih dibatasi otomatis sesuai `Tanggal_Mulai` s.d. `Tanggal_Selesai` kegiatan (baik di datepicker Flatpickr maupun validasi server `Code.js`).
-- **Validasi 1 Petugas = 1 Laporan Per Tanggal (2 Langkah)**:
-  - **Langkah 1 (Saat Mengisi Form)**: Saat nama petugas dipilih, aplikasi otomatis memuat daftar tanggal terpakai via `getUsedDatesForPetugas`, menonaktifkan tanggal tersebut di datepicker Flatpickr, dan menampilkan peringatan inline merah jika tanggal sudah terisi.
-  - **Langkah 2 (Saat Submit / Server-Side)**: `processFormSubmission` memvalidasi ulang ke `Log_Submissions` sebelum upload file Drive dan kembali di dalam `LockService` penulisan untuk mencegah bentrok/race condition.
-- **URL Khusus Per Kegiatan**: Mendukung parameter `?kegiatan=<Kode_Kegiatan>` untuk membuka formulir kegiatan tertentu secara langsung (tetap tersedia tombol `<- Ganti Petugas / Kegiatan`).
-- **Desain Responsif (HP, Tablet, Laptop)**: Menyesuaikan tata letak secara otomatis untuk layar HP (`<= 640px`, input `16px` anti auto-zoom), Tablet (`641px–1024px`), dan Laptop (`> 1024px`).
-- **Wilkerstat Berjenjang 4 Level**: Dropdown pencarian berjenjang (`NMKEC` -> `NMDESA` -> `NMSLS` -> `IDSUBSLS`) dari sheet `MasterWilkerstat`, dilengkapi tombol segarkan dan fallback *Input Manual*.
-- **Kompresi Foto & Format PDF Rapi**: Foto dokumentasi dikompresi di browser sebelum diunggah, disisipkan ke Google Docs dengan menjaga konsistensi font/gaya sekitar, dan teks kapital/Wilkerstat otomatis dirapikan ke *Title Case* pada hasil PDF.
-- **Anti Double-Submit (Client + Server)**: Menggunakan `requestId` unik per sesi form, penguncian tombol submit, pengecekan idempotensi `CacheService` (`SUB_RESULT_` & `SUB_INFLIGHT_`), dan deduplikasi fingerprint konten (`SUB_FP_*`) agar laporan tidak ter-generate ganda.
+<table>
+  <tr>
+    <td width="50%" valign="top">
 
-### 2. Panel Admin (`admin.html` & `AdminService.js`)
-- **Akses**: Dibuka melalui `admin.html` atau tombol **Panel Admin** di pojok kanan atas halaman utama.
-- **RBAC Server-Side (Scoped Admin & Multi-Admin Assignment)**:
-  - `SUPERADMIN`: Akses penuh seluruh kegiatan, petugas (termasuk `ALL`), `App_Config`, `Master_Admin`, **Kontrol Versi Aplikasi**, pembersihan cache `MasterWilkerstat`, serta **memberikan akses kegiatan ke satu atau beberapa akun `ADMIN`** melalui checklist **Akses Admin Kegiatan** di modal Tambah/Edit Kegiatan.
-  - `ADMIN` *(Scoped per Kegiatan)*: Hanya dapat melihat dan mengelola **kegiatan yang diinput sendiri atau diberikan akses oleh `SUPERADMIN`** (`Master_Kegiatan.Created_By`), field & petugas kegiatan tersebut (tanpa `ALL`), laporan, rekap matriks, kalender monitoring, export Excel, dan riwayat penghapusan kegiatan miliknya.
-- **Input Kegiatan Sederhana & Generator Template "Open" Otomatis (2 Halaman)**:
-  - Input kegiatan cukup mengisi **Nama Kegiatan**, **Tanggal Mulai & Tanggal Selesai** (Plain Text `YYYY-MM-DD`), **Label Role Petugas** (opsional), dan **Mode Template** (`Generate Template Open Otomatis` atau `Template Google Docs Kustom`).
-  - `Kode_Kegiatan` dan `Sheet_Rekap` (`Rekap_<KODE>`) digenerate **otomatis oleh sistem** (read-only & terkunci saat edit). Kolom `Subjudul` sudah dihapus dan digabung ke `Nama Kegiatan`.
-  - Opsi **Sertakan field MasterWilkerstat (`IDSUBSLS`, `NMKEC`, `NMDESA`, `NMSLS`)** saat membuat kegiatan Open, serta tombol `+ Wilkerstat (4 Field)` di **Form Builder**.
-- **Pemantauan Data Laporan, Rekap Matriks, Kalender Monitoring, Export Excel `.xlsx` & Riwayat Penghapusan**:
-  - **Card KPI Dinamis**: 4 kartu KPI di tab Data Laporan otomatis berubah mengikuti filter dan sub-tab aktif.
-  - Tab **Data Laporan** memiliki 4 tampilan terpadu:
-    1. **Daftar Laporan**: Filter kegiatan, status duplikat (`EXACT` / `SAME_DAY`), pencarian teks, modal detail, hapus lengkap (PDF/foto ke Trash Drive + hapus baris `Log_Submissions` & `Rekap_<KODE>`), serta **Export Filter (Excel)** & **Export Semua (Excel)** berformat **native `.xlsx`** (styled, tanpa kolom duplikat, `IDSUBSLS` & tanggal berformat teks).
-    2. **Rekap Petugas × Tanggal**: Matriks monitoring aturan 1 tanggal = 1 perjalanan dinas dengan **multi-filter bulan lintas bulan**, **pembatasan tanggal sesuai periode kegiatan**, filter status (`Belum Melapor` / `Sudah Melapor` / `Ada Bentrok`), **pagination baris petugas & kolom tanggal (`10/20/50/Semua`)**, klik sel untuk detail PDF, serta **Export Matriks (Excel)**.
-    3. **Kalender Monitoring**: Kalender bulanan dengan **multi-filter bulan**, filter **Kegiatan**, **Petugas**, **Status Tanggal**, dan **Status Petugas Detail** (`Sudah Melapor` / `Belum Melapor`). Tanggal **sudah diambil** berwarna **merah**, **kosong** berwarna **hijau**, di luar periode **abu-abu**.
-    4. **Riwayat Penghapusan (`Log_Penghapusan`)**: Mencatat otomatis siapa yang menghapus (ID, Nama, Email, Role), kapan, laporan apa, **Alasan Penghapusan**, serta jumlah file Drive/baris rekap terdampak, lengkap dengan filter & **Export Riwayat (Excel)**.
-- **Kontrol Versi Aplikasi (Version Control)**:
-  - Badge versi di topbar dan kartu **Kontrol Versi Aplikasi** pada tab *Pengaturan & Akun* memungkinkan `ADMIN`/`SUPERADMIN` merilis nomor versi, channel (`Production`, `Staging`, `Beta`, `Hotfix`), dan catatan perubahan (*changelog*) dengan riwayat rilis tersimpan di `App_Config`.
-- **Salin URL Per Kegiatan**: Tersedia tombol **Form / Buka Form** dan **Salin URL** di Dashboard dan Master Kegiatan.
-- **Form Builder & Scanner Docs**: Memindai placeholder `{{nama_key}}` pada Body, Tabel, Header, dan Footer template Google Docs untuk didaftarkan ke `Form_Fields`.
-- **Tampilan Tabel Responsif**: Pada layar HP, seluruh tabel admin otomatis tampil dalam mode kartu bertumpuk (`.responsive-table`).
+### Portal & Form Petugas (`index.html`)
+- **Alur Cepat**: Pilih **Nama Petugas → Kegiatan → Form**, lengkap dengan pencarian & pagination otomatis.
+- **Daftar Perjalanan Dinas**: Ringkasan pill, filter kegiatan/bulan, accordion per bulan, tautan PDF, dan **Edit / Input Ulang** (`SELF_EDIT`).
+- **Validasi 1 Petugas = 1 Laporan/Tanggal (2 Langkah)**: Nonaktifkan tanggal terpakai di Flatpickr + verifikasi ulang server sebelum upload & di dalam `LockService`.
+- **Wilkerstat 4 Level**: Cascade `NMKEC → NMDESA → NMSLS → IDSUBSLS` dari `MasterWilkerstat` + mode *Input Manual*.
+- **Kompresi Foto & PDF Rapi**: Kompresi foto di browser, font Google Docs terjaga, dan *Title Case* otomatis.
+- **Anti Double-Submit**: `requestId` unik, kunci tombol submit, dan deduplikasi cache di server.
 
-### 3. Keamanan Sistem
-- Hashing password `v2$` (*per-user salt* + 1000 iterasi HMAC-SHA256 + `AUTH_SALT` server) dengan kompatibilitas upgrade otomatis dari hash legacy.
-- Proteksi *brute-force* pada `adminLogin` (penguncian akun 10 menit setelah 5 kali gagal login).
-- Pencabutan sesi aktif otomatis saat password diubah, role berubah, atau akun dinonaktifkan.
-- Validasi upload gambar ketat: allowlist MIME (`image/jpeg`, `image/png`, `image/webp`, `image/gif`, tanpa SVG) + verifikasi *magic bytes* di sisi server.
-- Proteksi formula injection (`escapeSheetValue_`), blokir `Sheet_Rekap` terhadap sheet sistem (`isReservedSystemSheet_`), dan blokir referensi `SHEET:` ke sheet sensitif (`Master_Admin`, `App_Config`, `Log_Submissions`).
+    </td>
+    <td width="50%" valign="top">
+
+### Panel Admin (`admin.html`)
+- **RBAC Server-Side**: `SUPERADMIN` *(akses penuh)* dan `ADMIN` *(scoped per kegiatan via `Created_By` multi-admin)*.
+- **Template "Open" 2 Halaman**: Generator otomatis halaman tabel kegiatan + tanda tangan + dokumentasi 2 foto.
+- **Form Builder & Scanner Docs**: Deteksi placeholder `{{key}}` otomatis serta tombol **`+ Wilkerstat (4 Field)`**.
+- **Monitoring Terpadu**: **KPI Dinamis**, **Daftar Laporan**, **Rekap Petugas × Tanggal** (dengan penanda **`KL`** lintas kegiatan), **Kalender Monitoring**, dan **Riwayat Penghapusan**.
+- **Export & Impor Excel Native (`.xlsx`)**: Export tanpa kolom duplikat (format Plain Text `@`) dan impor massal petugas tanpa CDN.
+- **Responsif Penuh**: Nyaman di HP (`<= 640px`), Tablet (`641px–1024px`), dan Laptop (`> 1024px`).
+
+    </td>
+  </tr>
+</table>
+
+---
+
+## Keamanan & Integritas Data
+
+- **Hashing Password `v2$`**: *Per-user salt* + 1000 iterasi HMAC-SHA256 + `AUTH_SALT` server (min. 8 karakter).
+- **Proteksi Brute-Force & Sesi**: Penguncian login 10 menit setelah 5 gagal login + pencabutan sesi aktif otomatis saat password/role/status berubah.
+- **Allowlist API `doPost(e)`**: Hanya endpoint yang terdaftar di `getApiActionMap_()` (`Code.js`) yang boleh dipanggil via HTTP `POST` (menggunakan `Content-Type: text/plain;charset=utf-8` tanpa preflight CORS).
+- **Validasi Upload & Sanitasi**: Allowlist MIME (tanpa SVG) + *magic bytes*, escaping formula injection (`escapeSheetValue_`), serta proteksi sheet sistem (`isReservedSystemSheet_`).
+- **Audit Trail**: Setiap penghapusan laporan (Admin maupun `SELF_EDIT` petugas) tercatat di `Log_Penghapusan`.
+
+---
+
+## Arsitektur Sistem
+
+```mermaid
+flowchart LR
+    subgraph GH["GitHub Pages (Frontend Statis)"]
+        U["index.html\n(Portal & Form)"]
+        A["admin.html\n(Panel Admin)"]
+        C["config-frontend.js\n(GAS_API_URL)"]
+    end
+
+    subgraph GAS["Google Apps Script (Backend API)"]
+        R["Code.js\ndoPost(e) Router"]
+        AS["AdminService.js\nRBAC & CRUD"]
+        WS["WilkerstatService.js\nCache 4 Level"]
+    end
+
+    subgraph GW["Google Workspace"]
+        GS["Google Sheets\n(Database & Rekap)"]
+        GD["Google Docs\n(Template)"]
+        DR["Google Drive\n(Foto & PDF)"]
+    end
+
+    U & A --> C -->|"POST JSON (text/plain)"| R
+    R --> AS & WS
+    R & AS & WS --> GS & GD & DR
+```
 
 ---
 
 ## Struktur Proyek
 
-| File / Folder | Fungsi | Status Repo GitHub |
+| File / Folder | Peran | Repo GitHub |
+| :--- | :--- | :---: |
+| [`index.html`](index.html) | UI Portal Petugas & Form Pelaporan Dinamis (`fetch()` + fallback `google.script.run`). | ✅ |
+| [`admin.html`](admin.html) | UI Panel Admin (`fetch()` + fallback `google.script.run`). | ✅ |
+| [`config-frontend.js`](config-frontend.js) | Konfigurasi `GAS_API_URL`, `PUBLIC_APP_URL`, `INDEX_PAGE_PATH`, dan `ADMIN_PAGE_PATH`. | ✅ |
+| [`.gitignore`](.gitignore) | Mengecualikan backend GAS, dokumentasi internal, dan file sistem/editor. | ✅ |
+| [`README.md`](README.md) | Dokumentasi utama aplikasi, arsitektur, dan panduan deploy. | ✅ |
+| [`VERSIONS.md`](VERSIONS.md) | Riwayat perubahan aplikasi berdasarkan tanggal. | ✅ |
+| `Code.js` | Router API `doPost(e)`, health-check `doGet(e)`, bootstrap, submit, PDF generator, dan rekap dinamis. | Backend GAS |
+| `AdminService.js` | Endpoint Panel Admin, sesi token, RBAC, CRUD master data, export/monitoring. | Backend GAS |
+| `WilkerstatService.js` | Pembacaan, cache berjenjang, dan validasi sheet `MasterWilkerstat`. | Backend GAS |
+| `Config.js` | Konstanta sheet, cache bootstrap, hashing password, dan helper keamanan. | Backend GAS |
+| `Setup.js` | Inisialisasi idempoten Spreadsheet/Drive (`setupDatabase`) dan reset password darurat. | Backend GAS |
+| `AGENTS.md` / `SKILL.md` / `docs/` | Dokumentasi internal pengembang & panduan PDF User/Admin. | Lokal |
+
+---
+
+## Panduan Setup & Deploy
+
+### 1. Backend — Google Apps Script
+1. Salin seluruh file backend `.js` (`Code.js`, `AdminService.js`, `WilkerstatService.js`, `Config.js`, `Setup.js`) ke proyek Apps Script sebagai `.gs`.
+2. Sesuaikan `SEED_CONFIG` di `Setup.js`, lalu jalankan `setupDatabase()` sekali (idempoten).
+3. Klik **Deploy → New deployment → Web app** *(atau **Manage deployments → Edit → New version** setiap ada perubahan backend)*:
+   - **Execute as:** `Me`
+   - **Who has access:** `Anyone`
+4. Salin URL Web App yang berakhiran `/exec`. *(Tidak perlu Google Sheets REST API terpisah.)*
+
+### 2. Frontend — GitHub Pages
+1. Tempel URL `/exec` ke `GAS_API_URL` di [`config-frontend.js`](config-frontend.js).
+2. Commit & push ke branch `main` di [`BPS-Kota-Denpasar/gema5171`](https://github.com/BPS-Kota-Denpasar/gema5171).
+3. GitHub Pages aktif otomatis dari branch `main` / `/` dengan **HTTPS enforced**.
+
+---
+
+## Standar Pesan Commit (Conventional Commits)
+
+Seluruh commit pada repositori ini wajib menggunakan format:
+
+```text
+<type>(<scope>): <ringkasan singkat imperatif>
+```
+
+| Prefix | Kapan Digunakan | Contoh |
 | :--- | :--- | :--- |
-| [`index.html`](index.html) | UI Portal Petugas & Form Pelaporan Dinamis (standalone GitHub Pages + fallback `google.script.run`). | ✅ Dipush |
-| [`admin.html`](admin.html) | UI Panel Admin (standalone GitHub Pages + fallback `google.script.run`). | ✅ Dipush |
-| [`config-frontend.js`](config-frontend.js) | Konfigurasi `GAS_API_URL` (endpoint Web App GAS), `PUBLIC_APP_URL`, serta path `index.html` & `admin.html`. | ✅ Dipush |
-| [`.gitignore`](.gitignore) | Mengecualikan file backend GAS, dokumentasi internal, dan file sistem/editor dari repo frontend. | ✅ Dipush |
-| [`README.md`](README.md) | Dokumentasi utama aplikasi, arsitektur, rute URL, dan panduan deploy. | ✅ Dipush |
-| [`VERSIONS.md`](VERSIONS.md) | Riwayat lengkap perubahan aplikasi per tanggal (fitur, bug, solusi, catatan). | ✅ Dipush |
-| `Code.js` | Router API `doPost(e)` + health-check `doGet(e)`, allowlist `getApiActionMap_()`, bootstrap (`getAppBootstrapData`), pemrosesan submit (`processFormSubmission`), format *Title Case* laporan, placeholder Docs (menjaga font sekitar), generator PDF, dan `appendDynamicRekap_`. | Backend GAS |
-| `AdminService.js` | Endpoint Panel Admin dengan otorisasi sesi & RBAC (`adminLogin`, `adminGetDashboard`, `adminGetReports`, `adminDeleteSubmissions`, `adminSaveAppVersion`, CRUD Kegiatan/Fields/Petugas/Config/Admin, scan template). | Backend GAS |
-| `WilkerstatService.js` | Pembacaan, pembangunan pohon 4 level, caching, dan validasi sheet `MasterWilkerstat`. | Backend GAS |
-| `Config.js` | Definisi `SHEET_NAMES` & `SHEET_HEADERS`, cache bootstrap, hashing password, sanitasi input, dan proteksi sheet sistem. | Backend GAS |
-| `Setup.js` | Inisialisasi idempoten Google Sheets & folder Drive (`setupDatabase`), sinkronisasi field awal (`syncPesSe2026FieldsOnly`), dan reset password darurat (`resetAdminPasswordManual`). | Backend GAS |
-| `docs/Panduan_User_GEMA-5171.pdf` | Panduan PDF penggunaan aplikasi **GEMA-5171** untuk Petugas. | Lokal |
-| `docs/Panduan_Admin_GEMA-5171.pdf` | Panduan PDF pengelolaan sistem **GEMA-5171** untuk Admin & Superadmin. | Lokal |
-| `AGENTS.md` | Panduan arsitektur, aturan keamanan, dan checklist untuk AI agent / pengembang. | Lokal |
-| `SKILL.md` | Skill teknis pola pengembangan fitur, tipe field, dan endpoint pada repositori ini. | Lokal |
+| `feat` | Penambahan fitur atau fungsionalitas baru | `feat(portal): tambah filter bulan pada daftar laporan` |
+| `fix` | Perbaikan bug atau masalah produksi | `fix(admin): perbaiki URL salin kegiatan di luar iframe GAS` |
+| `docs` | Perubahan dokumentasi (`README.md`, `VERSIONS.md`, dll.) | `docs: perbarui panduan deploy GitHub Pages` |
+| `style` | Perubahan tampilan/CSS/formatting tanpa ubah logika | `style(index): rapikan spacing kartu kegiatan di layar HP` |
+| `refactor` | Perapian struktur kode tanpa mengubah perilaku | `refactor(api): pisahkan helper jsonResponse_ di Code.js` |
+| `perf` | Peningkatan performa atau optimasi cache/query | `perf(wilkerstat): optimasi cache berjenjang di browser` |
+| `chore` | Pemeliharaan rutin, konfigurasi, `.gitignore`, rename | `chore: ubah nama file HTML menjadi huruf kecil` |
 
 ---
 
-## Cara Setup & Deploy
+## Skalabilitas & Dokumentasi
 
-### A. Backend (Google Apps Script)
-1. **Siapkan Proyek Apps Script**:
-   - Buat atau buka proyek Google Apps Script (standalone atau terikat ke Spreadsheet).
-   - Salin seluruh file backend `.js` (`Code.js`, `AdminService.js`, `WilkerstatService.js`, `Config.js`, `Setup.js`) sebagai file `.gs` di editor Apps Script. *(File HTML tidak perlu disalin ke GAS jika dijalankan dari GitHub Pages.)*
-2. **Konfigurasi Awal (`Setup.js`)**:
-   - Sesuaikan `SEED_CONFIG` di `Setup.js` (`DB_SPREADSHEET_ID`, `ROOT_DRIVE_FOLDER_ID`, `INITIAL_TEMPLATE_DOC_ID`, `DEFAULT_ADMIN_EMAIL`, `TIMEZONE`) atau atur Script Property `INITIAL_ADMIN_PIN` sebelum setup pertama.
-   - Jalankan fungsi `setupDatabase()` satu kali dari editor Apps Script untuk membuat seluruh sheet dan folder Drive secara idempoten.
-3. **Isi Data Master**:
-   - Pastikan sheet `MasterWilkerstat` berisi kolom `IDSUBSLS`, `NMKEC`, `NMDESA`, `NMSLS`.
-   - Login ke Panel Admin (`admin.html`), **segera ganti password admin bawaan**, lalu kelola Kegiatan, Form Builder, dan Daftar Petugas.
-4. **Deploy Backend sebagai Web App API**:
-   - Klik **Deploy -> New deployment -> Web app** (atau **Deploy -> Manage deployments -> Edit -> New version -> Deploy** setiap kali memperbarui file `.gs`).
-   - Atur **Execute as**: `Me` dan **Who has access**: `Anyone`.
-   - Salin URL Web App yang berakhiran `/exec`. Tidak diperlukan Google Sheets REST API terpisah karena GAS mengakses Sheets/Docs/Drive secara internal.
+- **Rekomendasi Database:** Gunakan **1 Spreadsheet per tahun anggaran** (batas Google Sheets 10 juta sel) agar validasi lintas kegiatan di `Log_Submissions` tetap cepat.
+- **Riwayat Perubahan:** Lihat [`VERSIONS.md`](VERSIONS.md) *(setiap perubahan wajib memperbarui seluruh file `.md`)*.
+- **Panduan PDF Lokal:** `docs/Panduan_User_GEMA-5171.pdf` dan `docs/Panduan_Admin_GEMA-5171.pdf`.
 
-### B. Frontend (GitHub Pages)
-1. Pastikan `GAS_API_URL` di [`config-frontend.js`](config-frontend.js) sudah diisi dengan URL Web App GAS (`/exec`).
-2. Push perubahan ke branch `main` repositori [`BPS-Kota-Denpasar/gema5171`](https://github.com/BPS-Kota-Denpasar/gema5171).
-3. GitHub Pages aktif dari branch `main` / `/` (HTTPS enforced) dan otomatis mempublikasikan perubahan dalam ±30–60 detik.
-
----
-
-## Rute URL Aplikasi
-
-- **Portal Petugas (Pilih Nama -> Kegiatan -> Form)**: `https://bps-kota-denpasar.github.io/gema5171/`
-- **Form Langsung Per Kegiatan**: `https://bps-kota-denpasar.github.io/gema5171/?kegiatan=<Kode_Kegiatan>`
-- **Panel Admin**: `https://bps-kota-denpasar.github.io/gema5171/admin.html`
-- **Backend API Endpoint (POST JSON)**: `<GAS_WEB_APP_URL>/exec` *(dipanggil otomatis via `fetch()` dengan `Content-Type: text/plain;charset=utf-8` untuk menghindari preflight CORS `OPTIONS`)*
-
----
-
-## Diagram Alur Arsitektur (Developer Flowchart)
-
-### A. Alur Pelaporan Petugas, Validasi 2 Langkah & Self-Edit (`index.html` -> `fetch()` -> `Code.js`)
-
-```mermaid
-flowchart TD
-    A["Petugas Buka GitHub Pages"] --> B{"Ada param ?kegiatan=KODE?"}
-    B -- "Tidak" --> C["Portal: Pilih Nama Petugas"]
-    B -- "Ya" --> D["Buka Form Kegiatan Langsung"]
-    C --> E{"Pilih Menu"}
-    E -- "Buat Laporan Baru" --> F["Pilih Kegiatan (Search + Pagination)"]
-    F --> D
-    E -- "Daftar Perjalanan Dinas" --> G["doPost: getPetugasReports()"]
-    G --> H{"Klik Edit / Input Ulang?"}
-    H -- "Ya + Konfirmasi" --> I["doPost: deletePetugasReportForEdit()"]
-    I --> J["Trash PDF/Foto + Hapus Log/Rekap + Catat Log_Penghapusan (SELF_EDIT)"]
-    J --> D
-    D --> K["doPost: getUsedDatesForPetugas() -> Disable Tanggal di Flatpickr"]
-    K --> L["Validasi Langkah 1: Periode Kegiatan + Tanggal Belum Dipakai"]
-    L --> M["doPost: processFormSubmission() -> Cek Idempotency Cache"]
-    M --> N["Validasi Langkah 2 Pra-Upload: findExistingPetugasDateReport_()"]
-    N -- "Bentrok" --> O["Tolak (Tanpa File Drive Yatim)"]
-    N -- "Aman" --> P["Upload Foto + Salin Template Docs + Replace Title Case + Render PDF"]
-    P --> Q["LockService: Re-check Duplikat -> Tulis Log_Submissions & Rekap_KODE (@ Text)"]
-    Q --> R["Sukses + Tautan PDF"]
-```
-
-### B. Alur Panel Admin, RBAC & Template (`admin.html` -> `fetch()` -> `AdminService.js`)
-
-```mermaid
-flowchart LR
-    L["doPost: adminLogin()"] --> R{"Role?"}
-    R -- "SUPERADMIN" --> SA["Akses Penuh + App_Config + Master_Admin + Assign Akses Kegiatan"]
-    R -- "ADMIN" --> AD["Scoped via Created_By (Multi-Admin)"]
-    SA --> M["Kelola Kegiatan (Template Open / Copy Docs Viewer)"]
-    AD --> M
-    M --> F["Form Builder (+ Wilkerstat 4 Field / Scan Docs)"]
-    M --> P["Impor Massal Petugas (Template .xlsx / .csv)"]
-    M --> MON["Data Laporan: KPI Dinamis, Daftar, Rekap Matriks, Kalender (KL), Riwayat Hapus"]
-    MON --> EXP["Native Export Excel (.xlsx) tanpa <?xml & tanpa Duplikat"]
-```
-
----
-
-## Catatan Skalabilitas Database
-- Google Sheets mendukung hingga **10 juta sel** per file (~500.000 baris untuk 20 kolom).
-- Disarankan tetap memakai **1 Spreadsheet per tahun anggaran** (mis. arsipkan per akhir tahun) agar validasi lintas kegiatan di `Log_Submissions` tetap cepat tanpa harus membuka banyak file Spreadsheet.
-
----
-
-## Dokumentasi Tambahan
-
-- Riwayat Perubahan: [`VERSIONS.md`](VERSIONS.md)
-- Panduan Pengguna (Petugas): `docs/Panduan_User_GEMA-5171.pdf` *(lokal)*
-- Panduan Administrator: `docs/Panduan_Admin_GEMA-5171.pdf` *(lokal)*
-- Panduan Pengembangan & Keamanan: `AGENTS.md` dan `SKILL.md` *(lokal)*
+<div align="center">
+  <sub>Dikembangkan untuk <b>BPS Kota Denpasar (5171)</b> · GEMA-5171</sub>
+</div>
