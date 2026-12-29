@@ -305,7 +305,7 @@ Seluruh commit pada repositori ini wajib menggunakan format:
 
 - **Rekomendasi Database:** Gunakan **1 Spreadsheet per tahun anggaran** (batas Google Sheets 10 juta sel) agar validasi lintas kegiatan di `Log_Submissions` tetap cepat.
 - **Riwayat Perubahan:** Lihat [`VERSIONS.md`](VERSIONS.md) *(setiap perubahan wajib memperbarui seluruh file `.md`)*.
-- **Panduan PDF Resmi:**
+- **Panduan PDF Resmi** *(tercatat pula di sheet `Riwayat_Panduan` & `Riwayat_Pedoman` dengan folder Drive `Panduan` & `Pedoman`)*:
   - [Panduan User (`Panduan_User_GEMA-5171.pdf`)](docs/Panduan_User_GEMA-5171.pdf): juga tersedia di tombol **Panduan** Portal Petugas
   - [Panduan Admin (`Panduan_Admin_GEMA-5171.pdf`)](docs/Panduan_Admin_GEMA-5171.pdf): juga tersedia di tombol **Panduan** Panel Admin
   - [Buku Pedoman Aplikasi (`Buku_Pedoman_GEMA-5171.pdf`)](docs/Buku_Pedoman_GEMA-5171.pdf): pendahuluan, daftar isi, latar belakang, arsitektur, seluruh diagram + penjelasan, keamanan, dan deploy
