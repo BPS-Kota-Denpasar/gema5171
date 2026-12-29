@@ -310,6 +310,15 @@ Seluruh commit pada repositori ini wajib menggunakan format:
   - [Panduan Admin (`Panduan_Admin_GEMA-5171.pdf`)](docs/Panduan_Admin_GEMA-5171.pdf): juga tersedia di tombol **Panduan** Panel Admin
   - [Buku Pedoman Aplikasi (`Buku_Pedoman_GEMA-5171.pdf`)](docs/Buku_Pedoman_GEMA-5171.pdf): pendahuluan, daftar isi, latar belakang, arsitektur, seluruh diagram + penjelasan, keamanan, dan deploy
 
+---
+
+## Kontributor
+
+| Akun | Peran |
+| :--- | :--- |
+| [<img src="https://github.com/irazendr.png" width="24" height="24" alt="irazendr" /> **@irazendr**](https://github.com/irazendr) | Pengembang & Pengelola Utama GEMA-5171 (BPS Kota Denpasar) |
+| [**BPS-Kota-Denpasar**](https://github.com/BPS-Kota-Denpasar) | Organisasi & Hosting Resmi GitHub Pages |
+
 <div align="center">
-  <sub>Dikembangkan untuk <b>BPS Kota Denpasar (5171)</b> · GEMA-5171</sub>
+  <sub>© 2026 <b>Badan Pusat Statistik Kota Denpasar (5171)</b> · GEMA-5171</sub>
 </div>
