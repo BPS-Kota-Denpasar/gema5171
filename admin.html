@@ -1433,7 +1433,8 @@
             .cal-day-badge { font-size: 9.5px; margin-top: 3px; }
         }
     </style>
-    <script src="./theme-prefs.js?v=20261229b"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <script src="./theme-prefs.js?v=20261229c"></script>
 </head>
 
 <body>
@@ -1543,25 +1544,25 @@
                         style="border:none;cursor:pointer;" title="Kelola Kontrol Versi Aplikasi">v2.0.0</button>
                     <a id="backToFormBtn" href="#" target="_top" class="btn btn-outline btn-sm hidden">&#8249; Form</a>
                     <a id="openSheetBtn" href="#" target="_blank" rel="noopener"
-                        class="btn btn-outline btn-sm hidden">📊 Spreadsheet</a>
-                    <a href="./docs/Panduan_Admin_GEMA-5171.pdf" target="_blank" rel="noopener" class="btn btn-outline btn-sm" title="Buka Panduan Admin (PDF)">Panduan</a>
-                    <a href="./docs/Buku_Pedoman_GEMA-5171.pdf" target="_blank" rel="noopener" class="btn btn-outline btn-sm" title="Buka Buku Pedoman GEMA-5171 (PDF)">Pedoman</a>
-                    <button type="button" id="btnRefresh" class="btn btn-outline btn-sm">🔄 Refresh</button>
-                    <button type="button" id="btnLogout" class="btn btn-danger btn-sm">🚪 Keluar</button>
+                        class="btn btn-outline btn-sm hidden"><i class="bi bi-file-earmark-spreadsheet"></i> Spreadsheet</a>
+                    <a href="./docs/Panduan_Admin_GEMA-5171.pdf" target="_blank" rel="noopener" class="btn btn-outline btn-sm" title="Buka Panduan Admin (PDF)"><i class="bi bi-book"></i> Panduan</a>
+                    <a href="./docs/Buku_Pedoman_GEMA-5171.pdf" target="_blank" rel="noopener" class="btn btn-outline btn-sm" title="Buka Buku Pedoman GEMA-5171 (PDF)"><i class="bi bi-journal-bookmark"></i> Pedoman</a>
+                    <button type="button" id="btnRefresh" class="btn btn-outline btn-sm"><i class="bi bi-arrow-clockwise"></i> Refresh</button>
+                    <button type="button" id="btnLogout" class="btn btn-danger btn-sm"><i class="bi bi-box-arrow-right"></i> Keluar</button>
                 </div>
             </div>
         </header>
 
         <nav class="tabs-bar" aria-label="Navigasi Admin">
             <div class="tabs-inner">
-                <button type="button" class="tab-btn active" data-tab="dashboard">🏠 Dashboard &amp; Log</button>
-                <button type="button" class="tab-btn" data-tab="reports">📋 Data Laporan <span id="tabDupBadge"
+                <button type="button" class="tab-btn active" data-tab="dashboard"><i class="bi bi-house-door"></i> Dashboard &amp; Log</button>
+                <button type="button" class="tab-btn" data-tab="reports"><i class="bi bi-clipboard-data"></i> Data Laporan <span id="tabDupBadge"
                         class="badge badge-danger hidden">0</span></button>
-                <button type="button" class="tab-btn" data-tab="kegiatan">🎯 Master Kegiatan</button>
-                <button type="button" class="tab-btn" data-tab="fields">🧩 Form Builder</button>
-                <button type="button" class="tab-btn" data-tab="petugas">👥 Master Petugas</button>
-                <button type="button" class="tab-btn" data-tab="wilkerstat">🗺️ Master Wilkerstat</button>
-                <button type="button" class="tab-btn" data-tab="settings">⚙️ Pengaturan &amp; Akun</button>
+                <button type="button" class="tab-btn" data-tab="kegiatan"><i class="bi bi-bullseye"></i> Master Kegiatan</button>
+                <button type="button" class="tab-btn" data-tab="fields"><i class="bi bi-ui-checks-grid"></i> Form Builder</button>
+                <button type="button" class="tab-btn" data-tab="petugas"><i class="bi bi-people"></i> Master Petugas</button>
+                <button type="button" class="tab-btn" data-tab="wilkerstat"><i class="bi bi-map"></i> Master Wilkerstat</button>
+                <button type="button" class="tab-btn" data-tab="settings"><i class="bi bi-gear"></i> Pengaturan &amp; Akun</button>
             </div>
         </nav>
 
@@ -1683,10 +1684,10 @@
                 </div>
 
                 <div class="subtab-bar" role="tablist" aria-label="Tampilan Data Laporan">
-                    <button type="button" class="subtab-btn active" data-repview="list" id="repViewBtnList">📄 Daftar Laporan</button>
-                    <button type="button" class="subtab-btn" data-repview="matrix" id="repViewBtnMatrix">📊 Rekap Petugas × Tanggal</button>
-                    <button type="button" class="subtab-btn" data-repview="calendar" id="repViewBtnCalendar">📅 Kalender Monitoring</button>
-                    <button type="button" class="subtab-btn" data-repview="deletelogs" id="repViewBtnDeleteLogs">🗑️ Riwayat Penghapusan</button>
+                    <button type="button" class="subtab-btn active" data-repview="list" id="repViewBtnList"><i class="bi bi-file-earmark-text"></i> Daftar Laporan</button>
+                    <button type="button" class="subtab-btn" data-repview="matrix" id="repViewBtnMatrix"><i class="bi bi-grid-3x3"></i> Rekap Petugas × Tanggal</button>
+                    <button type="button" class="subtab-btn" data-repview="calendar" id="repViewBtnCalendar"><i class="bi bi-calendar3"></i> Kalender Monitoring</button>
+                    <button type="button" class="subtab-btn" data-repview="deletelogs" id="repViewBtnDeleteLogs"><i class="bi bi-trash3"></i> Riwayat Penghapusan</button>
                 </div>
 
                 <div class="card" id="repListView">
@@ -2554,7 +2555,7 @@
                     </div>
 
                     <div class="form-group">
-                        <button type="button" id="btnDownloadPetugasTpl" class="btn btn-soft btn-sm btn-block">📥 Unduh Template Excel (.xlsx)</button>
+                        <button type="button" id="btnDownloadPetugasTpl" class="btn btn-soft btn-sm btn-block"><i class="bi bi-download"></i> Unduh Template Excel (.xlsx)</button>
                     </div>
 
                     <div class="form-group">
@@ -6505,7 +6506,7 @@
                     $('bp_raw').value = lines.join('\n');
                     if (preview) {
                         var sampleNames = dataRows.slice(0, 3).map(function (a) { return a[0]; }).join(', ');
-                        preview.textContent = '✅ ' + dataRows.length + ' petugas berhasil dibaca dari "' + file.name + '" (contoh: ' + sampleNames + (dataRows.length > 3 ? ', ...' : '') + '). Klik "Impor Sekarang" untuk menyimpan.';
+                        preview.textContent = dataRows.length + ' petugas berhasil dibaca dari "' + file.name + '" (contoh: ' + sampleNames + (dataRows.length > 3 ? ', ...' : '') + '). Klik "Impor Sekarang" untuk menyimpan.';
                         preview.classList.remove('hidden');
                     }
                 } catch (err) {
@@ -6513,7 +6514,7 @@
                         preview.style.background = '#FEF2F2';
                         preview.style.borderColor = '#FECACA';
                         preview.style.color = '#991B1B';
-                        preview.textContent = '❌ ' + (err && err.message ? err.message : String(err));
+                        preview.textContent = (err && err.message ? err.message : String(err));
                         preview.classList.remove('hidden');
                     }
                     showToast(err && err.message ? err.message : String(err), 'error');

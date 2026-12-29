@@ -79,7 +79,7 @@
         if (valLbl) valLbl.textContent = p.fontScale + '%';
 
         var fabIcon = document.getElementById('gemaFabThemeIcon');
-        if (fabIcon) fabIcon.textContent = p.theme === 'dark' ? '🌙' : '☀️';
+        if (fabIcon) fabIcon.className = p.theme === 'dark' ? 'bi bi-moon-stars' : 'bi bi-sun';
     }
 
     function injectStyles() {
@@ -351,7 +351,7 @@
         fab.id = 'gemaPrefsFab';
         fab.title = 'Pengaturan Tampilan, Tema & Ukuran Huruf';
         fab.setAttribute('aria-label', 'Pengaturan Tampilan');
-        fab.innerHTML = '<span id="gemaFabThemeIcon">☀️</span><span>Aa</span>';
+        fab.innerHTML = '<i id="gemaFabThemeIcon" class="bi bi-sun" aria-hidden="true"></i><span>Aa</span>';
 
         var panel = document.createElement('div');
         panel.id = 'gemaPrefsPanel';
@@ -365,8 +365,8 @@
             '<div class="gp-group">',
             '  <div class="gp-label"><span>Tema Warna</span></div>',
             '  <div class="gp-row">',
-            '    <button type="button" class="gp-btn" data-pref-theme="light">☀️ Terang</button>',
-            '    <button type="button" class="gp-btn" data-pref-theme="dark">🌙 Gelap</button>',
+            '    <button type="button" class="gp-btn" data-pref-theme="light"><i class="bi bi-sun"></i> Terang</button>',
+            '    <button type="button" class="gp-btn" data-pref-theme="dark"><i class="bi bi-moon-stars"></i> Gelap</button>',
             '  </div>',
             '</div>',
             '<div class="gp-group">',
