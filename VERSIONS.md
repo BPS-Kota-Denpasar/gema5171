@@ -4,6 +4,18 @@ Catatan lengkap riwayat pengembangan, perubahan fitur, penghapusan, masalah (*bu
 
 ---
 
+## 29 Desember 2026
+
+| Aspek | Detail |
+| :--- | :--- |
+| **Penambahan** | • File konfigurasi [`config-frontend.js`](config-frontend.js) (`GAS_API_URL`, `PUBLIC_APP_URL`, `INDEX_PAGE_PATH`, `ADMIN_PAGE_PATH`) untuk memisahkan Frontend (GitHub Pages) dan Backend (Google Apps Script).<br>• Router HTTP **`doPost(e)`**, helper `jsonResponse_()`, dan allowlist endpoint **`getApiActionMap_()`** di `Code.js` agar frontend di luar iframe GAS dapat memanggil seluruh fungsi publik & admin via JSON.<br>• File `.gitignore` khusus repo frontend GitHub Pages (mengecualikan file backend `.js`/`.gs`, `AGENTS.md`, `SKILL.md`, `docs/`, dan file sistem/editor).<br>• Repositori GitHub organisasi [`BPS-Kota-Denpasar/gema5171`](https://github.com/BPS-Kota-Denpasar/gema5171) dengan **GitHub Pages aktif** (`main` / `/`, HTTPS enforced). |
+| **Perubahan** | • Memisahkan hosting menjadi **Frontend HTML di GitHub Pages + Backend tetap di Google Apps Script (GAS)** untuk mempercepat *first load* UI dan menghilangkan wrapper iframe `HtmlService`.<br>• Mengubah `doGet(e)` di `Code.js` menjadi endpoint health-check JSON (`GEMA-5171 Backend API`).<br>• Menghapus seluruh scriptlet GAS (`<?!= ... ?>`) dari `index.html` dan `admin.html`, serta menggantinya dengan pembacaan `window.GEMA_CONFIG` + `URLSearchParams('kegiatan')`.<br>• Mengubah `callBackend()` (`index.html`) dan `callServer()` (`admin.html`) menjadi dual-mode: **`fetch()` POST (`Content-Type: text/plain;charset=utf-8`)** ke `GAS_API_URL` dengan fallback `google.script.run`.<br>• Mengubah nama file HTML ke huruf kecil (`Index.html` → `index.html`, `Admin.html` → `admin.html`) beserta seluruh referensi path agar URL GitHub Pages pendek dan aman dari *case-sensitivity*.<br>• Menyeragamkan format `VERSIONS.md` menggunakan heading **tanggal saja** (tanpa nomor `v2.x.x`) serta menggabungkan catatan per tanggal.<br>• Memperbarui seluruh file `.md` (`README.md`, `VERSIONS.md`, `AGENTS.md`, `SKILL.md`) agar sinkron dengan arsitektur terbaru. |
+| **Masalah** | • URL GitHub Pages awalnya belum aktif (HTTP 404).<br>• Nama file HTML berhuruf besar membuat URL pendek `/` dan konsistensi link di Linux/GitHub Pages rentan typo.<br>• `buildKegiatanUrl()` dan tombol kembali ke form di `admin.html` sebelumnya mengarah ke halaman saat ini (`admin.html?kegiatan=...`) jika dibuka di luar GAS. |
+| **Solusi** | • Mengaktifkan GitHub Pages lewat GitHub REST API (`source: main / /`).<br>• Mengubah nama file via 2-step `git mv` di Windows agar perubahan huruf kecil tercatat di Git & GitHub.<br>• Menetapkan `APP_URL` di `admin.html` ke `BASE_DIR_URL + INDEX_PAGE_PATH` (`index.html`). |
+| **Catatan** | • URL Aktif: Portal `https://bps-kota-denpasar.github.io/gema5171/`, Form per Kegiatan `?kegiatan=<KODE>`, Panel Admin `https://bps-kota-denpasar.github.io/gema5171/admin.html`.<br>• Setiap perubahan pada `Code.js` wajib disalin ke `Code.gs` di Apps Script dan dideploy ulang sebagai **New version** (`Execute as: Me`, `Who has access: Anyone`).<br>• Tidak diperlukan Google Sheets REST API terpisah karena backend tetap berjalan di Google Apps Script. |
+
+---
+
 ## 22 Desember 2026
 
 | Aspek | Detail |
