@@ -2060,6 +2060,7 @@
                                 aria-label="Filter Kegiatan Petugas"></select>
                             <input type="search" id="petugasSearch" class="form-control"
                                 placeholder="Cari nama / NIP / unit...">
+                            <button type="button" id="btnPickMasterMitra" class="btn btn-outline btn-sm"><i class="bi bi-person-plus"></i> Pilih Master Mitra</button>
                             <button type="button" id="btnBulkPetugas" class="btn btn-soft btn-sm">Impor Massal</button>
                             <button type="button" id="btnAddPetugas" class="btn btn-primary btn-sm">+ Tambah
                                 Petugas</button>
@@ -2531,8 +2532,9 @@
                     </div>
                     <div class="form-grid-2">
                         <div class="form-group">
-                            <label for="p_nip">NIP / Sobat ID</label>
-                            <input type="text" id="p_nip" class="form-control" placeholder="Opsional">
+                            <label for="p_nip">NIP / Sobat ID *</label>
+                            <input type="text" id="p_nip" class="form-control" placeholder="Wajib (Mitra: Sobat ID, Organik: NIP)" required>
+                            <span class="form-hint">Digunakan sebagai kunci cek duplikat.</span>
                         </div>
                         <div class="form-group">
                             <label for="p_jabatan">Jabatan / Role</label>
@@ -2549,6 +2551,64 @@
                     <button type="submit" id="btnSavePetugas" class="btn btn-primary">Simpan Petugas</button>
                 </div>
             </form>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL: MASTER MITRA PICKER ==================== -->
+    <div id="masterMitraModal" class="modal-backdrop hidden" role="dialog" aria-modal="true"
+        aria-labelledby="masterMitraTitle">
+        <div class="modal-card" style="max-width:780px;">
+            <div class="modal-header">
+                <h3 id="masterMitraTitle">Pilih Mitra dari Master_Mitra</h3>
+                <button type="button" class="modal-close" data-close="masterMitraModal" aria-label="Tutup">×</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-grid-2" style="margin-bottom:10px;">
+                    <div class="form-group" style="margin:0;">
+                        <label for="mm_keg_id">Tambahkan ke Kegiatan *</label>
+                        <select id="mm_keg_id" class="form-control"></select>
+                    </div>
+                    <div class="form-group" style="margin:0;">
+                        <label for="mm_tahun">Filter Tahun</label>
+                        <select id="mm_tahun" class="form-control">
+                            <option value="">Semua Tahun</option>
+                        </select>
+                    </div>
+                </div>
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px;">
+                    <input type="search" id="mm_search" class="form-control" style="flex:1;min-width:200px;"
+                        placeholder="Cari nama mitra, Sobat ID, atau kecamatan...">
+                    <label class="check-inline" style="margin:0;white-space:nowrap;">
+                        <input type="checkbox" id="mm_select_all">
+                        Pilih Semua yang Tampil
+                    </label>
+                </div>
+                <div id="mm_notice" class="alert alert-info hidden" style="margin-bottom:10px;"></div>
+                <div class="table-wrap" style="max-height:360px;overflow-y:auto;">
+                    <table class="responsive-table">
+                        <thead>
+                            <tr>
+                                <th style="width:36px;"></th>
+                                <th>Sobat ID</th>
+                                <th>Nama Mitra</th>
+                                <th>Tahun</th>
+                                <th>Kecamatan</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="mm_body">
+                            <tr>
+                                <td colspan="6" class="empty-row">Memuat data Master_Mitra...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <span id="mm_selected_count" class="text-xs text-muted" style="margin-right:auto;">0 mitra dipilih</span>
+                <button type="button" class="btn btn-outline" data-close="masterMitraModal">Batal</button>
+                <button type="button" id="btnAddSelectedMitra" class="btn btn-primary">Tambahkan Mitra Terpilih</button>
+            </div>
         </div>
     </div>
 
@@ -2810,6 +2870,8 @@
                 savePetugas: ['adminSavePetugas'],
                 bulkImportPetugas: ['adminBulkImportPetugas', 'adminSavePetugasBatch'],
                 deletePetugas: ['adminDeletePetugas'],
+                getMasterMitra: ['adminGetMasterMitra'],
+                addMitraToKegiatan: ['adminAddMitraToKegiatan'],
                 getWilkerstat: ['adminGetWilkerstatData', 'getWilkerstatData'],
                 clearWilkerstatCache: ['adminClearWilkerstatCache'],
                 saveConfig: ['adminSaveConfig'],
@@ -6298,8 +6360,14 @@
                 e.preventDefault();
                 var kegId = $('p_keg_id').value;
                 var nama = $('p_nama').value.trim();
+                var nip = $('p_nip').value.trim();
                 if (!kegId || !nama) {
                     showToast('Kegiatan dan Nama Petugas wajib diisi.', 'warning');
+                    return;
+                }
+                if (!nip || nip === '-') {
+                    showToast('NIP / Sobat ID wajib diisi (Mitra: Sobat ID, Organik: NIP).', 'warning');
+                    $('p_nip').focus();
                     return;
                 }
                 var payload = {
@@ -7125,6 +7193,145 @@
                 });
                 $('petugasSearch').addEventListener('input', renderPetugas);
                 $('btnAddPetugas').addEventListener('click', function () { openPetugasModal(''); });
+                /* ---------- Master Mitra Picker (Siap Mitra 2027) ---------- */
+                var mmCache = [];
+                var mmSelected = {};
+
+                function mmNormKey(v) { return String(v || '').replace(/\s+/g, '').trim().toLowerCase(); }
+
+                function mmExistingNipSet(kegId) {
+                    var set = {};
+                    (state.petugas || []).forEach(function (p) {
+                        if (String(p.Kegiatan_ID) === String(kegId)) {
+                            var k = mmNormKey(p.NIP || p.NIP_Sobat_ID);
+                            if (k && k !== '-') set[k] = true;
+                        }
+                    });
+                    return set;
+                }
+
+                function updateMmCount() {
+                    var n = Object.keys(mmSelected).filter(function (k) { return mmSelected[k]; }).length;
+                    if ($('mm_selected_count')) $('mm_selected_count').textContent = n + ' mitra dipilih';
+                }
+
+                function renderMasterMitraRows() {
+                    var body = $('mm_body');
+                    var kegId = $('mm_keg_id').value;
+                    var tahun = $('mm_tahun').value;
+                    var q = String($('mm_search').value || '').trim().toLowerCase();
+                    var existing = mmExistingNipSet(kegId);
+
+                    var filtered = mmCache.filter(function (m) {
+                        if (!m.aktif) return false;
+                        if (tahun && String(m.tahun) !== String(tahun)) return false;
+                        if (q && (m.nama + ' ' + m.sobatId + ' ' + m.kecamatan).toLowerCase().indexOf(q) < 0) return false;
+                        return true;
+                    });
+
+                    if (!mmCache.length) {
+                        body.innerHTML = '<tr><td colspan="6" class="empty-row">Sheet Master_Mitra masih kosong. Isi daftar Mitra (misal 2027) di Google Sheets untuk mulai memilih.</td></tr>';
+                        updateMmCount();
+                        return;
+                    }
+                    if (!filtered.length) {
+                        body.innerHTML = '<tr><td colspan="6" class="empty-row">Tidak ada mitra yang sesuai filter.</td></tr>';
+                        updateMmCount();
+                        return;
+                    }
+
+                    body.innerHTML = filtered.map(function (m) {
+                        var k = mmNormKey(m.sobatId);
+                        var exists = !!existing[k];
+                        var checked = !exists && !!mmSelected[k];
+                        return '<tr>' +
+                            '<td data-label="Pilih"><input type="checkbox" class="mm-chk" data-sobat="' + esc(k) + '" ' + (checked ? 'checked' : '') + ' ' + (exists ? 'disabled' : '') + '></td>' +
+                            '<td data-label="Sobat ID" style="white-space:nowrap;"><span class="mono">' + esc(m.sobatId) + '</span></td>' +
+                            '<td data-label="Nama Mitra">' + esc(m.nama) + '</td>' +
+                            '<td data-label="Tahun">' + esc(m.tahun || '-') + '</td>' +
+                            '<td data-label="Kecamatan">' + esc(m.kecamatan || '-') + '</td>' +
+                            '<td data-label="Status">' + (exists ? '<span class="badge badge-info">Sudah ada</span>' : '<span class="badge badge-success">Tersedia</span>') + '</td>' +
+                            '</tr>';
+                    }).join('');
+
+                    body.querySelectorAll('.mm-chk').forEach(function (chk) {
+                        chk.addEventListener('change', function () {
+                            var sk = chk.getAttribute('data-sobat');
+                            if (chk.checked) mmSelected[sk] = true;
+                            else delete mmSelected[sk];
+                            updateMmCount();
+                        });
+                    });
+                    updateMmCount();
+                }
+
+                function openMasterMitraModal() {
+                    var sel = $('mm_keg_id');
+                    sel.innerHTML = state.kegiatan.map(function (k) {
+                        return '<option value="' + esc(k.Kegiatan_ID) + '">' + esc(k.Kode_Kegiatan + ' - ' + k.Nama_Kegiatan) + '</option>';
+                    }).join('');
+                    var curKeg = $('petugasKegiatanSelect').value;
+                    if (curKeg && curKeg !== 'ALL') sel.value = curKeg;
+                    mmSelected = {};
+                    $('mm_select_all').checked = false;
+                    $('mm_search').value = '';
+                    openModal('masterMitraModal');
+                    $('mm_body').innerHTML = '<tr><td colspan="6" class="empty-row">Memuat data Master_Mitra...</td></tr>';
+                    callServer('getMasterMitra', state.token).then(function (res) {
+                        if (!res || res.status === 'error') throw new Error((res && res.message) || 'Gagal memuat Master_Mitra.');
+                        mmCache = Array.isArray(res.mitra) ? res.mitra : [];
+                        var years = {};
+                        mmCache.forEach(function (m) { if (m.tahun) years[m.tahun] = true; });
+                        var yearList = Object.keys(years).sort().reverse();
+                        $('mm_tahun').innerHTML = '<option value="">Semua Tahun</option>' + yearList.map(function (y) {
+                            return '<option value="' + esc(y) + '">' + esc(y) + '</option>';
+                        }).join('');
+                        renderMasterMitraRows();
+                    }).catch(function (err) {
+                        $('mm_body').innerHTML = '<tr><td colspan="6" class="empty-row">' + esc(err && err.message ? err.message : String(err)) + '</td></tr>';
+                    });
+                }
+
+                if ($('btnPickMasterMitra')) $('btnPickMasterMitra').addEventListener('click', openMasterMitraModal);
+                if ($('mm_keg_id')) $('mm_keg_id').addEventListener('change', function () { mmSelected = {}; $('mm_select_all').checked = false; renderMasterMitraRows(); });
+                if ($('mm_tahun')) $('mm_tahun').addEventListener('change', renderMasterMitraRows);
+                if ($('mm_search')) $('mm_search').addEventListener('input', renderMasterMitraRows);
+                if ($('mm_select_all')) $('mm_select_all').addEventListener('change', function () {
+                    var checkAll = $('mm_select_all').checked;
+                    $('mm_body').querySelectorAll('.mm-chk:not(:disabled)').forEach(function (chk) {
+                        chk.checked = checkAll;
+                        var sk = chk.getAttribute('data-sobat');
+                        if (checkAll) mmSelected[sk] = true;
+                        else delete mmSelected[sk];
+                    });
+                    updateMmCount();
+                });
+                if ($('btnAddSelectedMitra')) $('btnAddSelectedMitra').addEventListener('click', async function () {
+                    var kegId = $('mm_keg_id').value;
+                    var ids = Object.keys(mmSelected).filter(function (k) { return mmSelected[k]; });
+                    if (!kegId || !ids.length) {
+                        showToast('Pilih minimal satu mitra terlebih dahulu.', 'warning');
+                        return;
+                    }
+                    var ok = await window.gemaConfirm({
+                        title: 'Tambahkan Mitra Terpilih?',
+                        message: 'Tambahkan ' + ids.length + ' mitra dari Master_Mitra ke kegiatan terpilih? (Duplikat Sobat ID dilewati otomatis.)',
+                        confirmText: 'Ya, Tambahkan'
+                    });
+                    if (!ok) return;
+                    setLoading(true, 'Menambahkan mitra ke kegiatan...');
+                    callServer('addMitraToKegiatan', state.token, kegId, ids).then(function (res) {
+                        if (!res || res.status === 'error') throw new Error((res && res.message) || 'Gagal menambahkan mitra.');
+                        closeModal('masterMitraModal');
+                        showToast(res.message || 'Mitra berhasil ditambahkan.', 'success');
+                        return loadDashboard(false);
+                    }).catch(function (err) {
+                        showToast(err && err.message ? err.message : String(err), 'error');
+                    }).finally(function () {
+                        setLoading(false);
+                    });
+                });
+
                 $('btnBulkPetugas').addEventListener('click', function () {
                     $('bp_keg_id').value = $('petugasKegiatanSelect').value || (state.kegiatan[0] ? state.kegiatan[0].Kegiatan_ID : '');
                     if ($('bp_file')) $('bp_file').value = '';
