@@ -1,8 +1,24 @@
 # VERSIONS.md: Riwayat Perubahan GEMA-5171
 
-Catatan lengkap riwayat pengembangan, perubahan fitur, penghapusan, masalah (*bug*), solusi, dan keterangan teknis aplikasi **GEMA-5171 : Generator dan Manajemen Laporan Perjalanan Dinas BPS Kota Denpasar**.
+Catatan riwayat rilis dan pengembangan aplikasi **GEMA-5171 : Generator dan Manajemen Laporan Perjalanan Dinas BPS Kota Denpasar**.
+
+## Ringkasan Riwayat Versi
+
+Format nomor versi: **`TAHUN.BULAN.PERUBAHAN`**
+- **Angka 1 (`TAHUN`):** tahun ke-`1` sejak aplikasi dirilis.
+- **Angka 2 (`BULAN`):** `0` untuk bulan pertama rilis (Desember 2026); bertambah `+1` setiap berganti bulan.
+- **Angka 3 (`PERUBAHAN`):** urutan pembaruan dalam bulan yang sama (`0` untuk rilis awal, lalu `1`, `2`, `3`, dst.).
+
+| Versi | Tanggal Rilis | Perubahan |
+| :--- | :--- | :--- |
+| **`1.0.3`** | **29 Desember 2026** | • Memindahkan tampilan aplikasi (HTML) ke **GitHub Pages** agar dibuka lebih cepat, sementara proses data tetap di Google Apps Script.<br>• Menyeragamkan nama file huruf kecil (`index.html`, `admin.html`) dan nama sheet **`Master_Wilkerstat`**.<br>• Menambahkan **tema warna Indigo**, **mode gelap (Dark Mode)**, serta pengaturan **ukuran huruf, kerapatan, dan sudut kartu** lewat tombol **`Aa`**.<br>• Mengganti seluruh emoji di tampilan dengan **ikon resmi Bootstrap**.<br>• Mempercepat pembukaan Portal/Admin dengan cache lokal (**SWR**) dan pembaruan instan saat toggle status kegiatan (**Optimistic UI**).<br>• Memperbaiki tampilan *Ganti Password* untuk akun `ADMIN`, deduplikasi akses admin kegiatan, serta kontras tombol.<br>• Menambahkan **Panduan User**, **Panduan Admin**, dan **Buku Pedoman PDF** lengkap dengan folder Drive & sheet riwayat yang tersinkron otomatis setiap hari.<br>• Memperbarui `README.md` dengan diagram alur dan penjelasannya serta menerapkan standar pesan commit. |
+| **`1.0.2`** | **22 Desember 2026** | • Menambahkan menu **Daftar Perjalanan Dinas** untuk petugas lengkap dengan filter bulan, pencarian, tautan PDF, dan fitur **Edit / Input Ulang**.<br>• Menambahkan **penanda `KL`** pada Rekap Matriks & Kalender Admin agar terlihat bila petugas sudah melapor di kegiatan lain.<br>• Menambahkan **impor massal petugas lewat template Excel (`.xlsx`)** dan checklist akses **multi-admin** per kegiatan.<br>• Menyeragamkan nama/ikon **GEMA-5171**, menghapus role `OPERATOR`, dan merapikan format tanggal serta `IDSUBSLS` sebagai teks agar tidak rusak. |
+| **`1.0.1`** | **21 Desember 2026** | • Menambahkan **validasi 1 petugas = 1 laporan per tanggal** (2 langkah) beserta pembatasan periode mulai/selesai kegiatan.<br>• Menambahkan **Template "Open" otomatis 2 halaman**, tipe isian jam (`time`), dan tombol **+ Wilkerstat (4 Field)**.<br>• Menambahkan **Kalender Monitoring**, **Rekap Petugas × Tanggal**, **Riwayat Penghapusan**, dan **ekspor Excel (`.xlsx`)** tanpa kolom duplikat.<br>• Menetapkan pembagian hak akses **`SUPERADMIN`** dan **`ADMIN`** (per kegiatan) serta memperbaiki scrolling modal. |
+| **`1.0.0`** | **18 Desember 2026** | • **Rilis Perdana (Initial Release)** aplikasi **GEMA-5171** (18/12/2026 pukul 15:21 WITA, channel Production).<br>• Form pelaporan dinamis terhubung ke Google Sheets, Google Docs, dan Google Drive untuk membuat PDF otomatis beserta 2 foto dokumentasi.<br>• Panel Admin awal dengan login aman, manajemen kegiatan, Form Builder, daftar petugas, kontrol versi, dan referensi berjenjang 4 level `Master_Wilkerstat`. |
 
 ---
+
+## Detail Teknis Perubahan
 
 ## 29 Desember 2026
 
