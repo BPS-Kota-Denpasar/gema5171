@@ -71,7 +71,9 @@ Aplikasi web **BPS Kota Denpasar (5171)** untuk pembuatan, pemantauan, dan penge
 
 ---
 
-## Arsitektur Sistem
+## Arsitektur & Diagram Sistem
+
+### 1. Arsitektur Hybrid (GitHub Pages + GAS API)
 
 ```mermaid
 flowchart LR
@@ -79,6 +81,7 @@ flowchart LR
         U["index.html\n(Portal & Form)"]
         A["admin.html\n(Panel Admin)"]
         C["config-frontend.js\n(GAS_API_URL)"]
+        T["theme-prefs.js\n(Tema & Ukuran Huruf)"]
     end
 
     subgraph GAS["Google Apps Script (Backend API)"]
@@ -93,9 +96,117 @@ flowchart LR
         DR["Google Drive\n(Foto & PDF)"]
     end
 
+    U & A --> T
     U & A --> C -->|"POST JSON (text/plain)"| R
     R --> AS & WS
     R & AS & WS --> GS & GD & DR
+```
+
+### 2. Activity Diagram — Alur Pelaporan Petugas, Validasi 2 Langkah & Self-Edit
+
+```mermaid
+flowchart TD
+    A["Petugas Buka GitHub Pages"] --> S{"Ada cache SWR\ndi localStorage?"}
+    S -- "Ya" --> S1["Tampilkan Portal Instan\n+ Revalidasi Background"]
+    S -- "Tidak" --> S2["Fetch getAppBootstrapData()"]
+    S1 & S2 --> B{"Ada param ?kegiatan=KODE?"}
+    B -- "Tidak" --> C["Portal: Pilih Nama Petugas"]
+    B -- "Ya" --> D["Buka Form Kegiatan Langsung"]
+    C --> E{"Pilih Menu"}
+    E -- "Buat Laporan Baru" --> F["Pilih Kegiatan\n(Search + Pagination)"]
+    F --> D
+    E -- "Daftar Perjalanan Dinas" --> G["getPetugasReports()"]
+    G --> H{"Klik Edit / Input Ulang?"}
+    H -- "Ya + Konfirmasi" --> I["deletePetugasReportForEdit()"]
+    I --> J["Trash PDF/Foto + Hapus Log/Rekap\n+ Catat Log_Penghapusan (SELF_EDIT)"]
+    J --> D
+    D --> K["getUsedDatesForPetugas()\nDisable Tanggal di Flatpickr"]
+    K --> L["Validasi Langkah 1:\nPeriode Kegiatan + Tanggal Belum Terpakai"]
+    L --> M["processFormSubmission()\nCek Idempotency Cache (requestId & FP)"]
+    M --> N["Validasi Langkah 2 Pra-Upload:\nfindExistingPetugasDateReport_()"]
+    N -- "Bentrok" --> O["Tolak Request\n(Tanpa File Drive Yatim)"]
+    N -- "Aman" --> P["Upload Foto + Salin Template Docs\n+ Replace Title Case + Render PDF"]
+    P --> Q["LockService: Re-check Duplikat\nTulis Log_Submissions & Rekap_KODE (@ Text)"]
+    Q --> R["Sukses + Tautan PDF"]
+```
+
+### 3. Sequence Diagram — SWR & Optimistic UI
+
+```mermaid
+sequenceDiagram
+    actor User as Admin / Petugas
+    participant UI as Browser (GitHub Pages)
+    participant LS as localStorage (SWR)
+    participant GAS as GAS doPost(e)
+    participant DB as Google Sheets
+
+    Note over User,DB: Pola Stale-While-Revalidate (SWR)
+    User->>UI: Buka Portal / Panel Admin
+    UI->>LS: Baca cache (TTL 12-24 jam)
+    LS-->>UI: Data cache tersedia
+    UI-->>User: Render UI Instan (tanpa overlay loading)
+    UI->>GAS: POST getAppBootstrapData / adminGetDashboard
+    GAS->>DB: Ambil data terbaru
+    DB-->>GAS: Rows
+    GAS-->>UI: JSON fresh data
+    UI->>LS: Perbarui cache SWR
+
+    Note over User,DB: Pola Optimistic UI (Toggle Status Kegiatan)
+    User->>UI: Toggle Aktif / Nonaktif
+    UI-->>User: Status langsung berubah (menyimpan...)
+    UI->>GAS: POST adminToggleKegiatanStatus
+    alt Berhasil
+        GAS->>DB: Update Status_Aktif
+        GAS-->>UI: ok: true
+        UI->>LS: Sinkronkan cache SWR
+    else Gagal
+        GAS-->>UI: ok: false / error
+        UI-->>User: Rollback ke status semula + Toast error
+    end
+```
+
+### 4. Diagram RBAC & Alur Panel Admin
+
+```mermaid
+flowchart LR
+    L["adminLogin()"] --> V{"Role Akun?"}
+    V -- "SUPERADMIN" --> SA["Akses Penuh:\nApp_Config, Master_Admin,\nAssign Akses Kegiatan, Cache Wilkerstat"]
+    V -- "ADMIN" --> AD["Scoped per Kegiatan\n(Created_By Multi-Admin)"]
+    SA & AD --> K["Kelola Kegiatan\n(Template Open 2 Hal / Docs Kustom)"]
+    K --> FB["Form Builder\n(+ Wilkerstat 4 Field / Scan Docs)"]
+    K --> PT["Impor Massal Petugas\n(Template .xlsx / .csv)"]
+    K --> MN["Data Laporan:\nKPI Dinamis, Daftar, Rekap Matriks,\nKalender (KL), Riwayat Hapus"]
+    MN --> EX["Export Native Excel (.xlsx)\nPlain Text @ tanpa Duplikat"]
+```
+
+### 5. ER Diagram — Struktur Relasi Google Sheets
+
+```mermaid
+erDiagram
+    MASTER_ADMIN ||--o{ MASTER_KEGIATAN : "mengelola (Created_By)"
+    MASTER_KEGIATAN ||--o{ FORM_FIELDS : "memiliki field"
+    MASTER_KEGIATAN ||--o{ MASTER_PETUGAS : "memiliki petugas (atau ALL)"
+    MASTER_KEGIATAN ||--o{ LOG_SUBMISSIONS : "mencatat laporan"
+    MASTER_KEGIATAN ||--o{ LOG_PENGHAPUSAN : "jejak audit hapus"
+    MASTER_PETUGAS ||--o{ LOG_SUBMISSIONS : "melapor (1 per tanggal)"
+    LOG_SUBMISSIONS ||--o| LOG_PENGHAPUSAN : "diarsipkan saat dihapus"
+    MASTERWILKERSTAT ||--o{ FORM_FIELDS : "sumber dropdown 4 level"
+```
+
+### 6. State Diagram — Siklus Hidup Laporan Perjalanan Dinas
+
+```mermaid
+stateDiagram-v2
+    [*] --> DraftForm : Pilih Nama & Kegiatan
+    DraftForm --> ValidasiClient : Pilih Tanggal & Isi Field
+    ValidasiClient --> DraftForm : Tanggal Terpakai / Di Luar Periode
+    ValidasiClient --> MemprosesServer : Submit (requestId unik)
+    MemprosesServer --> Ditolak : Bentrok / Duplikat / File Invalid
+    Ditolak --> DraftForm : Perbaiki Input
+    MemprosesServer --> Tersimpan : PDF Dibuat & Tercatat di Log/Rekap
+    Tersimpan --> DihapusAudit : Dihapus Admin / SELF_EDIT Petugas
+    DihapusAudit --> DraftForm : Input Ulang (SELF_EDIT)
+    DihapusAudit --> [*]
 ```
 
 ---
