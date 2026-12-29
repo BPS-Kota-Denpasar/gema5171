@@ -1549,7 +1549,7 @@
                     </div>
                     <div>
                         <h1>Panel Admin GEMA-5171</h1>
-                        <p id="appSubtitle">Generator dan Manajemen Laporan Perjalanan Dinas BPS Kota Denpasar</p>
+                        <p id="appSubtitle">Badan Pusat Statistik Kota Denpasar (5171)</p>
                     </div>
                 </div>
 
@@ -2290,6 +2290,10 @@
                 </div>
             </section>
         </main>
+        <footer id="adminFooter" style="max-width:1360px;margin:10px auto 28px;padding:16px 20px 0;border-top:1px solid var(--border);text-align:center;font-size:12.5px;color:var(--text-muted);line-height:1.6;">
+            <div style="font-weight:600;">© <span id="adminFooterYear">2026</span> Badan Pusat Statistik Kota Denpasar (5171)</div>
+            <div id="adminFooterMeta">GEMA-5171 | Generator dan Manajemen Laporan Perjalanan Dinas</div>
+        </footer>
     </section>
 
     <!-- ==================== MODAL: KEGIATAN ==================== -->
@@ -3306,9 +3310,13 @@
 
                 var badge = $('backendBadge');
                 var vInfo = state.appVersion || {};
-                var verText = String(vInfo.version || '').trim() || (state.backendMode === 'v1' ? 'v1.0.0' : 'v2.0.0');
+                var verText = String(vInfo.version || '').trim() || (state.backendMode === 'v1' ? '1.0.0' : '1.0.3');
                 var chText = String(vInfo.channel || '').trim();
                 badge.textContent = chText ? (verText + ' • ' + chText) : verText;
+                if ($('adminFooterYear')) $('adminFooterYear').textContent = String(new Date().getFullYear());
+                if ($('adminFooterMeta')) {
+                    $('adminFooterMeta').textContent = 'GEMA-5171 • Versi ' + verText + (chText ? (' (' + chText + ')') : '') + ' | Generator dan Manajemen Laporan Perjalanan Dinas';
+                }
                 badge.title = 'Versi aktif: ' + verText +
                     (vInfo.updatedAt ? (' | Rilis: ' + vInfo.updatedAt) : '') +
                     (vInfo.notes ? (' | ' + vInfo.notes) : '') +

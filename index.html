@@ -1190,7 +1190,7 @@
                 </svg>
                 <div class="app-brand-text">
                     <span class="app-brand-name">GEMA-5171</span>
-                    <span class="app-brand-sub">Laporan Perjalanan Dinas BPS Kota Denpasar</span>
+                    <span class="app-brand-sub">BPS Kota Denpasar (5171)</span>
                 </div>
             </div>
             <div class="top-bar-right">
@@ -2356,21 +2356,34 @@
                 badge.classList.remove('hidden');
             }
             if (footer) {
+                const yearNow = new Date().getFullYear();
                 footer.innerHTML = '';
+                const copyLine = document.createElement('div');
+                copyLine.style.marginBottom = '6px';
+                copyLine.style.fontWeight = '600';
+                copyLine.textContent = '© ' + yearNow + ' Badan Pusat Statistik Kota Denpasar (5171)';
+                footer.appendChild(copyLine);
+
+                const verLine = document.createElement('div');
+                verLine.style.display = 'inline-flex';
+                verLine.style.alignItems = 'center';
+                verLine.style.flexWrap = 'wrap';
+                verLine.style.justifyContent = 'center';
+                verLine.style.gap = '8px';
                 const span = document.createElement('span');
                 span.textContent = 'GEMA-5171 • Versi ' + ver + (channel ? (' (' + channel + ')') : '');
-                footer.appendChild(span);
+                verLine.appendChild(span);
                 if (notes) {
                     const btn = document.createElement('button');
                     btn.type = 'button';
                     btn.className = 'btn-outline-sm';
-                    btn.style.marginLeft = '10px';
                     btn.style.padding = '3px 10px';
                     btn.style.fontSize = '11.5px';
                     btn.textContent = 'Changelog';
                     btn.addEventListener('click', () => openChangelogModal(ver, channel, notes));
-                    footer.appendChild(btn);
+                    verLine.appendChild(btn);
                 }
+                footer.appendChild(verLine);
                 footer.classList.remove('hidden');
             }
         }
