@@ -2689,19 +2689,24 @@
                     <div class="form-grid-2">
                         <div class="form-group">
                             <label for="v_version">Nomor Versi *</label>
-                            <input type="text" id="v_version" class="form-control" placeholder="v2.1.0" maxlength="40"
+                            <input type="text" id="v_version" class="form-control" placeholder="1.0.3" maxlength="40"
                                 required>
-                            <span class="form-hint">Contoh: v2.1.0 atau 2026.12.1</span>
+                            <span class="form-hint">Format: TAHUN.BULAN.PERUBAHAN (contoh: 1.0.3)</span>
                         </div>
                         <div class="form-group">
-                            <label for="v_channel">Channel Rilis</label>
-                            <select id="v_channel" class="form-control">
-                                <option value="Production">Production</option>
-                                <option value="Staging">Staging</option>
-                                <option value="Beta">Beta</option>
-                                <option value="Hotfix">Hotfix</option>
-                            </select>
+                            <label for="v_release_date">Tanggal Rilis *</label>
+                            <input type="date" id="v_release_date" class="form-control" required>
+                            <span class="form-hint">Tercatat di sheet Riwayat_Versi</span>
                         </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="v_channel">Channel Rilis</label>
+                        <select id="v_channel" class="form-control">
+                            <option value="Production">Production</option>
+                            <option value="Staging">Staging</option>
+                            <option value="Beta">Beta</option>
+                            <option value="Hotfix">Hotfix</option>
+                        </select>
                     </div>
                     <div class="form-group">
                         <label for="v_notes">Catatan Rilis (Changelog)</label>
@@ -5434,7 +5439,8 @@
                     return;
                 }
                 var v = prefill || state.appVersion || {};
-                $('v_version').value = v.version || 'v2.0.0';
+                $('v_version').value = v.version || '1.0.3';
+                $('v_release_date').value = (v.releaseDate && /^\d{4}-\d{2}-\d{2}$/.test(v.releaseDate)) ? v.releaseDate : new Date().toISOString().slice(0, 10);
                 $('v_channel').value = v.channel || 'Production';
                 $('v_notes').value = v.notes || '';
                 openModal('versionModal');
@@ -5443,6 +5449,7 @@
             function handleSaveAppVersion(e) {
                 e.preventDefault();
                 var version = $('v_version').value.trim();
+                var releaseDate = $('v_release_date').value.trim();
                 var channel = $('v_channel').value.trim() || 'Production';
                 var notes = $('v_notes').value.trim();
                 if (!version) {
@@ -5454,6 +5461,7 @@
                 setLoading(true, 'Menyimpan kontrol versi...');
                 callServer('saveAppVersion', state.token, {
                     version: version,
+                    releaseDate: releaseDate,
                     channel: channel,
                     notes: notes
                 })
