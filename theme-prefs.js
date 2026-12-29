@@ -381,20 +381,22 @@
             '}',
             '#gemaChangelogTitle { margin: 0; font-size: 16px; font-weight: 800; color: var(--navy); }',
             '#gemaChangelogSub { margin: 2px 0 0; font-size: 12px; color: var(--text-muted); }',
-            '#gemaChangelogBody { padding: 14px 18px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }',
-            '.gcl-card { border: 1px solid var(--border); border-radius: 13px; background: var(--surface-alt); overflow: hidden; transition: border-color .15s ease; }',
-            '.gcl-card.is-open { border-color: var(--primary); }',
+            '#gemaChangelogBody { flex: 1 1 auto; min-height: 0; padding: 14px 18px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }',
+            '.gcl-card { flex-shrink: 0; border: 1px solid var(--border); border-radius: 13px; background: var(--surface-alt); overflow: hidden; transition: border-color .15s ease; }',
+            '.gcl-card.is-open { border-color: #5B6EF5 !important; }',
             '.gcl-hdr {',
             '  width: 100%; border: none; background: transparent; color: var(--text); cursor: pointer;',
             '  padding: 12px 14px; display: flex; align-items: center; justify-content: space-between; gap: 10px; text-align: left;',
             '}',
-            '.gcl-hdr:hover { background: var(--primary-soft); }',
+            '.gcl-hdr:hover { background: rgba(91, 110, 245, 0.12); }',
             '.gcl-left { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }',
-            '.gcl-ver { font-family: Consolas, monospace; font-size: 12.5px; font-weight: 700; padding: 2px 8px; border-radius: 7px; background: var(--primary-soft); color: var(--primary); border: 1px solid rgba(76, 94, 232, 0.30); }',
+            '.gcl-ver { font-family: Consolas, monospace; font-size: 12.5px; font-weight: 700; padding: 2px 8px; border-radius: 7px; background: rgba(91, 110, 245, 0.16); color: #5B6EF5; border: 1px solid rgba(91, 110, 245, 0.35); }',
+            'html[data-theme="dark"] .gcl-ver { color: #9AA7FF; background: rgba(117, 133, 255, 0.18); border-color: rgba(117, 133, 255, 0.38); }',
             '.gcl-badge-active { font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: var(--success-soft); color: var(--success); }',
             '.gcl-date { font-size: 12px; color: var(--text-muted); }',
-            '.gcl-chev { font-size: 13px; color: var(--text-muted); transition: transform .15s ease; }',
-            '.gcl-card.is-open .gcl-chev { transform: rotate(180deg); color: var(--primary); }',
+            '.gcl-chev { font-size: 13px; color: var(--text-muted); transition: transform .15s ease; flex-shrink: 0; }',
+            '.gcl-card.is-open .gcl-chev { transform: rotate(180deg); color: #5B6EF5; }',
+            'html[data-theme="dark"] .gcl-card.is-open .gcl-chev { color: #9AA7FF; }',
             '.gcl-list { display: none; margin: 0; padding: 4px 18px 14px 32px; border-top: 1px solid var(--border); background: var(--surface); font-size: 13px; line-height: 1.58; color: var(--text); }',
             '.gcl-card.is-open .gcl-list { display: block; }',
             '.gcl-list li { margin-top: 6px; }',
@@ -696,8 +698,18 @@
                 }
 
                 hdr.addEventListener('click', function () {
-                    var open = card.classList.toggle('is-open');
-                    hdr.setAttribute('aria-expanded', open ? 'true' : 'false');
+                    var willOpen = !card.classList.contains('is-open');
+                    // Accordion 1-per-1: tutup kartu lain agar rapi & fokus
+                    body.querySelectorAll('.gcl-card').forEach(function (other) {
+                        other.classList.remove('is-open');
+                        var oh = other.querySelector('.gcl-hdr');
+                        if (oh) oh.setAttribute('aria-expanded', 'false');
+                    });
+                    if (willOpen) {
+                        card.classList.add('is-open');
+                        hdr.setAttribute('aria-expanded', 'true');
+                        card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                    }
                 });
 
                 card.appendChild(hdr);
