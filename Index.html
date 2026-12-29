@@ -1,0 +1,4062 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <base target="_top">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GEMA-5171 : Generator dan Manajemen Laporan Perjalanan Dinas BPS Kota Denpasar</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23F37021'/%3E%3Cstop offset='100%25' stop-color='%23C2410C'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='15' fill='url(%23g)'/%3E%3Cpath d='M19 14h18l10 10v24a4 4 0 0 1-4 4H19a4 4 0 0 1-4-4V18a4 4 0 0 1 4-4z' fill='%23ffffff'/%3E%3Cpath d='M37 14v10h10' fill='%23FED7AA'/%3E%3Crect x='21' y='30' width='18' height='3.5' rx='1.75' fill='%23F37021'/%3E%3Crect x='21' y='37.5' width='12' height='3.5' rx='1.75' fill='%23FBAA19'/%3E%3Ccircle cx='43' cy='43' r='8.5' fill='%23FBAA19' stroke='%23ffffff' stroke-width='2.5'/%3E%3Cpath d='M39.5 43.2l2.3 2.3 4.8-4.8' fill='none' stroke='%23231F20' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+    <style>
+        :root {
+            --primary: #F37021;
+            --primary-dark: #D9580C;
+            --accent: #F59E0B;
+            --dark: #0F172A;
+            --bg: #F6F7FB;
+            --border: #E8ECF2;
+            --white: #FFFFFF;
+            --gray: #64748B;
+            --danger: #DC2626;
+            --success: #059669;
+            --info-bg: #EFF6FF;
+            --info-border: #BFDBFE;
+            --info-text: #1E40AF;
+            --warn-bg: #FFFBEB;
+            --warn-border: #FDE68A;
+            --warn-text: #92400E;
+        }
+
+        * {
+            box-sizing: border-box;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+        }
+
+        html {
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--dark);
+            margin: 0;
+            padding: 20px 16px;
+            min-height: 100vh;
+            width: 100%;
+            overflow-x: hidden;
+            -webkit-text-size-adjust: 100%;
+        }
+
+        .main-container {
+            width: 100%;
+            max-width: 900px;
+            margin: 0 auto;
+            background: var(--white);
+            border-radius: 16px;
+            padding: 28px 30px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.06);
+            border: 1px solid var(--border);
+        }
+
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 14px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .top-bar-brand {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            min-width: 0;
+        }
+
+        .app-icon-svg {
+            width: 34px;
+            height: 34px;
+            flex-shrink: 0;
+            border-radius: 9px;
+            box-shadow: 0 3px 8px rgba(243, 112, 33, 0.25);
+            display: block;
+        }
+
+        .app-brand-text {
+            display: flex;
+            flex-direction: column;
+            line-height: 1.15;
+            min-width: 0;
+        }
+
+        .app-brand-name {
+            font-size: 14.5px;
+            font-weight: 800;
+            color: var(--dark);
+            letter-spacing: 0.2px;
+        }
+
+        .app-brand-sub {
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--gray);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .top-bar-right {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-left: auto;
+        }
+
+        .version-pill {
+            display: inline-flex;
+            align-items: center;
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--info-text);
+            background: var(--info-bg);
+            border: 1px solid var(--info-border);
+            border-radius: 999px;
+            padding: 4px 10px;
+            white-space: nowrap;
+        }
+
+        .form-app-footer {
+            margin-top: 18px;
+            padding-top: 12px;
+            border-top: 1px solid var(--border);
+            text-align: center;
+            font-size: 11.5px;
+            color: var(--gray);
+        }
+
+        .admin-link {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--gray);
+            background: transparent;
+            text-decoration: none;
+            padding: 6px 12px;
+            border-radius: 6px;
+            border: 1px solid #E2E8F0;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .admin-link:hover {
+            color: var(--primary);
+            border-color: var(--primary);
+            background: #FFF7ED;
+        }
+
+        .brand-header {
+            text-align: center;
+            padding-bottom: 18px;
+            margin-bottom: 20px;
+            border-bottom: 3px solid var(--accent);
+        }
+
+        .brand-instansi {
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--gray);
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            margin-bottom: 4px;
+        }
+
+        .brand-title {
+            color: var(--primary);
+            font-size: 22px;
+            font-weight: 800;
+            margin: 0;
+            letter-spacing: 0.4px;
+            text-transform: uppercase;
+        }
+
+        .brand-subtitle {
+            color: var(--dark);
+            font-size: 14px;
+            font-weight: 600;
+            margin-top: 6px;
+        }
+
+        .kegiatan-switcher {
+            margin-top: 14px;
+            display: flex;
+            justify-content: center;
+        }
+
+        .kegiatan-switcher select {
+            padding: 8px 14px;
+            border-radius: 20px;
+            border: 1.5px solid var(--accent);
+            background: #FFFDFB;
+            color: var(--dark);
+            font-weight: 600;
+            font-size: 13px;
+            max-width: 100%;
+            cursor: pointer;
+        }
+
+        .kegiatan-card-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 12px;
+            margin-top: 10px;
+        }
+
+        .kegiatan-card {
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 10px;
+            text-align: left;
+            width: 100%;
+            background: #FFFFFF;
+            border: 1.5px solid #E2E8F0;
+            border-left: 5px solid var(--primary);
+            border-radius: 10px;
+            padding: 14px;
+            cursor: pointer;
+            transition: transform 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
+        }
+
+        .kegiatan-card:hover {
+            transform: translateY(-1px);
+            border-color: var(--primary);
+            box-shadow: 0 6px 16px rgba(15, 23, 42, 0.08);
+        }
+
+        .kegiatan-card-title {
+            font-size: 15px;
+            font-weight: 700;
+            color: var(--dark);
+            line-height: 1.3;
+        }
+
+        .kegiatan-card-sub {
+            font-size: 12.5px;
+            color: var(--gray);
+            margin-top: 4px;
+            line-height: 1.4;
+        }
+
+        .kegiatan-card-footer {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .kegiatan-role-pill {
+            font-size: 11.5px;
+            font-weight: 600;
+            color: var(--primary-dark);
+            background: #FFF7ED;
+            border: 1px solid #FED7AA;
+            border-radius: 999px;
+            padding: 2px 9px;
+        }
+
+        .kegiatan-go-text {
+            font-size: 12.5px;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .portal-placeholder {
+            padding: 14px;
+            border-radius: 8px;
+            background: #F8FAFC;
+            border: 1px dashed #CBD5E1;
+            color: var(--gray);
+            font-size: 13px;
+            text-align: center;
+        }
+
+        .step-card {
+            background: #FFFDFB;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 18px;
+            margin-bottom: 18px;
+        }
+
+        .step-card-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 14px;
+        }
+
+        .step-fields-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 14px 16px;
+            align-items: start;
+        }
+
+        .step-fields-grid > .form-group {
+            margin-bottom: 0;
+        }
+
+        .step-fields-grid > .field-span-full,
+        .step-fields-grid > :only-child {
+            grid-column: 1 / -1;
+        }
+
+        .step-badge {
+            background: var(--primary);
+            color: white;
+            border-radius: 50%;
+            width: 28px;
+            height: 28px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 13px;
+            margin-right: 10px;
+            flex-shrink: 0;
+        }
+
+        .step-title {
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--dark);
+        }
+
+        .form-group {
+            margin-bottom: 14px;
+            position: relative;
+        }
+
+        .form-group:last-child {
+            margin-bottom: 0;
+        }
+
+        label {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 6px;
+            font-weight: 600;
+            font-size: 13px;
+            margin-bottom: 6px;
+            color: var(--dark);
+        }
+
+        .required-star {
+            color: var(--danger);
+            font-weight: bold;
+        }
+
+        .count-pill {
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--primary-dark);
+            background: #FFEDD5;
+            border-radius: 999px;
+            padding: 1px 8px;
+        }
+
+        .level-badge {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: var(--dark);
+            color: white;
+            font-size: 11px;
+            font-weight: 700;
+            flex-shrink: 0;
+        }
+
+        .level-badge.done {
+            background: var(--success);
+        }
+
+        .level-badge.active {
+            background: var(--primary);
+        }
+
+        input[type="text"],
+        input[type="number"],
+        input[type="file"],
+        textarea,
+        select.form-control,
+        .flatpickr-alt-input {
+            width: 100%;
+            max-width: 100%;
+            padding: 11px 12px;
+            border: 1.5px solid #CBD5E1;
+            border-radius: 8px;
+            font-size: 14px;
+            background: white;
+            color: var(--dark);
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        input[type="file"] {
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        input.field-invalid,
+        textarea.field-invalid,
+        select.field-invalid,
+        .ss-input.ss-invalid,
+        .img-box.field-invalid {
+            border-color: var(--danger) !important;
+            box-shadow: 0 0 0 2px rgba(220, 38, 38, 0.14) !important;
+        }
+
+        .ss-input.ss-valid {
+            border-color: #22C55E;
+        }
+
+        input:disabled {
+            background: #F1F5F9;
+            color: #94A3B8;
+            cursor: not-allowed;
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 78px;
+        }
+
+        input:focus,
+        textarea:focus,
+        select.form-control:focus,
+        .flatpickr-alt-input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(243, 112, 33, 0.15);
+        }
+
+        .ss-wrapper {
+            position: relative;
+            width: 100%;
+        }
+
+        .ss-control {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .ss-input {
+            padding-right: 54px !important;
+        }
+
+        .ss-clear {
+            position: absolute;
+            right: 28px;
+            top: 50%;
+            transform: translateY(-50%);
+            border: none;
+            background: transparent;
+            color: #94A3B8;
+            font-size: 16px;
+            line-height: 1;
+            padding: 4px 6px;
+            cursor: pointer;
+            border-radius: 4px;
+        }
+
+        .ss-clear:hover {
+            color: var(--danger);
+            background: #FEE2E2;
+        }
+
+        .ss-arrow {
+            position: absolute;
+            right: 11px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #64748B;
+            font-size: 11px;
+            pointer-events: none;
+        }
+
+        .dropdown-menu {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            background: white;
+            border: 1.5px solid var(--accent);
+            border-radius: 8px;
+            max-height: min(240px, 42vh);
+            overflow-y: auto;
+            z-index: 1000;
+            box-shadow: 0 12px 24px rgba(0, 0, 0, 0.14);
+            margin-top: 4px;
+        }
+
+        .dropdown-item {
+            padding: 9px 13px;
+            font-size: 13.5px;
+            cursor: pointer;
+            border-bottom: 1px solid #F1F5F9;
+            transition: background 0.12s;
+        }
+
+        .dropdown-item:last-child {
+            border-bottom: none;
+        }
+
+        .dropdown-item:hover,
+        .dropdown-item.active {
+            background: #FFF7ED;
+            color: var(--primary-dark);
+        }
+
+        .dropdown-item.selected {
+            background: #F0FDF4;
+            font-weight: 600;
+        }
+
+        .dropdown-item-main {
+            font-weight: 600;
+            line-height: 1.3;
+        }
+
+        .dropdown-item-sub {
+            font-size: 11.5px;
+            color: var(--gray);
+            margin-top: 2px;
+        }
+
+        .dropdown-item.empty,
+        .dropdown-item.info {
+            color: #64748B;
+            font-style: italic;
+            cursor: default;
+            font-size: 12.5px;
+            background: #F8FAFC;
+        }
+
+        .ss-mark {
+            background: #FEF08A;
+            color: var(--dark);
+            padding: 0 1px;
+            border-radius: 2px;
+        }
+
+        .wilkerstat-panel {
+            background: #FFFFFF;
+            border: 1.5px solid #FED7AA;
+            border-radius: 10px;
+            padding: 14px;
+            margin-bottom: 0;
+        }
+
+        .wilkerstat-panel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 12px;
+            padding-bottom: 8px;
+            border-bottom: 1px dashed #FED7AA;
+        }
+
+        .wilkerstat-panel-title {
+            font-size: 13.5px;
+            font-weight: 700;
+            color: var(--primary-dark);
+        }
+
+        .wilkerstat-toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            align-items: center;
+        }
+
+        .wilkerstat-mode-tag {
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--info-text);
+            background: var(--info-bg);
+            border: 1px solid var(--info-border);
+            padding: 2px 8px;
+            border-radius: 999px;
+        }
+
+        .wilkerstat-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 12px;
+        }
+
+        .wilkerstat-grid .form-group {
+            margin-bottom: 0;
+        }
+
+        .wilkerstat-alert {
+            background: var(--warn-bg);
+            border: 1px solid var(--warn-border);
+            color: var(--warn-text);
+            padding: 10px 12px;
+            border-radius: 8px;
+            font-size: 12.5px;
+            margin-bottom: 12px;
+        }
+
+        .wilkerstat-alert-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 8px;
+        }
+
+        .btn-mini {
+            padding: 5px 10px;
+            border-radius: 6px;
+            border: 1px solid #CBD5E1;
+            background: white;
+            color: var(--dark);
+            font-size: 11.5px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .btn-mini:hover {
+            border-color: var(--primary);
+            color: var(--primary-dark);
+            background: #FFF7ED;
+        }
+
+        .wilkerstat-summary {
+            margin-top: 12px;
+            padding: 10px 12px;
+            border-radius: 8px;
+            background: #ECFDF5;
+            border: 1px solid #A7F3D0;
+            color: #065F46;
+            font-size: 12.5px;
+            line-height: 1.5;
+            display: none;
+        }
+
+        .wilkerstat-summary.show {
+            display: block;
+        }
+
+        .wilkerstat-summary strong {
+            color: #047857;
+        }
+
+        .repeater-card {
+            background: white;
+            border: 1px solid #E2E8F0;
+            border-left: 4px solid var(--accent);
+            border-radius: 8px;
+            padding: 12px 14px;
+            margin-bottom: 12px;
+        }
+
+        .repeater-title {
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 10px;
+        }
+
+        .repeater-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 12px;
+        }
+
+        .repeater-grid > .form-group {
+            margin-bottom: 0;
+        }
+
+        .repeater-grid > :only-child {
+            grid-column: 1 / -1;
+        }
+
+        .flatpickr-calendar {
+            max-width: calc(100vw - 24px);
+        }
+
+        .flatpickr-day.selected,
+        .flatpickr-day.selected:hover {
+            background: var(--primary) !important;
+            border-color: var(--primary) !important;
+        }
+
+        .flatpickr-months .flatpickr-month {
+            background: var(--primary) !important;
+            color: white !important;
+        }
+
+        .flatpickr-current-month .flatpickr-monthDropdown-months,
+        .flatpickr-current-month input.cur-year {
+            color: white !important;
+        }
+
+        .helper-note {
+            font-size: 11.5px;
+            color: var(--gray);
+            margin-top: 5px;
+            line-height: 1.4;
+        }
+
+        .helper-note.danger {
+            color: var(--danger);
+            font-style: italic;
+        }
+
+        .helper-note.success {
+            color: var(--success);
+            font-weight: 600;
+        }
+
+        .date-output-badge {
+            margin-top: 8px;
+            font-size: 13px;
+            font-weight: 700;
+            color: #047857;
+            background: #ECFDF5;
+            border: 1px solid #A7F3D0;
+            padding: 9px 12px;
+            border-radius: 6px;
+            display: none;
+        }
+
+        .img-box {
+            border: 1.5px dashed #CBD5E1;
+            border-radius: 10px;
+            padding: 12px;
+            background: #FFFFFF;
+        }
+
+        .img-box.has-file {
+            border-color: #22C55E;
+            border-style: solid;
+            background: #F0FDF4;
+        }
+
+        .img-preview {
+            max-width: 100%;
+            max-height: 220px;
+            border-radius: 8px;
+            margin-top: 10px;
+            border: 1px solid #E2E8F0;
+            display: none;
+        }
+
+        .img-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-top: 8px;
+            font-size: 12px;
+            color: var(--success);
+            font-weight: 600;
+        }
+
+        .btn-submit {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            border: none;
+            width: 100%;
+            padding: 15px;
+            font-size: 16px;
+            font-weight: 800;
+            letter-spacing: 0.5px;
+            border-radius: 10px;
+            cursor: pointer;
+            box-shadow: 0 6px 14px rgba(0, 0, 0, 0.14);
+            transition: transform 0.15s, opacity 0.15s;
+            text-decoration: none;
+            display: inline-block;
+            text-align: center;
+        }
+
+        .btn-submit:hover:not(:disabled) {
+            transform: translateY(-1px);
+        }
+
+        .btn-submit:disabled {
+            background: #94A3B8;
+            cursor: not-allowed;
+            box-shadow: none;
+        }
+
+        .btn-secondary {
+            background: var(--dark);
+            margin-top: 10px;
+        }
+
+        .loading-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(35, 31, 32, 0.88);
+            backdrop-filter: blur(4px);
+            z-index: 9999;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            color: white;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .spinner {
+            width: 48px;
+            height: 48px;
+            border: 5px solid rgba(255, 255, 255, 0.2);
+            border-top: 5px solid var(--accent);
+            border-right: 5px solid var(--primary);
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            margin-bottom: 16px;
+        }
+
+        @keyframes spin {
+            0% {
+                transform: rotate(0deg);
+            }
+
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        .success-box {
+            background: #F0FDF4;
+            border: 2px solid #22C55E;
+            border-radius: 12px;
+            padding: 24px;
+            text-align: center;
+        }
+
+        .success-box h3 {
+            color: var(--success);
+            margin-top: 0;
+        }
+
+        .success-detail {
+            background: white;
+            border: 1px solid #BBF7D0;
+            border-radius: 8px;
+            padding: 12px 14px;
+            text-align: left;
+            font-size: 13px;
+            line-height: 1.7;
+            margin: 14px 0 18px;
+            word-break: break-word;
+            overflow-wrap: anywhere;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 36px 20px;
+            color: var(--gray);
+        }
+
+        .toast-container {
+            position: fixed;
+            bottom: 18px;
+            right: 18px;
+            z-index: 10000;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            max-width: 340px;
+        }
+
+        .toast {
+            background: var(--dark);
+            color: white;
+            padding: 10px 14px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 500;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+            border-left: 4px solid var(--accent);
+        }
+
+        .toast.error {
+            background: #991B1B;
+            border-left-color: #FCA5A5;
+        }
+
+        .toast.success {
+            background: #14532D;
+            border-left-color: #86EFAC;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        /* Tablet (641px - 1024px) */
+        @media (max-width: 1024px) {
+            body {
+                padding: 16px 14px;
+            }
+
+            .main-container {
+                max-width: 760px;
+                padding: 22px;
+            }
+        }
+
+        /* HP / Mobile (<= 640px) */
+        @media (max-width: 640px) {
+            body {
+                padding: 8px;
+            }
+
+            .main-container {
+                padding: 16px 14px;
+                border-radius: 12px;
+            }
+
+            .brand-header {
+                padding-bottom: 14px;
+                margin-bottom: 16px;
+            }
+
+            .brand-title {
+                font-size: 18px;
+                line-height: 1.25;
+            }
+
+            .brand-subtitle {
+                font-size: 13px;
+            }
+
+            .kegiatan-switcher select {
+                width: 100%;
+                font-size: 14px;
+                min-height: 42px;
+            }
+
+            .step-card {
+                padding: 14px;
+                margin-bottom: 14px;
+            }
+
+            .step-title {
+                font-size: 15px;
+            }
+
+            .step-fields-grid,
+            .wilkerstat-grid,
+            .repeater-grid,
+            .kegiatan-card-grid {
+                grid-template-columns: 1fr;
+                gap: 12px;
+            }
+
+            input[type="text"],
+            input[type="number"],
+            input[type="file"],
+            textarea,
+            select.form-control,
+            .flatpickr-alt-input {
+                font-size: 16px;
+                min-height: 44px;
+            }
+
+            .ss-clear {
+                right: 30px;
+                min-width: 30px;
+                min-height: 30px;
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+            }
+
+            .wilkerstat-panel {
+                padding: 12px;
+            }
+
+            .wilkerstat-toolbar {
+                width: 100%;
+            }
+
+            .btn-mini {
+                padding: 7px 10px;
+                font-size: 12px;
+                min-height: 34px;
+            }
+
+            .btn-submit {
+                padding: 14px 16px;
+                font-size: 15px;
+                min-height: 48px;
+            }
+
+            .success-box {
+                padding: 18px 14px;
+            }
+
+            .toast-container {
+                left: 10px;
+                right: 10px;
+                bottom: 10px;
+                max-width: none;
+            }
+        }
+
+        /* HP Kecil (<= 380px) */
+        @media (max-width: 380px) {
+            body {
+                padding: 6px;
+            }
+
+            .main-container {
+                padding: 12px;
+                border-radius: 10px;
+            }
+
+            .brand-title {
+                font-size: 16.5px;
+            }
+        }
+        .portal-tabs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 14px;
+        }
+        .portal-tab-btn {
+            flex: 1 1 180px;
+            border: 1px solid var(--border);
+            background: #F8FAFC;
+            color: var(--dark);
+            border-radius: 10px;
+            padding: 10px 14px;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.16s ease;
+        }
+        .portal-tab-btn:hover { border-color: var(--primary); color: var(--primary); }
+        .portal-tab-btn.active {
+            background: var(--primary);
+            border-color: var(--primary);
+            color: #FFFFFF;
+        }
+        .my-rep-card {
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 14px;
+            background: #FFFFFF;
+            margin-bottom: 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .my-rep-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        .my-rep-title { font-weight: 700; font-size: 14px; color: var(--dark); }
+        .my-rep-meta { font-size: 12px; color: var(--gray); line-height: 1.45; }
+        .my-rep-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+        .btn-outline-sm {
+            border: 1px solid var(--border); background: #FFFFFF; color: var(--dark);
+            border-radius: 8px; padding: 7px 12px; font-size: 12px; font-weight: 600;
+            text-decoration: none; cursor: pointer; display: inline-flex; align-items: center; gap: 4px;
+        }
+        .btn-outline-sm:hover { border-color: var(--primary); color: var(--primary); }
+        .btn-warn-sm {
+            border: 1px solid #FDBA74; background: #FFF7ED; color: #C2410C;
+            border-radius: 8px; padding: 7px 12px; font-size: 12px; font-weight: 700;
+            cursor: pointer; display: inline-flex; align-items: center; gap: 4px;
+        }
+        .btn-warn-sm:hover { background: #FFEDD5; }
+        .confirm-backdrop {
+            position: fixed; inset: 0; z-index: 2000;
+            background: rgba(15, 23, 42, 0.55);
+            display: flex; align-items: center; justify-content: center; padding: 16px;
+        }
+        .confirm-card {
+            width: 100%; max-width: 460px; background: #FFFFFF;
+            border-radius: 14px; padding: 20px; box-shadow: 0 20px 44px rgba(15, 23, 42, 0.22);
+        }
+        .confirm-card h3 { margin: 0 0 8px; font-size: 16px; color: #991B1B; }
+        .confirm-card p { margin: 0 0 12px; font-size: 13px; color: #334155; line-height: 1.5; }
+        .confirm-actions { display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
+        .btn-danger-sm {
+            border: none; background: #DC2626; color: #FFFFFF;
+            border-radius: 8px; padding: 9px 14px; font-size: 13px; font-weight: 700; cursor: pointer;
+        }
+        .btn-danger-sm:hover { background: #B91C1C; }
+        /* Enhanced Daftar Perjalanan Dinas UI/UX */
+        .my-rep-summary { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+        .my-rep-pill {
+            background: #F8FAFC; border: 1px solid var(--border); border-radius: 999px;
+            padding: 5px 12px; font-size: 12px; font-weight: 600; color: var(--dark);
+        }
+        .my-rep-filters {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+            gap: 8px; margin-bottom: 12px; align-items: center;
+        }
+        .my-rep-filters .form-control { padding: 8px 10px; font-size: 13px; border-radius: 8px; border: 1px solid var(--border); background: #fff; color: var(--dark); width: 100%; }
+        .my-rep-group { border: 1px solid var(--border); border-radius: 12px; margin-bottom: 10px; overflow: hidden; background: #fff; }
+        .my-rep-group-hdr {
+            width: 100%; border: none; background: #F8FAFC; color: var(--dark);
+            padding: 10px 14px; font-size: 13px; font-weight: 700; cursor: pointer;
+            display: flex; justify-content: space-between; align-items: center; gap: 8px;
+            font-family: inherit; border-bottom: 1px solid var(--border);
+        }
+        .my-rep-group-hdr:hover { background: #F1F5F9; }
+        .my-rep-group-body { padding: 8px 10px; display: flex; flex-direction: column; gap: 8px; }
+        .my-rep-group-body.hidden { display: none; }
+        .my-rep-row {
+            border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px;
+            display: grid; grid-template-columns: 1fr auto; gap: 6px 12px; align-items: center;
+            background: #fff; transition: border-color .15s ease;
+        }
+        .my-rep-row:hover { border-color: #CBD5E1; }
+        .my-rep-main { min-width: 0; }
+        .my-rep-line1 { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 3px; }
+        .my-rep-date { font-size: 13.5px; font-weight: 700; color: var(--dark); }
+        .my-rep-keg {
+            font-size: 11px; font-weight: 700; color: #C2410C; background: #FFF7ED;
+            border: 1px solid #FED7AA; border-radius: 999px; padding: 2px 8px;
+        }
+        .my-rep-line2 {
+            font-size: 12px; color: var(--gray); white-space: nowrap;
+            overflow: hidden; text-overflow: ellipsis;
+        }
+        .my-rep-line3 { font-size: 11px; color: #94A3B8; margin-top: 2px; }
+        .my-rep-pag {
+            display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+            gap: 8px; margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--border);
+            font-size: 12px; color: var(--gray);
+        }
+        .my-rep-pag-ctrl { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+        @media (max-width: 640px) {
+            .my-rep-row { grid-template-columns: 1fr; }
+            .my-rep-actions { justify-content: flex-start; margin-top: 4px; }
+            .my-rep-line2 { white-space: normal; }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="main-container">
+        <div class="top-bar">
+            <div class="top-bar-brand">
+                <svg class="app-icon-svg" viewBox="0 0 64 64" role="img" aria-label="Ikon GEMA-5171">
+                    <defs>
+                        <linearGradient id="gemaIconGrad" x1="0" y1="0" x2="1" y2="1">
+                            <stop offset="0%" stop-color="#F37021"/>
+                            <stop offset="100%" stop-color="#C2410C"/>
+                        </linearGradient>
+                    </defs>
+                    <rect width="64" height="64" rx="15" fill="url(#gemaIconGrad)"/>
+                    <path d="M19 14h18l10 10v24a4 4 0 0 1-4 4H19a4 4 0 0 1-4-4V18a4 4 0 0 1 4-4z" fill="#FFFFFF"/>
+                    <path d="M37 14v10h10" fill="#FED7AA"/>
+                    <rect x="21" y="30" width="18" height="3.5" rx="1.75" fill="#F37021"/>
+                    <rect x="21" y="37.5" width="12" height="3.5" rx="1.75" fill="#FBAA19"/>
+                    <circle cx="43" cy="43" r="8.5" fill="#FBAA19" stroke="#FFFFFF" stroke-width="2.5"/>
+                    <path d="M39.5 43.2l2.3 2.3 4.8-4.8" fill="none" stroke="#231F20" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+                <div class="app-brand-text">
+                    <span class="app-brand-name">GEMA-5171</span>
+                    <span class="app-brand-sub">Laporan Perjalanan Dinas BPS Kota Denpasar</span>
+                </div>
+            </div>
+            <div class="top-bar-right">
+                <button type="button" id="btnBackToPortal" class="admin-link hidden">&#8249; Ganti Petugas / Kegiatan</button>
+                <span id="appVersionBadge" class="version-pill hidden">v2.0.0</span>
+                <a id="adminPortalLink" class="admin-link" target="_top" href="?page=admin">Panel Admin</a>
+            </div>
+        </div>
+
+        <div class="brand-header">
+            <div id="brandInstansi" class="brand-instansi">Memuat Instansi...</div>
+            <h1 id="brandTitle" class="brand-title">GEMA-5171</h1>
+            <div id="brandSubtitle" class="brand-subtitle">Generator dan Manajemen Laporan Perjalanan Dinas BPS Kota Denpasar</div>
+
+            <div id="switcherWrapper" class="kegiatan-switcher hidden">
+                <select id="kegiatanSelect" aria-label="Pilih Kegiatan"></select>
+            </div>
+        </div>
+
+        <div id="emptyState" class="empty-state hidden">
+            Belum ada kegiatan aktif. Silakan hubungi Admin untuk mengaktifkan kegiatan.
+        </div>
+
+        <section id="portalStep" class="hidden">
+            <div class="step-card">
+                <div class="step-card-header">
+                    <span class="step-badge">1</span>
+                    <span class="step-title">Pilih Nama Petugas</span>
+                </div>
+                <div class="form-group">
+                    <label for="portalPetugasInput">Nama Petugas <span class="required-star">*</span></label>
+                    <div id="portalPetugasHost"></div>
+                    <div class="helper-note">Ketik nama Anda untuk menampilkan daftar kegiatan yang Anda ikuti.</div>
+                </div>
+            </div>
+
+            <div class="step-card">
+                <div class="step-card-header">
+                    <span class="step-badge">2</span>
+                    <span class="step-title">Pilih Menu Kegiatan / Riwayat Laporan</span>
+                </div>
+                <div id="portalMenuTabs" class="portal-tabs hidden">
+                    <button type="button" id="ptabNewBtn" class="portal-tab-btn active">Buat Laporan Baru</button>
+                    <button type="button" id="ptabListBtn" class="portal-tab-btn">Daftar Perjalanan Dinas <span id="ptabCount" style="opacity:0.85;"></span></button>
+                </div>
+                <div id="portalKegiatanList"></div>
+                <div id="portalMyReportsPanel" class="hidden">
+                    <div id="myRepSummary" class="my-rep-summary"></div>
+                    <div class="my-rep-filters">
+                        <select id="myRepKegFilter" class="form-control" aria-label="Filter Kegiatan">
+                            <option value="">Semua Kegiatan</option>
+                        </select>
+                        <select id="myRepMonthFilter" class="form-control" aria-label="Filter Bulan">
+                            <option value="">Semua Bulan</option>
+                        </select>
+                        <input type="search" id="myRepSearch" class="form-control" placeholder="Cari tanggal, wilayah, ID...">
+                        <button type="button" id="btnRefreshMyReports" class="btn-outline-sm" style="justify-content:center;">Refresh</button>
+                    </div>
+                    <div id="myReportsList"></div>
+                    <div id="myRepPagBar" class="my-rep-pag hidden">
+                        <span id="myRepPagInfo">0 laporan</span>
+                        <div class="my-rep-pag-ctrl">
+                            <select id="myRepPageSize" class="form-control" style="width:auto;padding:4px 8px;font-size:12px;" aria-label="Jumlah laporan per halaman">
+                                <option value="5">5 / hal</option>
+                                <option value="10" selected>10 / hal</option>
+                                <option value="20">20 / hal</option>
+                                <option value="50">50 / hal</option>
+                                <option value="9999">Semua</option>
+                            </select>
+                            <button type="button" id="myRepPrev" class="btn-outline-sm" disabled>&#8249; Prev</button>
+                            <span id="myRepPageLabel" style="font-weight:700;color:var(--dark);">1 / 1</span>
+                            <button type="button" id="myRepNext" class="btn-outline-sm" disabled>Next &#8250;</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <div id="editConfirmModal" class="confirm-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="editConfirmTitle">
+            <div class="confirm-card">
+                <h3 id="editConfirmTitle">Konfirmasi Edit / Input Ulang Laporan</h3>
+                <p id="editConfirmText"></p>
+                <div class="helper-note" style="background:#FEF2F2;border:1px solid #FECACA;color:#991B1B;padding:9px 11px;border-radius:8px;margin:0;">
+                    Data laporan lama (file PDF, foto, log, &amp; baris rekap) akan <strong>langsung terhapus</strong> saat Anda melanjutkan dan dicatat ke <strong>Riwayat Penghapusan</strong>. Setelah itu Anda dapat mengisi ulang laporan pengganti (validasi 2 langkah tetap aktif).
+                </div>
+                <div class="confirm-actions">
+                    <button type="button" id="btnCancelEditConfirm" class="btn-outline-sm">Batal</button>
+                    <button type="button" id="btnConfirmEditDelete" class="btn-danger-sm">Ya, Hapus Lama &amp; Edit</button>
+                </div>
+            </div>
+        </div>
+
+        <form id="dynamicForm" class="hidden" action="javascript:void(0);" novalidate></form>
+        <div id="successBox" class="success-box hidden"></div>
+        <div id="appVersionFooter" class="form-app-footer hidden"></div>
+    </div>
+
+    <div class="loading-overlay" id="loadingOverlay">
+        <div class="spinner"></div>
+        <div id="loadingTitle" style="font-size:17px;font-weight:700;margin-bottom:6px;">Memuat Data...</div>
+        <div id="loadingDesc" style="font-size:13px;color:#CBD5E1;">Mohon tunggu sebentar.</div>
+    </div>
+
+    <div class="toast-container" id="toastContainer"></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr/dist/l10n/id.js"></script>
+    <script src="./config-frontend.js"></script>
+
+    <script>
+        const GEMA_CFG = (typeof window !== 'undefined' && window.GEMA_CONFIG) ? window.GEMA_CONFIG : {};
+        const GAS_API_URL = String(GEMA_CFG.GAS_API_URL || '').trim();
+        const ADMIN_PAGE_PATH = String(GEMA_CFG.ADMIN_PAGE_PATH || 'Admin.html').trim() || 'Admin.html';
+        const URL_PARAMS = new URLSearchParams(window.location.search || '');
+        const APP_URL = String(GEMA_CFG.PUBLIC_APP_URL || '').trim() || window.location.href.split('?')[0].split('#')[0];
+        const INITIAL_KODE = String(URL_PARAMS.get('kegiatan') || '').trim();
+        const INITIAL_BOOTSTRAP = null;
+
+        /**
+         * Pemetaan nama fungsi backend dengan fallback otomatis (v1 & v2 kompatibel).
+         */
+        const BACKEND_API = {
+            bootstrap: ['getAppBootstrapData'],
+            wilkerstat: ['getWilkerstatData', 'getWilkerstatPayload'],
+            usedDates: ['getUsedDatesForPetugas'],
+            myReports: ['getPetugasReports'],
+            deleteForEdit: ['deletePetugasReportForEdit'],
+            submit: ['submitLaporan', 'processFormSubmission']
+        };
+
+        const WILKERSTAT_KEYS = new Set(['NMKEC', 'NMDESA', 'NMSLS', 'IDSUBSLS']);
+        const WILKERSTAT_STORAGE_KEY = 'laporjadin_wilkerstat_v1';
+        const WILKERSTAT_STORAGE_TTL_MS = 6 * 60 * 60 * 1000; // 6 jam
+        const MAX_DROPDOWN_RENDER = 150;
+
+        const state = {
+            settings: {},
+            kegiatanList: [],
+            selectedKegiatan: null,
+            fields: [],
+            petugasList: [],
+            petugasDirectory: [],
+            selectedPetugasName: '',
+            usedDatesByPetugas: {},
+            usedDatesLoading: false,
+            myReports: [],
+            myRepPage: 1,
+            myRepPageSize: 10,
+            myRepExpandedMonths: {},
+            portalSubTab: 'new',
+            pendingEditReport: null,
+            viewMode: 'portal',
+            portalPetugasSelect: null,
+            wilkerstatTree: null,
+            wilkerstatCount: 0,
+            wilkerstatCache: null,
+            wilkerstatError: '',
+            wilkerstatWidget: null,
+            fieldControllers: [],
+            compressedImages: {},
+            pendingImages: {},
+            flatpickrInstances: [],
+            renderSeq: 0,
+            isSubmitting: false,
+            submissionRequestId: ''
+        };
+
+        function generateRequestId() {
+            if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
+                return 'REQ-' + crypto.randomUUID().replace(/-/g, '');
+            }
+            return 'REQ-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 12);
+        }
+
+        function safeHexColor(val, fallback) {
+            const s = String(val || '').trim();
+            return /^#[0-9a-fA-F]{6}$/.test(s) ? s.toUpperCase() : fallback;
+        }
+
+        function safeHttpUrl(u) {
+            const s = String(u || '').trim();
+            return /^https?:\/\//i.test(s) ? s : '';
+        }
+
+        const HARI_ID = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+        const BULAN_ID = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+
+        window.addEventListener('DOMContentLoaded', () => {
+            const adminLink = document.getElementById('adminPortalLink');
+            if (typeof google !== 'undefined' && google.script && google.script.run) {
+                adminLink.href = APP_URL
+                    ? APP_URL + (APP_URL.includes('?') ? '&' : '?') + 'page=admin'
+                    : '?page=admin';
+            } else {
+                adminLink.href = './' + ADMIN_PAGE_PATH;
+            }
+
+            document.getElementById('kegiatanSelect').addEventListener('change', (e) => {
+                openKegiatanForm(e.target.value);
+            });
+
+            document.getElementById('btnBackToPortal').addEventListener('click', () => {
+                if (state.isSubmitting) return;
+                state.viewMode = 'portal';
+                renderCurrentView();
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            });
+
+            const ptabNew = document.getElementById('ptabNewBtn');
+            const ptabList = document.getElementById('ptabListBtn');
+            if (ptabNew) ptabNew.addEventListener('click', () => switchPortalSubTab('new'));
+            if (ptabList) ptabList.addEventListener('click', () => switchPortalSubTab('list'));
+            const btnRefMy = document.getElementById('btnRefreshMyReports');
+            if (btnRefMy) btnRefMy.addEventListener('click', () => loadMyReports(state.selectedPetugasName));
+            const mySearch = document.getElementById('myRepSearch');
+            if (mySearch) mySearch.addEventListener('input', () => { state.myRepPage = 1; renderMyReportsList(); });
+            const myKegF = document.getElementById('myRepKegFilter');
+            if (myKegF) myKegF.addEventListener('change', () => { state.myRepPage = 1; renderMyReportsList(); });
+            const myMonF = document.getElementById('myRepMonthFilter');
+            if (myMonF) myMonF.addEventListener('change', () => { state.myRepPage = 1; renderMyReportsList(); });
+            const myPgSz = document.getElementById('myRepPageSize');
+            if (myPgSz) myPgSz.addEventListener('change', () => { state.myRepPageSize = Number(myPgSz.value) || 10; state.myRepPage = 1; renderMyReportsList(); });
+            const myPrev = document.getElementById('myRepPrev');
+            if (myPrev) myPrev.addEventListener('click', () => { state.myRepPage = Math.max(1, state.myRepPage - 1); renderMyReportsList(); });
+            const myNext = document.getElementById('myRepNext');
+            if (myNext) myNext.addEventListener('click', () => { state.myRepPage += 1; renderMyReportsList(); });
+            const btnCancelEdit = document.getElementById('btnCancelEditConfirm');
+            if (btnCancelEdit) btnCancelEdit.addEventListener('click', closeEditConfirmModal);
+            const btnConfirmEdit = document.getElementById('btnConfirmEditDelete');
+            if (btnConfirmEdit) btnConfirmEdit.addEventListener('click', executeDeleteAndEditReport);
+
+            document.addEventListener('click', (e) => {
+                document.querySelectorAll('.ss-wrapper').forEach(wrapper => {
+                    if (!wrapper.contains(e.target)) {
+                        const dd = wrapper.querySelector('.dropdown-menu');
+                        if (dd) dd.classList.add('hidden');
+                        if (typeof wrapper._onOutsideClick === 'function') wrapper._onOutsideClick();
+                    }
+                });
+            });
+
+            if (INITIAL_BOOTSTRAP && (INITIAL_BOOTSTRAP.status === 'success' || INITIAL_BOOTSTRAP.ok)) {
+                applyBootstrapResponse(INITIAL_BOOTSTRAP);
+            } else {
+                loadBootstrap(INITIAL_KODE);
+            }
+        });
+
+        function isGasIframe() {
+            return typeof google !== 'undefined' && !!google.script && !!google.script.run;
+        }
+
+        function resolveBackendFn(apiKey) {
+            const candidates = BACKEND_API[apiKey] || [apiKey];
+            if (isGasIframe()) {
+                for (let i = 0; i < candidates.length; i++) {
+                    if (typeof google.script.run[candidates[i]] === 'function') {
+                        return candidates[i];
+                    }
+                }
+                return '';
+            }
+            return candidates[0] || '';
+        }
+
+        async function callBackend(apiKey) {
+            const args = Array.prototype.slice.call(arguments, 1);
+            const fnName = resolveBackendFn(apiKey);
+            if (!fnName) {
+                const expected = (BACKEND_API[apiKey] || [apiKey]).join(' / ');
+                throw new Error('Fungsi server "' + expected + '" tidak ditemukan di Apps Script.');
+            }
+
+            if (isGasIframe()) {
+                return new Promise((resolve, reject) => {
+                    const runner = google.script.run
+                        .withSuccessHandler(resolve)
+                        .withFailureHandler(reject);
+                    runner[fnName].apply(runner, args);
+                });
+            }
+
+            if (!GAS_API_URL) {
+                throw new Error('GAS_API_URL belum diisi di file config-frontend.js.');
+            }
+
+            const resp = await fetch(GAS_API_URL, {
+                method: 'POST',
+                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                body: JSON.stringify({ action: fnName, args: args })
+            });
+
+            const text = await resp.text();
+            let data;
+            try {
+                data = JSON.parse(text);
+            } catch (e) {
+                throw new Error('Respon server bukan JSON yang valid (HTTP ' + resp.status + '). Pastikan Web App GAS dideploy sebagai Anyone.');
+            }
+
+            if (!resp.ok || !data || data.ok === false) {
+                throw new Error((data && data.error) ? data.error : ('Permintaan gagal (HTTP ' + resp.status + ').'));
+            }
+            return data.result;
+        }
+
+        function showLoading(title, desc) {
+            document.getElementById('loadingTitle').textContent = title || 'Memproses...';
+            document.getElementById('loadingDesc').textContent = desc || 'Mohon tidak menutup halaman ini.';
+            document.getElementById('loadingOverlay').style.display = 'flex';
+        }
+
+        function hideLoading() {
+            document.getElementById('loadingOverlay').style.display = 'none';
+        }
+
+        function showToast(msg, type) {
+            const wrap = document.getElementById('toastContainer');
+            const el = document.createElement('div');
+            el.className = 'toast' + (type ? ' ' + type : '');
+            el.textContent = msg;
+            wrap.appendChild(el);
+            setTimeout(() => el.remove(), 4500);
+        }
+
+        function getSetting(camelKey, upperKey, fallbackVal) {
+            if (state.settings[camelKey] !== undefined && state.settings[camelKey] !== '') return state.settings[camelKey];
+            if (state.settings[upperKey] !== undefined && state.settings[upperKey] !== '') return state.settings[upperKey];
+            return fallbackVal;
+        }
+
+        function darkenHex(hex, factor) {
+            if (!hex || typeof hex !== 'string') return '#D9580C';
+            const clean = hex.trim().replace('#', '');
+            if (!/^[0-9a-fA-F]{6}$/.test(clean)) return hex;
+            const f = typeof factor === 'number' ? factor : 0.16;
+            const r = Math.max(0, Math.round(parseInt(clean.slice(0, 2), 16) * (1 - f)));
+            const g = Math.max(0, Math.round(parseInt(clean.slice(2, 4), 16) * (1 - f)));
+            const b = Math.max(0, Math.round(parseInt(clean.slice(4, 6), 16) * (1 - f)));
+            return '#' + [r, g, b].map(v => v.toString(16).padStart(2, '0')).join('');
+        }
+
+        function pickProp(obj, keys) {
+            if (!obj || typeof obj !== 'object') return '';
+            for (let i = 0; i < keys.length; i++) {
+                const k = keys[i];
+                if (obj[k] !== undefined && obj[k] !== null && String(obj[k]).trim() !== '') {
+                    return String(obj[k]).trim();
+                }
+            }
+            return '';
+        }
+
+        function formatTanggalIndo(isoYmd) {
+            if (!isoYmd) return '';
+            const parts = String(isoYmd).split('-');
+            if (parts.length !== 3) return isoYmd;
+            const d = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+            if (isNaN(d.getTime())) return isoYmd;
+            const dayStr = (d.getDate() < 10 ? '0' : '') + d.getDate();
+            return HARI_ID[d.getDay()] + ', ' + dayStr + ' ' + BULAN_ID[d.getMonth()] + ' ' + d.getFullYear();
+        }
+
+        function formatBytes(bytes) {
+            if (!bytes) return '0 KB';
+            return bytes >= 1048576 ? (bytes / 1048576).toFixed(2) + ' MB' : Math.round(bytes / 1024) + ' KB';
+        }
+
+        function parseOpsiList(raw) {
+            if (Array.isArray(raw)) return raw.map(v => String(v).trim()).filter(Boolean);
+            const s = String(raw || '').trim();
+            if (!s) return [];
+            if (s.startsWith('[')) {
+                try {
+                    const parsed = JSON.parse(s);
+                    if (Array.isArray(parsed)) return parsed.map(v => String(v).trim()).filter(Boolean);
+                } catch (e) { }
+            }
+            return s.split(/[\n;|,]+/).map(v => v.trim()).filter(Boolean);
+        }
+
+        function normalizePetugasList(raw) {
+            if (!Array.isArray(raw)) return [];
+            return raw.map(item => {
+                if (typeof item === 'string') {
+                    const nama = item.trim();
+                    return nama ? { nama: nama, nipSobatId: '', jabatanRole: '' } : null;
+                }
+                if (item && typeof item === 'object') {
+                    const nama = pickProp(item, ['nama', 'Nama_Petugas', 'name']);
+                    if (!nama) return null;
+                    const rawId = pickProp(item, ['nipSobatId', 'NIP_Sobat_ID', 'nip', 'sobatId', 'id']);
+                    return {
+                        nama: nama,
+                        nipSobatId: rawId === '-' ? '' : rawId,
+                        jabatanRole: pickProp(item, ['jabatanRole', 'Jabatan_Role', 'role', 'jabatan'])
+                    };
+                }
+                return null;
+            }).filter(Boolean);
+        }
+
+        function treeToWilkerstatRows(tree) {
+            if (!tree || typeof tree !== 'object' || Array.isArray(tree)) return [];
+            const rows = [];
+            Object.keys(tree).forEach(kec => {
+                const desaMap = tree[kec] || {};
+                Object.keys(desaMap).forEach(desa => {
+                    const slsMap = desaMap[desa] || {};
+                    Object.keys(slsMap).forEach(sls => {
+                        const ids = Array.isArray(slsMap[sls]) ? slsMap[sls] : [];
+                        ids.forEach(id => {
+                            rows.push({
+                                idSubSls: String(id != null ? id : '').trim(),
+                                nmKec: String(kec || '').trim(),
+                                nmDesa: String(desa || '').trim(),
+                                nmSls: String(sls || '').trim()
+                            });
+                        });
+                    });
+                });
+            });
+            return rows;
+        }
+
+        function normalizeWilkerstatRows(raw) {
+            if (!raw) return [];
+            if (!Array.isArray(raw) && typeof raw === 'object') {
+                return treeToWilkerstatRows(raw);
+            }
+            const rows = [];
+            let idxId = 0, idxKec = 1, idxDesa = 2, idxSls = 3;
+
+            for (let i = 0; i < raw.length; i++) {
+                const row = raw[i];
+                if (!row) continue;
+                let idSubSls = '', nmKec = '', nmDesa = '', nmSls = '';
+
+                if (Array.isArray(row)) {
+                    if (i === 0) {
+                        const hdrs = row.map(c => String(c || '').trim().toUpperCase());
+                        if (hdrs.includes('IDSUBSLS') || hdrs.includes('NMKEC')) {
+                            idxId = hdrs.indexOf('IDSUBSLS') >= 0 ? hdrs.indexOf('IDSUBSLS') : 0;
+                            idxKec = hdrs.indexOf('NMKEC') >= 0 ? hdrs.indexOf('NMKEC') : 1;
+                            idxDesa = hdrs.indexOf('NMDESA') >= 0 ? hdrs.indexOf('NMDESA') : 2;
+                            idxSls = hdrs.indexOf('NMSLS') >= 0 ? hdrs.indexOf('NMSLS') : 3;
+                            continue;
+                        }
+                    }
+                    idSubSls = String(row[idxId] != null ? row[idxId] : '').trim();
+                    nmKec = String(row[idxKec] != null ? row[idxKec] : '').trim();
+                    nmDesa = String(row[idxDesa] != null ? row[idxDesa] : '').trim();
+                    nmSls = String(row[idxSls] != null ? row[idxSls] : '').trim();
+                } else if (typeof row === 'object') {
+                    idSubSls = pickProp(row, ['idSubSls', 'IDSUBSLS', 'idsubsls', 'id_subsls']);
+                    nmKec = pickProp(row, ['nmKec', 'NMKEC', 'nmkec', 'kecamatan']);
+                    nmDesa = pickProp(row, ['nmDesa', 'NMDESA', 'nmdesa', 'desa', 'kelurahan']);
+                    nmSls = pickProp(row, ['nmSls', 'NMSLS', 'nmsls', 'sls']);
+                }
+                if (idSubSls || nmKec || nmDesa || nmSls) {
+                    rows.push({ idSubSls: idSubSls, nmKec: nmKec, nmDesa: nmDesa, nmSls: nmSls });
+                }
+            }
+            return rows;
+        }
+
+        function normalizeField(f) {
+            let rawType = String(f.type || f.Tipe_Input || 'text').trim().toLowerCase();
+            if (rawType === 'dropdown') rawType = 'select';
+            return {
+                id: f.id || f.Field_ID || '',
+                key: String(f.key || f.Placeholder_Key || '').trim(),
+                label: String(f.label || f.Label || f.key || f.Placeholder_Key || '').trim(),
+                type: rawType,
+                required: f.required !== undefined ? Boolean(f.required) : String(f.Wajib || 'TRUE').toUpperCase() !== 'FALSE',
+                order: Number(f.order || f.Urutan || 99),
+                stepGroup: Number(f.stepGroup || f.Step_Group || 3),
+                opsiSumber: String(f.opsiSumber || f.Opsi_Sumber || '').trim(),
+                options: Array.isArray(f.options) ? f.options : null,
+                repeaterConfig: f.repeaterConfig || null,
+                placeholder: String(f.placeholder || f.Placeholder_Teks || '').trim(),
+                helper: String(f.helper || f.Catatan_Helper || '').trim()
+            };
+        }
+
+        function isWilkerstatField(f) {
+            const keyUpper = String(f.key || '').toUpperCase();
+            const opsiUpper = String(f.opsiSumber || '').toUpperCase();
+            return f.type === 'wilkerstat' || opsiUpper.includes('MASTERWILKERSTAT') || WILKERSTAT_KEYS.has(keyUpper);
+        }
+
+        function normalizePetugasDirectory(raw) {
+            if (!Array.isArray(raw)) return [];
+            return raw.map(item => {
+                if (!item || typeof item !== 'object') return null;
+                const nama = pickProp(item, ['nama', 'Nama_Petugas', 'name']);
+                if (!nama) return null;
+                const rawId = pickProp(item, ['nipSobatId', 'NIP_Sobat_ID', 'nip', 'sobatId']);
+                const kegIds = Array.isArray(item.kegiatanIds) ? item.kegiatanIds.map(String) : [];
+                return {
+                    nama: nama,
+                    nipSobatId: rawId === '-' ? '' : rawId,
+                    jabatanRole: pickProp(item, ['jabatanRole', 'Jabatan_Role', 'jabatan']),
+                    kegiatanIds: kegIds
+                };
+            }).filter(Boolean);
+        }
+
+        function getEligibleKegiatanForPetugas(petugasName) {
+            if (!petugasName || state.petugasDirectory.length === 0) {
+                return state.kegiatanList.slice();
+            }
+            const match = state.petugasDirectory.find(p => p.nama.toLowerCase() === petugasName.toLowerCase());
+            if (!match) return state.kegiatanList.slice();
+            if (match.kegiatanIds.includes('ALL')) return state.kegiatanList.slice();
+            return state.kegiatanList.filter(k => match.kegiatanIds.includes(k.kegiatanId));
+        }
+
+        function openKegiatanForm(kode) {
+            state.viewMode = 'form';
+            if (state.selectedKegiatan && state.selectedKegiatan.kode === kode && state.fields.length > 0) {
+                renderCurrentView();
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+                return;
+            }
+            loadBootstrap(kode, true);
+        }
+
+        function renderPortalView() {
+            const portalEl = document.getElementById('portalStep');
+            const host = document.getElementById('portalPetugasHost');
+            const kegContainer = document.getElementById('portalKegiatanList');
+            const defaultPrimer = safeHexColor(getSetting('defaultPrimaryColor', 'DEFAULT_PRIMARY_COLOR', '#F37021'), '#F37021');
+            const defaultAksen = safeHexColor(getSetting('defaultAccentColor', 'DEFAULT_ACCENT_COLOR', '#FBAA19'), '#FBAA19');
+
+            document.documentElement.style.setProperty('--primary', defaultPrimer);
+            document.documentElement.style.setProperty('--primary-dark', darkenHex(defaultPrimer, 0.16));
+            document.documentElement.style.setProperty('--accent', defaultAksen);
+            document.getElementById('brandInstansi').textContent = getSetting('instansiDefault', 'INSTANSI_DEFAULT', 'BPS Kota Denpasar');
+            document.getElementById('brandTitle').textContent = 'GEMA-5171';
+            document.getElementById('brandSubtitle').textContent = 'Generator dan Manajemen Laporan Perjalanan Dinas BPS Kota Denpasar';
+            document.title = 'GEMA-5171 : Generator dan Manajemen Laporan Perjalanan Dinas BPS Kota Denpasar';
+            document.getElementById('switcherWrapper').classList.add('hidden');
+            document.getElementById('btnBackToPortal').classList.add('hidden');
+            document.getElementById('dynamicForm').classList.add('hidden');
+            document.getElementById('successBox').classList.add('hidden');
+
+            if (state.kegiatanList.length === 0) {
+                portalEl.classList.add('hidden');
+                document.getElementById('emptyState').classList.remove('hidden');
+                return;
+            }
+
+            document.getElementById('emptyState').classList.add('hidden');
+            portalEl.classList.remove('hidden');
+
+            const renderPortalKegiatanCards = (petugasName) => {
+                kegContainer.innerHTML = '';
+                const hasDir = state.petugasDirectory.length > 0;
+                if (hasDir && !petugasName) {
+                    const ph = document.createElement('div');
+                    ph.className = 'portal-placeholder';
+                    ph.textContent = 'Silakan pilih nama petugas pada langkah 1 terlebih dahulu untuk melihat daftar kegiatan Anda.';
+                    kegContainer.appendChild(ph);
+                    return;
+                }
+
+                const eligible = getEligibleKegiatanForPetugas(petugasName);
+                if (eligible.length === 0) {
+                    const emptyKeg = document.createElement('div');
+                    emptyKeg.className = 'portal-placeholder';
+                    emptyKeg.textContent = 'Belum ada kegiatan aktif yang terdaftar untuk petugas ini. Hubungi Admin.';
+                    kegContainer.appendChild(emptyKeg);
+                    return;
+                }
+
+                let kegQuery = '';
+                let kegPage = 1;
+                let kegPageSize = 6;
+
+                const filterRow = document.createElement('div');
+                filterRow.className = 'my-rep-filters' + (eligible.length >= 4 ? '' : ' hidden');
+                filterRow.style.marginBottom = '10px';
+                const searchInp = document.createElement('input');
+                searchInp.type = 'search';
+                searchInp.className = 'form-control';
+                searchInp.placeholder = 'Cari nama kegiatan atau periode...';
+                const countPill = document.createElement('span');
+                countPill.className = 'my-rep-pill';
+                countPill.style.justifySelf = 'end';
+                filterRow.appendChild(searchInp);
+                filterRow.appendChild(countPill);
+
+                const grid = document.createElement('div');
+                grid.className = 'kegiatan-card-grid';
+
+                const pagBar = document.createElement('div');
+                pagBar.className = 'my-rep-pag hidden';
+
+                const drawCards = () => {
+                    grid.innerHTML = '';
+                    const q = kegQuery.trim().toLowerCase();
+                    const filtered = eligible.filter(k => {
+                        if (!q) return true;
+                        return [k.nama, k.kode, k.rolePetugasLabel, k.tanggalMulai, k.tanggalSelesai].join(' ').toLowerCase().indexOf(q) >= 0;
+                    });
+                    countPill.textContent = filtered.length + ' kegiatan';
+                    if (!filtered.length) {
+                        const empty = document.createElement('div');
+                        empty.className = 'portal-placeholder';
+                        empty.textContent = 'Tidak ada kegiatan yang cocok dengan pencarian.';
+                        grid.appendChild(empty);
+                        pagBar.classList.add('hidden');
+                        return;
+                    }
+
+                    const totalPages = Math.max(1, Math.ceil(filtered.length / kegPageSize));
+                    if (kegPage > totalPages) kegPage = totalPages;
+                    if (kegPage < 1) kegPage = 1;
+                    const start = (kegPage - 1) * kegPageSize;
+                    const slice = filtered.slice(start, start + kegPageSize);
+
+                    slice.forEach(k => {
+                        const card = document.createElement('button');
+                        card.type = 'button';
+                        card.className = 'kegiatan-card';
+                        const cardColor = safeHexColor(k.warnaPrimer, '#F37021');
+                        card.style.borderLeftColor = cardColor;
+
+                        const top = document.createElement('div');
+                        const title = document.createElement('div');
+                        title.className = 'kegiatan-card-title';
+                        title.textContent = k.nama || k.kode;
+                        const sub = document.createElement('div');
+                        sub.className = 'kegiatan-card-sub';
+                        const pParts = [];
+                        if (k.tanggalMulai && k.tanggalSelesai) {
+                            pParts.push('Periode: ' + formatTanggalIndo(k.tanggalMulai) + ' s.d. ' + formatTanggalIndo(k.tanggalSelesai));
+                        } else if (k.tanggalMulai) {
+                            pParts.push('Mulai: ' + formatTanggalIndo(k.tanggalMulai));
+                        } else if (k.tanggalSelesai) {
+                            pParts.push('S.d.: ' + formatTanggalIndo(k.tanggalSelesai));
+                        }
+                        sub.textContent = pParts.length ? pParts.join(' • ') : (k.instansi || k.deskripsi || 'Form Laporan Perjalanan Dinas');
+                        top.appendChild(title);
+                        top.appendChild(sub);
+
+                        const foot = document.createElement('div');
+                        foot.className = 'kegiatan-card-footer';
+                        const rolePill = document.createElement('span');
+                        rolePill.className = 'kegiatan-role-pill';
+                        rolePill.textContent = k.rolePetugasLabel || 'Petugas';
+                        const goTxt = document.createElement('span');
+                        goTxt.className = 'kegiatan-go-text';
+                        goTxt.textContent = 'Buka Form \u203A';
+                        foot.appendChild(rolePill);
+                        foot.appendChild(goTxt);
+
+                        card.appendChild(top);
+                        card.appendChild(foot);
+                        card.addEventListener('click', () => {
+                            state.selectedPetugasName = petugasName || '';
+                            openKegiatanForm(k.kode);
+                        });
+                        grid.appendChild(card);
+                    });
+
+                    if (filtered.length > 6) {
+                        pagBar.classList.remove('hidden');
+                        pagBar.innerHTML = '';
+                        const info = document.createElement('span');
+                        info.textContent = (start + 1) + '–' + Math.min(start + kegPageSize, filtered.length) + ' dari ' + filtered.length + ' kegiatan';
+                        const ctrl = document.createElement('div');
+                        ctrl.className = 'my-rep-pag-ctrl';
+                        const sz = document.createElement('select');
+                        sz.className = 'form-control';
+                        sz.style.cssText = 'width:auto;padding:4px 8px;font-size:12px;';
+                        [[6, '6 / hal'], [12, '12 / hal'], [24, '24 / hal'], [9999, 'Semua']].forEach(pair => {
+                            const o = document.createElement('option');
+                            o.value = String(pair[0]);
+                            o.textContent = pair[1];
+                            if (pair[0] === kegPageSize) o.selected = true;
+                            sz.appendChild(o);
+                        });
+                        sz.addEventListener('change', () => { kegPageSize = Number(sz.value) || 6; kegPage = 1; drawCards(); });
+                        const prev = document.createElement('button');
+                        prev.type = 'button'; prev.className = 'btn-outline-sm'; prev.textContent = '\u2039 Prev'; prev.disabled = kegPage <= 1;
+                        prev.addEventListener('click', () => { kegPage -= 1; drawCards(); });
+                        const lbl = document.createElement('span');
+                        lbl.style.cssText = 'font-weight:700;color:var(--dark);';
+                        lbl.textContent = kegPage + ' / ' + totalPages;
+                        const next = document.createElement('button');
+                        next.type = 'button'; next.className = 'btn-outline-sm'; next.textContent = 'Next \u203A'; next.disabled = kegPage >= totalPages;
+                        next.addEventListener('click', () => { kegPage += 1; drawCards(); });
+                        ctrl.appendChild(sz); ctrl.appendChild(prev); ctrl.appendChild(lbl); ctrl.appendChild(next);
+                        pagBar.appendChild(info); pagBar.appendChild(ctrl);
+                    } else {
+                        pagBar.classList.add('hidden');
+                    }
+                };
+
+                searchInp.addEventListener('input', () => {
+                    kegQuery = searchInp.value || '';
+                    kegPage = 1;
+                    drawCards();
+                });
+
+                kegContainer.appendChild(filterRow);
+                kegContainer.appendChild(grid);
+                kegContainer.appendChild(pagBar);
+                drawCards();
+            };
+
+            host.innerHTML = '';
+            if (state.petugasDirectory.length > 0) {
+                const opts = state.petugasDirectory.map(p => {
+                    const countKeg = getEligibleKegiatanForPetugas(p.nama).length;
+                    const subParts = [];
+                    if (p.jabatanRole) subParts.push(p.jabatanRole);
+                    if (p.nipSobatId) subParts.push('ID: ' + p.nipSobatId);
+                    subParts.push(countKeg + ' kegiatan');
+                    return {
+                        value: p.nama,
+                        label: p.nama,
+                        sublabel: subParts.join(' • '),
+                        searchText: p.nama + ' ' + p.nipSobatId + ' ' + p.jabatanRole
+                    };
+                });
+
+                const ss = createSearchableSelect({
+                    id: 'portalPetugasInput',
+                    options: opts,
+                    placeholder: 'Ketik untuk mencari nama Anda...',
+                    emptyText: 'Nama petugas tidak ditemukan',
+                    onChange: (opt) => {
+                        state.selectedPetugasName = opt ? opt.value : '';
+                        updatePortalMenuTabs();
+                        renderPortalKegiatanCards(state.selectedPetugasName);
+                        if (state.selectedPetugasName) {
+                            loadMyReports(state.selectedPetugasName);
+                        } else {
+                            state.myReports = [];
+                            renderMyReportsList();
+                        }
+                    }
+                });
+                state.portalPetugasSelect = ss;
+                host.appendChild(ss.element);
+                if (state.selectedPetugasName) {
+                    ss.setValue(state.selectedPetugasName, false);
+                    updatePortalMenuTabs();
+                    loadMyReports(state.selectedPetugasName);
+                } else {
+                    updatePortalMenuTabs();
+                }
+            } else {
+                const info = document.createElement('div');
+                info.className = 'portal-placeholder';
+                info.textContent = 'Daftar petugas belum diisi di Master_Petugas. Silakan langsung pilih kegiatan di bawah.';
+                host.appendChild(info);
+            }
+
+            renderPortalKegiatanCards(state.selectedPetugasName);
+        }
+
+        function updatePortalMenuTabs() {
+            const tabs = document.getElementById('portalMenuTabs');
+            if (!tabs) return;
+            const hasPet = Boolean(state.selectedPetugasName);
+            tabs.classList.toggle('hidden', !hasPet);
+            if (!hasPet) {
+                switchPortalSubTab('new');
+            }
+        }
+
+        function switchPortalSubTab(tabName) {
+            state.portalSubTab = tabName === 'list' ? 'list' : 'new';
+            const bNew = document.getElementById('ptabNewBtn');
+            const bList = document.getElementById('ptabListBtn');
+            const pNew = document.getElementById('portalKegiatanList');
+            const pList = document.getElementById('portalMyReportsPanel');
+            if (bNew) bNew.classList.toggle('active', state.portalSubTab === 'new');
+            if (bList) bList.classList.toggle('active', state.portalSubTab === 'list');
+            if (pNew) pNew.classList.toggle('hidden', state.portalSubTab !== 'new');
+            if (pList) pList.classList.toggle('hidden', state.portalSubTab !== 'list');
+            if (state.portalSubTab === 'list' && state.selectedPetugasName) {
+                renderMyReportsList();
+            }
+        }
+
+        function loadMyReports(petugasName) {
+            const clean = String(petugasName || state.selectedPetugasName || '').trim();
+            if (!clean) {
+                state.myReports = [];
+                renderMyReportsList();
+                return;
+            }
+            const cntEl = document.getElementById('ptabCount');
+            if (cntEl) cntEl.textContent = '(...)';
+            callBackend('myReports', clean)
+                .then(res => {
+                    if (res && res.status === 'success' && Array.isArray(res.reports)) {
+                        state.myReports = res.reports;
+                    } else {
+                        state.myReports = [];
+                    }
+                    if (cntEl) cntEl.textContent = '(' + state.myReports.length + ')';
+                    renderMyReportsList();
+                })
+                .catch(() => {
+                    if (cntEl) cntEl.textContent = '';
+                    renderMyReportsList();
+                });
+        }
+
+        function populateMyReportFilters() {
+            const kegSel = document.getElementById('myRepKegFilter');
+            const mSel = document.getElementById('myRepMonthFilter');
+            const bulanNama = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+            if (kegSel) {
+                const prevK = kegSel.value;
+                const seenK = {};
+                const kegs = [];
+                (state.myReports || []).forEach(r => {
+                    const id = String(r.kodeKegiatan || r.namaKegiatan || '');
+                    if (id && !seenK[id]) {
+                        seenK[id] = true;
+                        kegs.push({ value: id, label: r.namaKegiatan || id });
+                    }
+                });
+                kegSel.innerHTML = '';
+                const optAll = document.createElement('option');
+                optAll.value = ''; optAll.textContent = 'Semua Kegiatan';
+                kegSel.appendChild(optAll);
+                kegs.forEach(k => {
+                    const o = document.createElement('option');
+                    o.value = k.value; o.textContent = k.label;
+                    kegSel.appendChild(o);
+                });
+                if (prevK && seenK[prevK]) kegSel.value = prevK;
+            }
+            if (mSel) {
+                const prevM = mSel.value;
+                const seenM = {};
+                (state.myReports || []).forEach(r => {
+                    const m = String(r.tanggalYmd || '').match(/^(\d{4}-\d{2})/);
+                    if (m) seenM[m[1]] = true;
+                });
+                const months = Object.keys(seenM).sort().reverse();
+                mSel.innerHTML = '';
+                const optAll = document.createElement('option');
+                optAll.value = ''; optAll.textContent = 'Semua Bulan';
+                mSel.appendChild(optAll);
+                months.forEach(ym => {
+                    const p = ym.split('-');
+                    const o = document.createElement('option');
+                    o.value = ym;
+                    o.textContent = (bulanNama[parseInt(p[1], 10) - 1] || p[1]) + ' ' + p[0];
+                    mSel.appendChild(o);
+                });
+                if (prevM && seenM[prevM]) mSel.value = prevM;
+            }
+        }
+
+        function renderMyReportsList() {
+            const box = document.getElementById('myReportsList');
+            const sumBox = document.getElementById('myRepSummary');
+            const pagBar = document.getElementById('myRepPagBar');
+            if (!box) return;
+            populateMyReportFilters();
+            box.innerHTML = '';
+
+            const all = state.myReports || [];
+            const nowYm = new Date().toISOString().slice(0, 7);
+            const monthCnt = all.filter(r => String(r.tanggalYmd || '').indexOf(nowYm) === 0).length;
+            const kegSet = {};
+            all.forEach(r => { if (r.kodeKegiatan) kegSet[r.kodeKegiatan] = true; });
+            if (sumBox) {
+                sumBox.innerHTML = '';
+                [
+                    'Total: ' + all.length + ' laporan',
+                    'Bulan ini: ' + monthCnt,
+                    'Kegiatan: ' + Object.keys(kegSet).length
+                ].forEach(txt => {
+                    const pill = document.createElement('span');
+                    pill.className = 'my-rep-pill';
+                    pill.textContent = txt;
+                    sumBox.appendChild(pill);
+                });
+            }
+
+            const kegF = document.getElementById('myRepKegFilter') ? document.getElementById('myRepKegFilter').value : '';
+            const monF = document.getElementById('myRepMonthFilter') ? document.getElementById('myRepMonthFilter').value : '';
+            const q = document.getElementById('myRepSearch') ? document.getElementById('myRepSearch').value.trim().toLowerCase() : '';
+
+            const filtered = all.filter(r => {
+                if (kegF && String(r.kodeKegiatan || r.namaKegiatan) !== kegF) return false;
+                if (monF && String(r.tanggalYmd || '').indexOf(monF) !== 0) return false;
+                if (q) {
+                    const hay = [r.namaKegiatan, r.kodeKegiatan, r.tanggalFormatted, r.tanggalYmd, r.wilayah, r.alamat, r.submissionId].join(' ').toLowerCase();
+                    if (hay.indexOf(q) < 0) return false;
+                }
+                return true;
+            });
+
+            if (!filtered.length) {
+                const empty = document.createElement('div');
+                empty.className = 'portal-placeholder';
+                empty.textContent = all.length
+                    ? 'Tidak ada laporan yang cocok dengan filter.'
+                    : 'Anda belum memiliki riwayat laporan perjalanan dinas.';
+                box.appendChild(empty);
+                if (pagBar) pagBar.classList.add('hidden');
+                return;
+            }
+
+            const pgSize = Number(state.myRepPageSize || 10);
+            const totalPages = Math.max(1, Math.ceil(filtered.length / pgSize));
+            if (state.myRepPage > totalPages) state.myRepPage = totalPages;
+            if (state.myRepPage < 1) state.myRepPage = 1;
+            const start = (state.myRepPage - 1) * pgSize;
+            const pageSlice = filtered.slice(start, start + pgSize);
+
+            if (pagBar) {
+                pagBar.classList.remove('hidden');
+                document.getElementById('myRepPagInfo').textContent = (start + 1) + '–' + Math.min(start + pgSize, filtered.length) + ' dari ' + filtered.length + ' laporan';
+                document.getElementById('myRepPageLabel').textContent = state.myRepPage + ' / ' + totalPages;
+                document.getElementById('myRepPrev').disabled = state.myRepPage <= 1;
+                document.getElementById('myRepNext').disabled = state.myRepPage >= totalPages;
+            }
+
+            // Kelompokkan laporan per bulan (accordion rapi)
+            const bulanNama = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+            const groups = [];
+            const gMap = {};
+            pageSlice.forEach(r => {
+                const ym = /^\d{4}-\d{2}/.test(r.tanggalYmd || '') ? r.tanggalYmd.slice(0, 7) : 'LAINNYA';
+                if (!gMap[ym]) {
+                    const p = ym.split('-');
+                    const lbl = ym === 'LAINNYA' ? 'Tanggal Lainnya' : ((bulanNama[parseInt(p[1], 10) - 1] || p[1]) + ' ' + p[0]);
+                    gMap[ym] = { ym, label: lbl, items: [] };
+                    groups.push(gMap[ym]);
+                }
+                gMap[ym].items.push(r);
+            });
+
+            groups.forEach((g, gIdx) => {
+                const grpEl = document.createElement('div');
+                grpEl.className = 'my-rep-group';
+
+                const isOpen = (state.myRepExpandedMonths[g.ym] !== undefined)
+                    ? state.myRepExpandedMonths[g.ym]
+                    : (gIdx === 0 || groups.length === 1);
+
+                const hdr = document.createElement('button');
+                hdr.type = 'button';
+                hdr.className = 'my-rep-group-hdr';
+                const leftLbl = document.createElement('span');
+                leftLbl.textContent = g.label + ' (' + g.items.length + ' laporan)';
+                const caret = document.createElement('span');
+                caret.textContent = isOpen ? '\u25B4' : '\u25BE';
+                hdr.appendChild(leftLbl);
+                hdr.appendChild(caret);
+
+                const gBody = document.createElement('div');
+                gBody.className = 'my-rep-group-body' + (isOpen ? '' : ' hidden');
+
+                hdr.addEventListener('click', () => {
+                    const nowOpen = gBody.classList.contains('hidden');
+                    gBody.classList.toggle('hidden', !nowOpen);
+                    caret.textContent = nowOpen ? '\u25B4' : '\u25BE';
+                    state.myRepExpandedMonths[g.ym] = nowOpen;
+                });
+
+                g.items.forEach(r => {
+                    const row = document.createElement('div');
+                    row.className = 'my-rep-row';
+
+                    const main = document.createElement('div');
+                    main.className = 'my-rep-main';
+                    const l1 = document.createElement('div');
+                    l1.className = 'my-rep-line1';
+                    const dt = document.createElement('span');
+                    dt.className = 'my-rep-date';
+                    dt.textContent = r.tanggalFormatted || r.tanggalYmd || '-';
+                    const keg = document.createElement('span');
+                    keg.className = 'my-rep-keg';
+                    keg.textContent = r.namaKegiatan || r.kodeKegiatan || '-';
+                    l1.appendChild(dt);
+                    l1.appendChild(keg);
+
+                    const l2 = document.createElement('div');
+                    l2.className = 'my-rep-line2';
+                    l2.textContent = r.wilayah || (r.alamat && r.alamat !== '-' ? r.alamat : 'Laporan perjalanan dinas');
+
+                    const l3 = document.createElement('div');
+                    l3.className = 'my-rep-line3';
+                    l3.textContent = r.submissionId + ' • Kirim: ' + r.timestampDisplay;
+
+                    main.appendChild(l1);
+                    main.appendChild(l2);
+                    main.appendChild(l3);
+
+                    const actions = document.createElement('div');
+                    actions.className = 'my-rep-actions';
+                    const safePdf = safeHttpUrl(r.pdfUrl);
+                    if (safePdf) {
+                        const pdfLink = document.createElement('a');
+                        pdfLink.href = safePdf;
+                        pdfLink.target = '_blank';
+                        pdfLink.rel = 'noopener noreferrer';
+                        pdfLink.className = 'btn-outline-sm';
+                        pdfLink.textContent = 'PDF';
+                        actions.appendChild(pdfLink);
+                    }
+                    const editBtn = document.createElement('button');
+                    editBtn.type = 'button';
+                    editBtn.className = 'btn-warn-sm';
+                    editBtn.textContent = 'Edit';
+                    editBtn.addEventListener('click', () => openEditConfirmModal(r));
+                    actions.appendChild(editBtn);
+
+                    row.appendChild(main);
+                    row.appendChild(actions);
+                    gBody.appendChild(row);
+                });
+
+                grpEl.appendChild(hdr);
+                grpEl.appendChild(gBody);
+                box.appendChild(grpEl);
+            });
+        }
+
+        function openEditConfirmModal(report) {
+            state.pendingEditReport = report;
+            const txt = document.getElementById('editConfirmText');
+            if (txt) {
+                txt.textContent = 'Anda akan mengedit laporan "' + (report.namaKegiatan || '-') + '" untuk tanggal ' + (report.tanggalFormatted || report.tanggalYmd || '-') + ' (ID: ' + report.submissionId + ').';
+            }
+            const m = document.getElementById('editConfirmModal');
+            if (m) m.classList.remove('hidden');
+        }
+
+        function closeEditConfirmModal() {
+            state.pendingEditReport = null;
+            const m = document.getElementById('editConfirmModal');
+            if (m) m.classList.add('hidden');
+        }
+
+        function executeDeleteAndEditReport() {
+            const rep = state.pendingEditReport;
+            const pet = String(state.selectedPetugasName || '').trim();
+            if (!rep || !pet) {
+                closeEditConfirmModal();
+                return;
+            }
+            const btn = document.getElementById('btnConfirmEditDelete');
+            if (btn) btn.disabled = true;
+            showLoading('Menghapus Laporan Lama...', 'Menyiapkan formulir untuk input ulang laporan Anda...');
+            callBackend('deleteForEdit', pet, rep.submissionId)
+                .then(res => {
+                    hideLoading();
+                    if (btn) btn.disabled = false;
+                    if (!res || res.status !== 'success') {
+                        showToast((res && res.message) || 'Gagal menghapus laporan lama.', 'error');
+                        return;
+                    }
+                    closeEditConfirmModal();
+                    const petKey = pet.toLowerCase();
+                    if (state.usedDatesByPetugas[petKey] && res.oldTanggalYmd) {
+                        delete state.usedDatesByPetugas[petKey][res.oldTanggalYmd];
+                    }
+                    state.myReports = (state.myReports || []).filter(x => x.submissionId !== rep.submissionId);
+                    const cntEl = document.getElementById('ptabCount');
+                    if (cntEl) cntEl.textContent = '(' + state.myReports.length + ')';
+                    renderMyReportsList();
+                    showToast(res.message || 'Data lama dihapus. Silakan isi ulang laporan pengganti.', 'success');
+                    state.submissionRequestId = '';
+                    openKegiatanForm(res.kodeKegiatan || rep.kodeKegiatan);
+                })
+                .catch(err => {
+                    hideLoading();
+                    if (btn) btn.disabled = false;
+                    showToast('Gagal menghapus data lama: ' + (err && err.message ? err.message : err), 'error');
+                });
+        }
+
+        function renderCurrentView() {
+            if (state.viewMode === 'portal') {
+                renderPortalView();
+                return;
+            }
+            document.getElementById('portalStep').classList.add('hidden');
+            document.getElementById('btnBackToPortal').classList.remove('hidden');
+            renderHeaderAndSwitcher();
+            renderDynamicForm();
+        }
+
+        function renderAppVersion() {
+            const ver = String(getSetting('appVersion', 'APP_VERSION', 'v2.0.0')).trim() || 'v2.0.0';
+            const channel = String(getSetting('appVersionChannel', 'APP_VERSION_CHANNEL', 'Production')).trim();
+            const notes = String(getSetting('appVersionNotes', 'APP_VERSION_NOTES', '')).trim();
+            const badge = document.getElementById('appVersionBadge');
+            const footer = document.getElementById('appVersionFooter');
+            if (badge) {
+                badge.textContent = channel ? (ver + ' • ' + channel) : ver;
+                badge.title = notes ? ('Versi ' + ver + ': ' + notes) : ('Versi Aplikasi ' + ver);
+                badge.classList.remove('hidden');
+            }
+            if (footer) {
+                footer.textContent = 'GEMA-5171 • Versi ' + ver + (channel ? (' (' + channel + ')') : '') + (notes ? (' — ' + notes) : '');
+                footer.classList.remove('hidden');
+            }
+        }
+
+        function applyBootstrapResponse(res, forceFormMode) {
+            if (!res || (res.status !== 'success' && !res.ok)) {
+                showToast((res && res.message) || 'Gagal memuat konfigurasi.', 'error');
+                document.getElementById('emptyState').textContent = (res && res.message) || 'Gagal memuat data kegiatan.';
+                document.getElementById('emptyState').classList.remove('hidden');
+                return;
+            }
+            state.settings = res.settings || {};
+            renderAppVersion();
+            state.kegiatanList = res.kegiatanList || [];
+            state.selectedKegiatan = res.selectedKegiatan;
+            state.fields = (res.fields || []).map(normalizeField).sort((a, b) => a.order - b.order);
+            state.petugasList = normalizePetugasList(res.petugasList || []);
+            if (Array.isArray(res.petugasDirectory)) {
+                state.petugasDirectory = normalizePetugasDirectory(res.petugasDirectory);
+            }
+            state.compressedImages = {};
+            state.pendingImages = {};
+            state.fieldControllers = [];
+            state.wilkerstatWidget = null;
+            state.isSubmitting = false;
+
+            if (Array.isArray(res.wilkerstatList) && res.wilkerstatList.length > 0) {
+                state.wilkerstatCache = normalizeWilkerstatRows(res.wilkerstatList);
+                state.wilkerstatTree = null;
+                state.wilkerstatCount = state.wilkerstatCache.length;
+                state.wilkerstatError = '';
+            }
+
+            if (forceFormMode || res.hasExplicitKode) {
+                state.viewMode = 'form';
+            } else {
+                state.viewMode = 'portal';
+            }
+
+            renderCurrentView();
+        }
+
+        function loadBootstrap(kode, forceFormMode) {
+            showLoading('Memuat Formulir...', 'Menghubungkan ke database kegiatan...');
+            callBackend('bootstrap', kode || '')
+                .then(res => {
+                    hideLoading();
+                    applyBootstrapResponse(res, Boolean(forceFormMode));
+                })
+                .catch(err => {
+                    hideLoading();
+                    showToast('Gagal terhubung ke server: ' + err.message, 'error');
+                });
+        }
+
+        function readLocalWilkerstatCache() {
+            try {
+                const raw = localStorage.getItem(WILKERSTAT_STORAGE_KEY);
+                if (!raw) return null;
+                const parsed = JSON.parse(raw);
+                if (!parsed || !parsed.savedAt || (Date.now() - parsed.savedAt) > WILKERSTAT_STORAGE_TTL_MS) {
+                    localStorage.removeItem(WILKERSTAT_STORAGE_KEY);
+                    return null;
+                }
+                if (parsed.tree && typeof parsed.tree === 'object' && Object.keys(parsed.tree).length > 0) {
+                    return { tree: parsed.tree, rows: null, count: Number(parsed.count || 0) };
+                }
+                if (Array.isArray(parsed.rows) && parsed.rows.length > 0) {
+                    return { tree: null, rows: parsed.rows, count: parsed.rows.length };
+                }
+            } catch (e) { }
+            return null;
+        }
+
+        function writeLocalWilkerstatCache(data) {
+            try {
+                localStorage.setItem(WILKERSTAT_STORAGE_KEY, JSON.stringify({
+                    tree: data.tree || null,
+                    rows: data.rows || null,
+                    count: data.count || 0,
+                    savedAt: Date.now()
+                }));
+            } catch (e) { }
+        }
+
+        function countTreeSubSls(tree) {
+            let count = 0;
+            Object.keys(tree).forEach(kec => {
+                const desaMap = tree[kec] || {};
+                Object.keys(desaMap).forEach(desa => {
+                    const slsMap = desaMap[desa] || {};
+                    Object.keys(slsMap).forEach(sls => {
+                        count += Array.isArray(slsMap[sls]) ? slsMap[sls].length : 0;
+                    });
+                });
+            });
+            return count;
+        }
+
+        function fetchWilkerstatData(forceReload, callback) {
+            if (!forceReload) {
+                if (state.wilkerstatTree && Object.keys(state.wilkerstatTree).length > 0) {
+                    callback({ tree: state.wilkerstatTree, rows: null, count: state.wilkerstatCount }, '');
+                    return;
+                }
+                if (Array.isArray(state.wilkerstatCache) && state.wilkerstatCache.length > 0) {
+                    callback({ tree: null, rows: state.wilkerstatCache, count: state.wilkerstatCache.length }, '');
+                    return;
+                }
+                const localCached = readLocalWilkerstatCache();
+                if (localCached) {
+                    state.wilkerstatTree = localCached.tree;
+                    state.wilkerstatCache = localCached.rows;
+                    state.wilkerstatCount = localCached.count || (localCached.tree ? countTreeSubSls(localCached.tree) : localCached.rows.length);
+                    callback({ tree: state.wilkerstatTree, rows: state.wilkerstatCache, count: state.wilkerstatCount }, '');
+                    return;
+                }
+            }
+            state.wilkerstatError = '';
+            callBackend('wilkerstat')
+                .then(res => {
+                    if (res && (res.status === 'error' || res.ok === false)) {
+                        state.wilkerstatError = res.message || 'Gagal memuat data MasterWilkerstat.';
+                        callback(null, state.wilkerstatError);
+                        return;
+                    }
+                    if (res && typeof res === 'object' && !Array.isArray(res) && res.tree && typeof res.tree === 'object') {
+                        const total = Number(res.totalRows || 0) || countTreeSubSls(res.tree);
+                        if (total === 0) {
+                            state.wilkerstatError = 'Data sheet MasterWilkerstat kosong.';
+                            callback(null, state.wilkerstatError);
+                            return;
+                        }
+                        state.wilkerstatTree = res.tree;
+                        state.wilkerstatCache = null;
+                        state.wilkerstatCount = total;
+                        const payload = { tree: res.tree, rows: null, count: total };
+                        writeLocalWilkerstatCache(payload);
+                        callback(payload, '');
+                        return;
+                    }
+
+                    let normalized = [];
+                    if (Array.isArray(res)) {
+                        normalized = normalizeWilkerstatRows(res);
+                    } else if (res && typeof res === 'object') {
+                        if (Array.isArray(res.data) && res.data.length > 0) {
+                            normalized = normalizeWilkerstatRows(res.data);
+                        } else if (Array.isArray(res.wilkerstatList) && res.wilkerstatList.length > 0) {
+                            normalized = normalizeWilkerstatRows(res.wilkerstatList);
+                        } else if (Array.isArray(res.rows) && res.rows.length > 0) {
+                            normalized = normalizeWilkerstatRows(res.rows);
+                        }
+                    }
+
+                    if (normalized.length === 0) {
+                        state.wilkerstatError = 'Data sheet MasterWilkerstat kosong.';
+                        callback(null, state.wilkerstatError);
+                        return;
+                    }
+                    state.wilkerstatTree = null;
+                    state.wilkerstatCache = normalized;
+                    state.wilkerstatCount = normalized.length;
+                    const payload = { tree: null, rows: normalized, count: normalized.length };
+                    writeLocalWilkerstatCache(payload);
+                    callback(payload, '');
+                })
+                .catch(err => {
+                    state.wilkerstatError = err && err.message ? err.message : String(err);
+                    callback(null, state.wilkerstatError);
+                });
+        }
+
+        function renderHeaderAndSwitcher() {
+            const k = state.selectedKegiatan;
+            const switcher = document.getElementById('switcherWrapper');
+            const selectEl = document.getElementById('kegiatanSelect');
+
+            if (!k) {
+                document.getElementById('brandInstansi').textContent = getSetting('instansiDefault', 'INSTANSI_DEFAULT', '');
+                document.getElementById('brandTitle').textContent = 'GEMA-5171';
+                document.getElementById('brandSubtitle').textContent = 'Tidak ada kegiatan aktif';
+                document.getElementById('emptyState').classList.remove('hidden');
+                document.getElementById('dynamicForm').classList.add('hidden');
+                switcher.classList.add('hidden');
+                return;
+            }
+
+            document.getElementById('emptyState').classList.add('hidden');
+            const primer = safeHexColor(k.warnaPrimer || getSetting('defaultPrimaryColor', 'DEFAULT_PRIMARY_COLOR', '#F37021'), '#F37021');
+            const aksen = safeHexColor(k.warnaAksen || getSetting('defaultAccentColor', 'DEFAULT_ACCENT_COLOR', '#FBAA19'), '#FBAA19');
+            document.documentElement.style.setProperty('--primary', primer);
+            document.documentElement.style.setProperty('--primary-dark', darkenHex(primer, 0.16));
+            document.documentElement.style.setProperty('--accent', aksen);
+
+            document.getElementById('brandInstansi').textContent = k.instansi || getSetting('instansiDefault', 'INSTANSI_DEFAULT', '');
+            document.getElementById('brandTitle').textContent = k.nama || '';
+            const periodeParts = [];
+            if (k.tanggalMulai && k.tanggalSelesai) {
+                periodeParts.push('Periode: ' + formatTanggalIndo(k.tanggalMulai) + ' s.d. ' + formatTanggalIndo(k.tanggalSelesai));
+            } else if (k.tanggalMulai) {
+                periodeParts.push('Mulai: ' + formatTanggalIndo(k.tanggalMulai));
+            } else if (k.tanggalSelesai) {
+                periodeParts.push('S.d.: ' + formatTanggalIndo(k.tanggalSelesai));
+            }
+            document.getElementById('brandSubtitle').textContent = periodeParts.length ? periodeParts.join(' • ') : 'Form Laporan Perjalanan Dinas';
+            document.title = 'GEMA-5171 — ' + (k.nama || 'Form Laporan');
+
+            selectEl.innerHTML = '';
+            const eligibleList = state.selectedPetugasName
+                ? getEligibleKegiatanForPetugas(state.selectedPetugasName)
+                : state.kegiatanList;
+            const switcherList = eligibleList.length > 0 ? eligibleList : state.kegiatanList;
+            if (switcherList.length > 1) {
+                switcherList.forEach(item => {
+                    const opt = document.createElement('option');
+                    opt.value = item.kode;
+                    opt.textContent = item.nama;
+                    if (item.kode === k.kode) opt.selected = true;
+                    selectEl.appendChild(opt);
+                });
+                switcher.classList.remove('hidden');
+            } else {
+                switcher.classList.add('hidden');
+            }
+        }
+
+        function renderDynamicForm() {
+            state.renderSeq += 1;
+            state.submissionRequestId = generateRequestId();
+            state.flatpickrInstances.forEach(fp => { try { fp.destroy(); } catch (e) { } });
+            state.flatpickrInstances = [];
+            state.fieldControllers = [];
+            state.wilkerstatWidget = null;
+
+            const form = document.getElementById('dynamicForm');
+            form.innerHTML = '';
+            document.getElementById('successBox').classList.add('hidden');
+
+            if (!state.selectedKegiatan || state.fields.length === 0) {
+                form.classList.add('hidden');
+                document.getElementById('emptyState').textContent = 'Konfigurasi field untuk kegiatan ini belum dilengkapi Admin.';
+                document.getElementById('emptyState').classList.remove('hidden');
+                return;
+            }
+
+            const wilkerstatFields = state.fields.filter(isWilkerstatField);
+            const wilkerstatRequired = wilkerstatFields.some(f => f.required !== false);
+            let wilkerstatRendered = false;
+
+            const groupsMap = {};
+            state.fields.forEach(f => {
+                const g = f.stepGroup || 3;
+                if (!groupsMap[g]) groupsMap[g] = [];
+                groupsMap[g].push(f);
+            });
+
+            const stepKeys = Object.keys(groupsMap).map(Number).sort((a, b) => a - b);
+            let displayStepNum = 0;
+
+            stepKeys.forEach(stepNum => {
+                const stepFields = groupsMap[stepNum];
+                const renderedElements = [];
+                const effectiveFieldsForTitle = [];
+
+                stepFields.forEach(f => {
+                    if (isWilkerstatField(f)) {
+                        if (!wilkerstatRendered) {
+                            const wWidget = buildWilkerstatCascadeElement(wilkerstatFields, wilkerstatRequired);
+                            wWidget.element.classList.add('field-span-full');
+                            state.wilkerstatWidget = wWidget;
+                            renderedElements.push(wWidget.element);
+                            effectiveFieldsForTitle.push({ label: 'Lokasi & Wilayah Tugas', type: 'wilkerstat' });
+                            wilkerstatRendered = true;
+                        }
+                        return;
+                    }
+                    const fieldEl = buildFieldElement(f);
+                    if (f.type === 'textarea' || f.type === 'repeater') {
+                        fieldEl.classList.add('field-span-full');
+                    }
+                    renderedElements.push(fieldEl);
+                    effectiveFieldsForTitle.push(f);
+                });
+
+                if (renderedElements.length === 0) return;
+
+                displayStepNum += 1;
+                const card = document.createElement('div');
+                card.className = 'step-card';
+
+                const header = document.createElement('div');
+                header.className = 'step-card-header';
+                const badge = document.createElement('span');
+                badge.className = 'step-badge';
+                badge.textContent = String(displayStepNum);
+                const title = document.createElement('span');
+                title.className = 'step-title';
+                title.textContent = getStepTitle(effectiveFieldsForTitle, displayStepNum);
+                header.appendChild(badge);
+                header.appendChild(title);
+                card.appendChild(header);
+
+                const fieldsGrid = document.createElement('div');
+                fieldsGrid.className = 'step-fields-grid';
+                renderedElements.forEach(el => fieldsGrid.appendChild(el));
+                card.appendChild(fieldsGrid);
+                form.appendChild(card);
+            });
+
+            const submitBtn = document.createElement('button');
+            submitBtn.type = 'submit';
+            submitBtn.id = 'btnSubmit';
+            submitBtn.className = 'btn-submit';
+            submitBtn.textContent = 'Submit & Generate Laporan PDF';
+            form.appendChild(submitBtn);
+
+            form.onsubmit = handleSubmit;
+            form.classList.remove('hidden');
+        }
+
+        function getStepTitle(stepFields, displayNum) {
+            if (stepFields.length === 1) return stepFields[0].label;
+            if (stepFields.every(f => f.type === 'image')) return 'Upload Foto Dokumentasi Lapangan';
+            if (stepFields.some(f => f.type === 'wilkerstat')) return 'Wilayah Kerja & Rincian Laporan';
+            if (displayNum === 1) return 'Identitas Petugas';
+            if (displayNum === 2) return 'Tanggal Kegiatan';
+            return 'Data Rincian Laporan';
+        }
+
+        function buildLabel(text, required, forId) {
+            const lbl = document.createElement('label');
+            if (forId) lbl.setAttribute('for', forId);
+            const spanTxt = document.createElement('span');
+            spanTxt.textContent = text;
+            lbl.appendChild(spanTxt);
+            if (required) {
+                const star = document.createElement('span');
+                star.className = 'required-star';
+                star.textContent = '*';
+                lbl.appendChild(star);
+            }
+            return lbl;
+        }
+
+        function appendHighlightedText(container, text, query) {
+            const str = String(text || '');
+            const q = String(query || '').trim();
+            if (!q) {
+                container.textContent = str;
+                return;
+            }
+            const lowerStr = str.toLowerCase();
+            const lowerQ = q.toLowerCase();
+            let pos = 0;
+            let idx = lowerStr.indexOf(lowerQ, pos);
+            while (idx !== -1) {
+                if (idx > pos) container.appendChild(document.createTextNode(str.slice(pos, idx)));
+                const mark = document.createElement('mark');
+                mark.className = 'ss-mark';
+                mark.textContent = str.slice(idx, idx + q.length);
+                container.appendChild(mark);
+                pos = idx + q.length;
+                idx = lowerStr.indexOf(lowerQ, pos);
+            }
+            if (pos < str.length) container.appendChild(document.createTextNode(str.slice(pos)));
+        }
+
+        /* ==================== SEARCHABLE SELECT ==================== */
+        function createSearchableSelect(cfg) {
+            let options = Array.isArray(cfg.options) ? cfg.options.slice() : [];
+            let selectedValue = '';
+            let selectedLabel = '';
+            let isDisabled = Boolean(cfg.disabled);
+            let highlightIdx = -1;
+            let currentFiltered = [];
+            let isTypingFilter = false;
+
+            const wrapper = document.createElement('div');
+            wrapper.className = 'ss-wrapper';
+            const control = document.createElement('div');
+            control.className = 'ss-control';
+
+            const input = document.createElement('input');
+            input.type = 'text';
+            input.className = 'ss-input';
+            if (cfg.id) input.id = cfg.id;
+            input.autocomplete = 'off';
+            input.disabled = isDisabled;
+            input.placeholder = isDisabled
+                ? (cfg.disabledPlaceholder || 'Menunggu pilihan sebelumnya...')
+                : (cfg.placeholder || 'Ketik untuk mencari...');
+
+            const clearBtn = document.createElement('button');
+            clearBtn.type = 'button';
+            clearBtn.className = 'ss-clear hidden';
+            clearBtn.title = 'Hapus pilihan';
+            clearBtn.textContent = '×';
+
+            const arrow = document.createElement('span');
+            arrow.className = 'ss-arrow';
+            arrow.textContent = '▾';
+
+            const dd = document.createElement('div');
+            dd.className = 'dropdown-menu hidden';
+
+            control.appendChild(input);
+            control.appendChild(clearBtn);
+            control.appendChild(arrow);
+            wrapper.appendChild(control);
+            wrapper.appendChild(dd);
+
+            const updateVisualState = () => {
+                clearBtn.classList.toggle('hidden', isDisabled || input.value.trim().length === 0);
+                input.classList.toggle('ss-valid', Boolean(selectedValue));
+                if (selectedValue) input.classList.remove('ss-invalid');
+            };
+
+            const closeMenu = () => { dd.classList.add('hidden'); highlightIdx = -1; };
+
+            const selectOption = (opt) => {
+                selectedValue = opt ? opt.value : '';
+                selectedLabel = opt ? opt.label : '';
+                input.value = opt ? opt.label : '';
+                isTypingFilter = false;
+                closeMenu();
+                updateVisualState();
+                if (typeof cfg.onChange === 'function') cfg.onChange(opt || null);
+            };
+
+            const updateActiveHighlight = () => {
+                dd.querySelectorAll('.dropdown-item[data-idx]').forEach(n => {
+                    const i = Number(n.dataset.idx);
+                    n.classList.toggle('active', i === highlightIdx);
+                    if (i === highlightIdx) n.scrollIntoView({ block: 'nearest' });
+                });
+            };
+
+            const renderList = (queryText) => {
+                dd.innerHTML = '';
+                const q = String(queryText || '').trim().toLowerCase();
+                currentFiltered = q
+                    ? options.filter(opt => {
+                        const hay = (opt.searchText || (opt.label + ' ' + (opt.sublabel || '') + ' ' + opt.value)).toLowerCase();
+                        return hay.includes(q);
+                    })
+                    : options.slice();
+
+                highlightIdx = currentFiltered.length > 0 ? 0 : -1;
+
+                if (currentFiltered.length === 0) {
+                    const empty = document.createElement('div');
+                    empty.className = 'dropdown-item empty';
+                    empty.textContent = q ? 'Tidak ada hasil untuk "' + queryText.trim() + '"' : (cfg.emptyText || 'Tidak ada opsi tersedia');
+                    dd.appendChild(empty);
+                    return;
+                }
+
+                const frag = document.createDocumentFragment();
+                currentFiltered.slice(0, MAX_DROPDOWN_RENDER).forEach((opt, idx) => {
+                    const item = document.createElement('div');
+                    item.className = 'dropdown-item' + (opt.value === selectedValue ? ' selected' : '');
+                    item.dataset.idx = String(idx);
+
+                    const main = document.createElement('div');
+                    main.className = 'dropdown-item-main';
+                    appendHighlightedText(main, opt.label, queryText);
+                    item.appendChild(main);
+
+                    if (opt.sublabel) {
+                        const sub = document.createElement('div');
+                        sub.className = 'dropdown-item-sub';
+                        appendHighlightedText(sub, opt.sublabel, queryText);
+                        item.appendChild(sub);
+                    }
+
+                    item.addEventListener('mousedown', (e) => {
+                        e.preventDefault();
+                        selectOption(opt);
+                    });
+                    frag.appendChild(item);
+                });
+
+                if (currentFiltered.length > MAX_DROPDOWN_RENDER) {
+                    const info = document.createElement('div');
+                    info.className = 'dropdown-item info';
+                    info.textContent = 'Menampilkan ' + MAX_DROPDOWN_RENDER + ' dari ' + currentFiltered.length + ' opsi. Ketik untuk mempersempit.';
+                    frag.appendChild(info);
+                }
+                dd.appendChild(frag);
+                updateActiveHighlight();
+            };
+
+            input.addEventListener('focus', () => {
+                if (isDisabled) return;
+                isTypingFilter = false;
+                renderList('');
+                dd.classList.remove('hidden');
+            });
+
+            input.addEventListener('input', () => {
+                if (isDisabled) return;
+                const prevVal = selectedValue;
+                isTypingFilter = true;
+                selectedValue = '';
+                selectedLabel = '';
+                renderList(input.value);
+                dd.classList.remove('hidden');
+                updateVisualState();
+                if (prevVal && typeof cfg.onChange === 'function') cfg.onChange(null);
+            });
+
+            input.addEventListener('keydown', (e) => {
+                if (isDisabled) return;
+                if (e.key === 'ArrowDown') {
+                    e.preventDefault();
+                    if (dd.classList.contains('hidden')) {
+                        renderList(isTypingFilter ? input.value : '');
+                        dd.classList.remove('hidden');
+                    } else if (currentFiltered.length > 0) {
+                        const maxIdx = Math.min(currentFiltered.length, MAX_DROPDOWN_RENDER) - 1;
+                        highlightIdx = highlightIdx < maxIdx ? highlightIdx + 1 : 0;
+                        updateActiveHighlight();
+                    }
+                } else if (e.key === 'ArrowUp') {
+                    e.preventDefault();
+                    if (!dd.classList.contains('hidden') && currentFiltered.length > 0) {
+                        const maxIdx = Math.min(currentFiltered.length, MAX_DROPDOWN_RENDER) - 1;
+                        highlightIdx = highlightIdx > 0 ? highlightIdx - 1 : maxIdx;
+                        updateActiveHighlight();
+                    }
+                } else if (e.key === 'Enter' && !dd.classList.contains('hidden')) {
+                    e.preventDefault();
+                    const maxCount = Math.min(currentFiltered.length, MAX_DROPDOWN_RENDER);
+                    if (maxCount === 1) selectOption(currentFiltered[0]);
+                    else if (highlightIdx >= 0 && highlightIdx < maxCount) selectOption(currentFiltered[highlightIdx]);
+                } else if (e.key === 'Escape') {
+                    closeMenu();
+                }
+            });
+
+            clearBtn.addEventListener('click', (e) => {
+                e.preventDefault();
+                const hadVal = Boolean(selectedValue);
+                selectedValue = '';
+                selectedLabel = '';
+                input.value = '';
+                input.classList.remove('ss-invalid');
+                isTypingFilter = false;
+                updateVisualState();
+                if (hadVal && typeof cfg.onChange === 'function') cfg.onChange(null);
+                input.focus();
+            });
+
+            wrapper._onOutsideClick = () => {
+                if (!selectedValue && input.value.trim() !== '') input.classList.add('ss-invalid');
+            };
+
+            updateVisualState();
+
+            return {
+                element: wrapper,
+                getValue: () => selectedValue,
+                getLabel: () => selectedLabel,
+                setValue: (val, triggerChange) => {
+                    const match = options.find(o => o.value === val);
+                    selectedValue = match ? match.value : '';
+                    selectedLabel = match ? match.label : '';
+                    input.value = match ? match.label : '';
+                    isTypingFilter = false;
+                    updateVisualState();
+                    if (triggerChange && typeof cfg.onChange === 'function') cfg.onChange(match || null);
+                },
+                setOptions: (newOpts) => {
+                    options = Array.isArray(newOpts) ? newOpts.slice() : [];
+                    if (!dd.classList.contains('hidden')) renderList(isTypingFilter ? input.value : '');
+                },
+                setDisabled: (flag, placeholderText) => {
+                    isDisabled = Boolean(flag);
+                    input.disabled = isDisabled;
+                    if (placeholderText) input.placeholder = placeholderText;
+                    if (isDisabled) { closeMenu(); input.classList.remove('ss-invalid'); }
+                    updateVisualState();
+                },
+                setError: (flag) => input.classList.toggle('ss-invalid', Boolean(flag)),
+                clear: (triggerChange) => {
+                    const hadVal = Boolean(selectedValue);
+                    selectedValue = '';
+                    selectedLabel = '';
+                    input.value = '';
+                    input.classList.remove('ss-invalid');
+                    isTypingFilter = false;
+                    closeMenu();
+                    updateVisualState();
+                    if (triggerChange && hadVal && typeof cfg.onChange === 'function') cfg.onChange(null);
+                },
+                focus: () => input.focus()
+            };
+        }
+
+        /* ==================== WILKERSTAT 4-LEVEL CASCADE ==================== */
+        function buildWilkerstatCascadeElement(wFields, isRequired) {
+            const panel = document.createElement('div');
+            panel.className = 'wilkerstat-panel';
+
+            const pHeader = document.createElement('div');
+            pHeader.className = 'wilkerstat-panel-header';
+            const pTitle = document.createElement('div');
+            pTitle.className = 'wilkerstat-panel-title';
+            pTitle.textContent = 'Pilih Wilayah Kerja Statistik (Berjenjang)';
+
+            const toolbar = document.createElement('div');
+            toolbar.className = 'wilkerstat-toolbar';
+            const pTag = document.createElement('span');
+            pTag.className = 'wilkerstat-mode-tag';
+            pTag.textContent = 'MasterWilkerstat';
+
+            const refreshWlkBtn = document.createElement('button');
+            refreshWlkBtn.type = 'button';
+            refreshWlkBtn.className = 'btn-mini';
+            refreshWlkBtn.title = 'Muat ulang data MasterWilkerstat dari server';
+            refreshWlkBtn.textContent = '↻ Segarkan';
+
+            const resetBtn = document.createElement('button');
+            resetBtn.type = 'button';
+            resetBtn.className = 'btn-mini';
+            resetBtn.textContent = 'Reset Wilayah';
+
+            const toggleManualBtn = document.createElement('button');
+            toggleManualBtn.type = 'button';
+            toggleManualBtn.className = 'btn-mini';
+            toggleManualBtn.textContent = 'Input Manual';
+
+            toolbar.appendChild(pTag);
+            toolbar.appendChild(refreshWlkBtn);
+            toolbar.appendChild(resetBtn);
+            toolbar.appendChild(toggleManualBtn);
+            pHeader.appendChild(pTitle);
+            pHeader.appendChild(toolbar);
+            panel.appendChild(pHeader);
+
+            const alertBox = document.createElement('div');
+            alertBox.className = 'wilkerstat-alert hidden';
+            panel.appendChild(alertBox);
+
+            const grid = document.createElement('div');
+            grid.className = 'wilkerstat-grid';
+            panel.appendChild(grid);
+
+            const manualGrid = document.createElement('div');
+            manualGrid.className = 'wilkerstat-grid hidden';
+            panel.appendChild(manualGrid);
+
+            const summary = document.createElement('div');
+            summary.className = 'wilkerstat-summary';
+            panel.appendChild(summary);
+
+            let treeData = null;
+            let allRows = [];
+            let totalWilkerstatCount = 0;
+            let manualMode = false;
+            let selectedKec = '';
+            let selectedDesa = '';
+            let selectedSls = '';
+            let selectedSubSls = '';
+
+            const createLevelGroup = (num, labelText, id) => {
+                const g = document.createElement('div');
+                g.className = 'form-group';
+                const lbl = document.createElement('label');
+                lbl.setAttribute('for', id);
+                const lBadge = document.createElement('span');
+                lBadge.className = 'level-badge';
+                lBadge.textContent = String(num);
+                const lTxt = document.createElement('span');
+                lTxt.textContent = labelText;
+                const countEl = document.createElement('span');
+                countEl.className = 'count-pill hidden';
+                lbl.appendChild(lBadge);
+                lbl.appendChild(lTxt);
+                if (isRequired) {
+                    const star = document.createElement('span');
+                    star.className = 'required-star';
+                    star.textContent = '*';
+                    lbl.appendChild(star);
+                }
+                lbl.appendChild(countEl);
+                g.appendChild(lbl);
+                return { group: g, badge: lBadge, count: countEl };
+            };
+
+            const g1 = createLevelGroup(1, 'Kecamatan (NMKEC)', 'wlk_nmkec');
+            const g2 = createLevelGroup(2, 'Desa / Kelurahan (NMDESA)', 'wlk_nmdesa');
+            const g3 = createLevelGroup(3, 'Nama SLS (NMSLS)', 'wlk_nmsls');
+            const g4 = createLevelGroup(4, 'ID SubSLS (IDSUBSLS)', 'wlk_idsubsls');
+
+            const subHint4 = document.createElement('div');
+            subHint4.className = 'helper-note success hidden';
+
+            const uniqueSorted = (arr) => Array.from(new Set(arr.filter(Boolean))).sort((a, b) => a.localeCompare(b, 'id'));
+
+            const updateBadgesAndSummary = () => {
+                const hasData = Boolean(treeData || allRows.length);
+                g1.badge.className = 'level-badge ' + (selectedKec ? 'done' : (hasData ? 'active' : ''));
+                g2.badge.className = 'level-badge ' + (selectedDesa ? 'done' : (selectedKec ? 'active' : ''));
+                g3.badge.className = 'level-badge ' + (selectedSls ? 'done' : (selectedDesa ? 'active' : ''));
+                g4.badge.className = 'level-badge ' + (selectedSubSls ? 'done' : (selectedSls ? 'active' : ''));
+
+                const vals = getCurrentValues();
+                if (vals.NMKEC && vals.NMDESA && vals.NMSLS && vals.IDSUBSLS) {
+                    summary.innerHTML = '';
+                    const strong = document.createElement('strong');
+                    strong.textContent = 'Wilayah Terpilih: ';
+                    summary.appendChild(strong);
+                    summary.appendChild(document.createTextNode(
+                        vals.NMKEC + ' • ' + vals.NMDESA + ' • ' + vals.NMSLS + ' (SubSLS: ' + vals.IDSUBSLS + ')'
+                    ));
+                    summary.classList.add('show');
+                } else {
+                    summary.classList.remove('show');
+                }
+            };
+
+            const setCountPill = (el, n) => {
+                if (n > 0) { el.textContent = n + ' opsi'; el.classList.remove('hidden'); }
+                else el.classList.add('hidden');
+            };
+
+            const ssKec = createSearchableSelect({
+                id: 'wlk_nmkec',
+                disabled: true,
+                disabledPlaceholder: 'Memuat daftar kecamatan...',
+                placeholder: 'Ketik atau pilih Kecamatan...',
+                emptyText: 'Data Kecamatan tidak ditemukan',
+                onChange: (opt) => {
+                    selectedKec = opt ? opt.value : '';
+                    selectedDesa = ''; selectedSls = ''; selectedSubSls = '';
+                    refreshDesaOptions();
+                }
+            });
+
+            const ssDesa = createSearchableSelect({
+                id: 'wlk_nmdesa',
+                disabled: true,
+                disabledPlaceholder: 'Pilih Kecamatan dulu...',
+                placeholder: 'Ketik atau pilih Desa/Kelurahan...',
+                emptyText: 'Data Desa/Kelurahan tidak ditemukan',
+                onChange: (opt) => {
+                    selectedDesa = opt ? opt.value : '';
+                    selectedSls = ''; selectedSubSls = '';
+                    refreshSlsOptions();
+                }
+            });
+
+            const ssSls = createSearchableSelect({
+                id: 'wlk_nmsls',
+                disabled: true,
+                disabledPlaceholder: 'Pilih Desa/Kelurahan dulu...',
+                placeholder: 'Ketik atau pilih Nama SLS...',
+                emptyText: 'Data SLS tidak ditemukan',
+                onChange: (opt) => {
+                    selectedSls = opt ? opt.value : '';
+                    selectedSubSls = '';
+                    refreshSubSlsOptions();
+                }
+            });
+
+            const ssSubSls = createSearchableSelect({
+                id: 'wlk_idsubsls',
+                disabled: true,
+                disabledPlaceholder: 'Pilih Nama SLS dulu...',
+                placeholder: 'Ketik atau pilih ID SubSLS...',
+                emptyText: 'ID SubSLS tidak ditemukan',
+                onChange: (opt) => {
+                    selectedSubSls = opt ? opt.value : '';
+                    subHint4.classList.add('hidden');
+                    updateBadgesAndSummary();
+                }
+            });
+
+            g1.group.appendChild(ssKec.element);
+            g2.group.appendChild(ssDesa.element);
+            g3.group.appendChild(ssSls.element);
+            g4.group.appendChild(ssSubSls.element);
+            g4.group.appendChild(subHint4);
+
+            grid.appendChild(g1.group);
+            grid.appendChild(g2.group);
+            grid.appendChild(g3.group);
+            grid.appendChild(g4.group);
+
+            // Input Manual Fallback
+            const manualInputs = {};
+            [
+                { key: 'NMKEC', label: 'Kecamatan (NMKEC)', ph: 'Contoh: DENPASAR SELATAN' },
+                { key: 'NMDESA', label: 'Desa / Kelurahan (NMDESA)', ph: 'Contoh: PEMOGAN' },
+                { key: 'NMSLS', label: 'Nama SLS (NMSLS)', ph: 'Contoh: DUSUN PEMOGAN KAJA' },
+                { key: 'IDSUBSLS', label: 'ID SubSLS (IDSUBSLS)', ph: 'Contoh: 5171010001000101' }
+            ].forEach(item => {
+                const mg = document.createElement('div');
+                mg.className = 'form-group';
+                const id = 'manual_' + item.key;
+                mg.appendChild(buildLabel(item.label, isRequired, id));
+                const inp = document.createElement('input');
+                inp.type = 'text';
+                inp.id = id;
+                inp.placeholder = item.ph;
+                inp.addEventListener('input', () => {
+                    inp.classList.remove('field-invalid');
+                    updateBadgesAndSummary();
+                });
+                mg.appendChild(inp);
+                manualGrid.appendChild(mg);
+                manualInputs[item.key] = inp;
+            });
+
+            const refreshKecOptions = () => {
+                const kecs = treeData
+                    ? Object.keys(treeData)
+                    : uniqueSorted(allRows.map(r => r.nmKec));
+                setCountPill(g1.count, kecs.length);
+                ssKec.setOptions(kecs.map(k => ({ value: k, label: k })));
+                ssKec.setDisabled(kecs.length === 0, kecs.length ? 'Ketik atau pilih Kecamatan...' : 'Data kosong');
+                if (kecs.length === 1) ssKec.setValue(kecs[0], true);
+                else refreshDesaOptions();
+            };
+
+            const refreshDesaOptions = () => {
+                ssDesa.clear(false); ssSls.clear(false); ssSubSls.clear(false);
+                subHint4.classList.add('hidden');
+                if (!selectedKec) {
+                    setCountPill(g2.count, 0); setCountPill(g3.count, 0); setCountPill(g4.count, 0);
+                    ssDesa.setOptions([]); ssDesa.setDisabled(true, 'Pilih Kecamatan dulu...');
+                    ssSls.setOptions([]); ssSls.setDisabled(true, 'Pilih Desa/Kelurahan dulu...');
+                    ssSubSls.setOptions([]); ssSubSls.setDisabled(true, 'Pilih Nama SLS dulu...');
+                    updateBadgesAndSummary();
+                    return;
+                }
+                const desas = treeData
+                    ? Object.keys(treeData[selectedKec] || {})
+                    : uniqueSorted(allRows.filter(r => r.nmKec === selectedKec).map(r => r.nmDesa));
+                setCountPill(g2.count, desas.length);
+                ssDesa.setOptions(desas.map(d => ({ value: d, label: d })));
+                ssDesa.setDisabled(false, 'Ketik atau pilih Desa/Kelurahan...');
+                if (desas.length === 1) ssDesa.setValue(desas[0], true);
+                else refreshSlsOptions();
+            };
+
+            const refreshSlsOptions = () => {
+                ssSls.clear(false); ssSubSls.clear(false);
+                subHint4.classList.add('hidden');
+                if (!selectedDesa) {
+                    setCountPill(g3.count, 0); setCountPill(g4.count, 0);
+                    ssSls.setOptions([]); ssSls.setDisabled(true, 'Pilih Desa/Kelurahan dulu...');
+                    ssSubSls.setOptions([]); ssSubSls.setDisabled(true, 'Pilih Nama SLS dulu...');
+                    updateBadgesAndSummary();
+                    return;
+                }
+                const slsList = treeData
+                    ? Object.keys((treeData[selectedKec] && treeData[selectedKec][selectedDesa]) || {})
+                    : uniqueSorted(
+                        allRows.filter(r => r.nmKec === selectedKec && r.nmDesa === selectedDesa).map(r => r.nmSls)
+                    );
+                setCountPill(g3.count, slsList.length);
+                ssSls.setOptions(slsList.map(s => ({ value: s, label: s })));
+                ssSls.setDisabled(false, 'Ketik atau pilih Nama SLS...');
+                if (slsList.length === 1) ssSls.setValue(slsList[0], true);
+                else refreshSubSlsOptions();
+            };
+
+            const refreshSubSlsOptions = () => {
+                ssSubSls.clear(false);
+                subHint4.classList.add('hidden');
+                if (!selectedSls) {
+                    setCountPill(g4.count, 0);
+                    ssSubSls.setOptions([]); ssSubSls.setDisabled(true, 'Pilih Nama SLS dulu...');
+                    updateBadgesAndSummary();
+                    return;
+                }
+                const subs = treeData
+                    ? ((treeData[selectedKec] && treeData[selectedKec][selectedDesa] && treeData[selectedKec][selectedDesa][selectedSls]) || [])
+                    : uniqueSorted(
+                        allRows.filter(r => r.nmKec === selectedKec && r.nmDesa === selectedDesa && r.nmSls === selectedSls).map(r => r.idSubSls)
+                    );
+                setCountPill(g4.count, subs.length);
+                ssSubSls.setOptions(subs.map(id => ({ value: id, label: id })));
+                ssSubSls.setDisabled(false, 'Ketik atau pilih ID SubSLS...');
+                if (subs.length === 1) {
+                    ssSubSls.setValue(subs[0], true);
+                    subHint4.textContent = 'Terisi otomatis karena hanya terdapat 1 SubSLS pada SLS ini.';
+                    subHint4.classList.remove('hidden');
+                }
+                updateBadgesAndSummary();
+            };
+
+            const setManualMode = (flag) => {
+                manualMode = Boolean(flag);
+                grid.classList.toggle('hidden', manualMode);
+                manualGrid.classList.toggle('hidden', !manualMode);
+                toggleManualBtn.textContent = manualMode ? 'Pakai Dropdown' : 'Input Manual';
+                pTag.textContent = manualMode ? 'Mode Manual' : (totalWilkerstatCount ? totalWilkerstatCount + ' SubSLS' : 'MasterWilkerstat');
+                if (manualMode) {
+                    if (!manualInputs.NMKEC.value && selectedKec) manualInputs.NMKEC.value = selectedKec;
+                    if (!manualInputs.NMDESA.value && selectedDesa) manualInputs.NMDESA.value = selectedDesa;
+                    if (!manualInputs.NMSLS.value && selectedSls) manualInputs.NMSLS.value = selectedSls;
+                    if (!manualInputs.IDSUBSLS.value && selectedSubSls) manualInputs.IDSUBSLS.value = selectedSubSls;
+                }
+                updateBadgesAndSummary();
+            };
+
+            const showLoadError = (errMsg) => {
+                alertBox.innerHTML = '';
+                const msg = document.createElement('div');
+                msg.textContent = 'Data MasterWilkerstat belum dapat dimuat: ' + errMsg;
+                const acts = document.createElement('div');
+                acts.className = 'wilkerstat-alert-actions';
+
+                const retryBtn = document.createElement('button');
+                retryBtn.type = 'button'; retryBtn.className = 'btn-mini';
+                retryBtn.textContent = 'Coba Muat Ulang';
+                retryBtn.addEventListener('click', () => loadData(true));
+
+                const manualBtn = document.createElement('button');
+                manualBtn.type = 'button'; manualBtn.className = 'btn-mini';
+                manualBtn.textContent = 'Gunakan Input Manual';
+                manualBtn.addEventListener('click', () => setManualMode(true));
+
+                acts.appendChild(retryBtn);
+                acts.appendChild(manualBtn);
+                alertBox.appendChild(msg);
+                alertBox.appendChild(acts);
+                alertBox.classList.remove('hidden');
+                ssKec.setDisabled(true, 'Gagal memuat data...');
+            };
+
+            const loadData = (forceReload) => {
+                alertBox.classList.add('hidden');
+                ssKec.setDisabled(true, 'Memuat daftar kecamatan...');
+                fetchWilkerstatData(forceReload, (data, errMsg) => {
+                    if (errMsg || !data || (!data.tree && (!data.rows || !data.rows.length))) {
+                        showLoadError(errMsg || 'Data kosong.');
+                        return;
+                    }
+                    treeData = data.tree || null;
+                    allRows = data.rows || [];
+                    totalWilkerstatCount = data.count || allRows.length;
+                    pTag.textContent = totalWilkerstatCount + ' SubSLS';
+                    if (manualMode) setManualMode(false);
+                    refreshKecOptions();
+                });
+            };
+
+            refreshWlkBtn.addEventListener('click', () => {
+                selectedKec = ''; selectedDesa = ''; selectedSls = ''; selectedSubSls = '';
+                ssKec.clear(false);
+                loadData(true);
+            });
+
+            resetBtn.addEventListener('click', () => {
+                selectedKec = ''; selectedDesa = ''; selectedSls = ''; selectedSubSls = '';
+                ssKec.clear(false);
+                refreshDesaOptions();
+                Object.keys(manualInputs).forEach(k => {
+                    manualInputs[k].value = '';
+                    manualInputs[k].classList.remove('field-invalid');
+                });
+                updateBadgesAndSummary();
+            });
+
+            toggleManualBtn.addEventListener('click', () => setManualMode(!manualMode));
+
+            const getCurrentValues = () => {
+                if (manualMode) {
+                    return {
+                        NMKEC: manualInputs.NMKEC.value.trim(),
+                        NMDESA: manualInputs.NMDESA.value.trim(),
+                        NMSLS: manualInputs.NMSLS.value.trim(),
+                        IDSUBSLS: manualInputs.IDSUBSLS.value.trim()
+                    };
+                }
+                return {
+                    NMKEC: selectedKec,
+                    NMDESA: selectedDesa,
+                    NMSLS: selectedSls,
+                    IDSUBSLS: selectedSubSls
+                };
+            };
+
+            loadData(false);
+
+            return {
+                element: panel,
+                getValues: getCurrentValues,
+                validate: () => {
+                    if (!isRequired) return { ok: true };
+                    const v = getCurrentValues();
+                    if (manualMode) {
+                        const order = ['NMKEC', 'NMDESA', 'NMSLS', 'IDSUBSLS'];
+                        for (let i = 0; i < order.length; i++) {
+                            const k = order[i];
+                            if (!v[k]) {
+                                manualInputs[k].classList.add('field-invalid');
+                                return { ok: false, message: 'Lengkapi ' + k + ' terlebih dahulu.', el: manualInputs[k] };
+                            }
+                        }
+                        return { ok: true };
+                    }
+                    if (!v.NMKEC) { ssKec.setError(true); return { ok: false, message: 'Pilih Kecamatan (NMKEC) dari daftar.', el: ssKec.element }; }
+                    if (!v.NMDESA) { ssDesa.setError(true); return { ok: false, message: 'Pilih Desa / Kelurahan (NMDESA) dari daftar.', el: ssDesa.element }; }
+                    if (!v.NMSLS) { ssSls.setError(true); return { ok: false, message: 'Pilih Nama SLS (NMSLS) dari daftar.', el: ssSls.element }; }
+                    if (!v.IDSUBSLS) { ssSubSls.setError(true); return { ok: false, message: 'Pilih ID SubSLS (IDSUBSLS) dari daftar.', el: ssSubSls.element }; }
+                    return { ok: true };
+                }
+            };
+        }
+
+        /* ==================== DYNAMIC FIELD BUILDER ==================== */
+        function dateToYmdLocal(d) {
+            if (!(d instanceof Date) || isNaN(d.getTime())) return '';
+            const y = d.getFullYear();
+            const m = String(d.getMonth() + 1).padStart(2, '0');
+            const day = String(d.getDate()).padStart(2, '0');
+            return y + '-' + m + '-' + day;
+        }
+
+        function getActivePetugasName() {
+            for (let i = 0; i < state.fieldControllers.length; i++) {
+                const c = state.fieldControllers[i];
+                if (c.field && c.field.type === 'petugas' && typeof c.getValue === 'function') {
+                    const v = String(c.getValue() || '').trim();
+                    if (v) return v;
+                }
+            }
+            return String(state.selectedPetugasName || '').trim();
+        }
+
+        function getTakenDateInfo(isoYmd) {
+            if (!isoYmd) return null;
+            const pet = getActivePetugasName().toLowerCase();
+            if (!pet) return null;
+            const map = state.usedDatesByPetugas[pet];
+            if (!map) return null;
+            return map[String(isoYmd).trim()] || null;
+        }
+
+        function refreshAllDatePickers() {
+            (state.flatpickrInstances || []).forEach(fp => {
+                try {
+                    if (fp && typeof fp.redraw === 'function') fp.redraw();
+                } catch (e) {}
+            });
+            (state.fieldControllers || []).forEach(c => {
+                if (typeof c.revalidateDate === 'function') {
+                    c.revalidateDate();
+                }
+            });
+        }
+
+        function fetchUsedDatesForPetugas(petugasName) {
+            const clean = String(petugasName || '').trim();
+            if (!clean) {
+                refreshAllDatePickers();
+                return;
+            }
+            const key = clean.toLowerCase();
+            state.usedDatesLoading = true;
+            callBackend('usedDates', clean)
+                .then(res => {
+                    state.usedDatesLoading = false;
+                    if (res && res.status === 'success' && res.usedDates && typeof res.usedDates === 'object') {
+                        state.usedDatesByPetugas[key] = res.usedDates;
+                    }
+                    refreshAllDatePickers();
+                })
+                .catch(() => {
+                    state.usedDatesLoading = false;
+                    refreshAllDatePickers();
+                });
+        }
+
+        function buildFieldElement(f) {
+            const group = document.createElement('div');
+            group.className = 'form-group';
+            const domId = 'fld_' + f.key;
+
+            if (f.type === 'repeater' && f.repeaterConfig) {
+                const cfg = f.repeaterConfig;
+                const subInputs = [];
+                for (let i = 1; i <= Number(cfg.count || 0); i++) {
+                    const rCard = document.createElement('div');
+                    rCard.className = 'repeater-card';
+                    const rTitle = document.createElement('div');
+                    rTitle.className = 'repeater-title';
+                    rTitle.textContent = (cfg.title || f.label || 'Data') + ' Ke-' + i;
+                    rCard.appendChild(rTitle);
+
+                    const rGrid = document.createElement('div');
+                    rGrid.className = 'repeater-grid';
+
+                    (cfg.fields || []).forEach(sub => {
+                        const sg = document.createElement('div');
+                        sg.className = 'form-group';
+                        const subKey = sub.prefix + i;
+                        const sid = 'fld_' + subKey;
+                        sg.appendChild(buildLabel((sub.label || sub.prefix) + ' ' + i, f.required, sid));
+                        const sinp = document.createElement('input');
+                        sinp.type = sub.type === 'number' ? 'number' : 'text';
+                        sinp.id = sid;
+                        sinp.addEventListener('input', () => sinp.classList.remove('field-invalid'));
+                        sg.appendChild(sinp);
+                        rGrid.appendChild(sg);
+                        subInputs.push({ key: subKey, label: (sub.label || sub.prefix) + ' ' + i, el: sinp });
+                    });
+                    rCard.appendChild(rGrid);
+                    group.appendChild(rCard);
+                }
+                state.fieldControllers.push({
+                    field: f,
+                    isRepeater: true,
+                    getEntries: () => {
+                        const map = {};
+                        subInputs.forEach(s => { map[s.key] = s.el.value.trim(); });
+                        return map;
+                    },
+                    validate: () => {
+                        if (!f.required) return { ok: true };
+                        for (let i = 0; i < subInputs.length; i++) {
+                            const s = subInputs[i];
+                            if (!s.el.value.trim()) {
+                                s.el.classList.add('field-invalid');
+                                return { ok: false, message: s.label + ' wajib diisi.', el: s.el };
+                            }
+                        }
+                        return { ok: true };
+                    }
+                });
+                if (f.helper) {
+                    const h = document.createElement('div');
+                    h.className = 'helper-note';
+                    h.textContent = f.helper;
+                    group.appendChild(h);
+                }
+                return group;
+            }
+
+            group.appendChild(buildLabel(f.label, f.required, domId));
+
+            if (f.type === 'petugas') {
+                const opts = state.petugasList.map(p => ({
+                    value: p.nama,
+                    label: p.nama,
+                    sublabel: [p.jabatanRole, p.nipSobatId ? ('ID: ' + p.nipSobatId) : ''].filter(Boolean).join(' • '),
+                    searchText: p.nama + ' ' + p.nipSobatId + ' ' + p.jabatanRole
+                }));
+                const ss = createSearchableSelect({
+                    id: domId,
+                    options: opts,
+                    placeholder: f.placeholder || 'Ketik untuk mencari nama petugas...',
+                    emptyText: 'Nama petugas tidak ditemukan di Master_Petugas',
+                    onChange: (val) => {
+                        state.selectedPetugasName = String(val || '').trim();
+                        if (val) {
+                            fetchUsedDatesForPetugas(val);
+                        } else {
+                            refreshAllDatePickers();
+                        }
+                    }
+                });
+                if (state.selectedPetugasName) {
+                    const matched = opts.find(o => o.value.toLowerCase() === state.selectedPetugasName.toLowerCase());
+                    if (matched) {
+                        ss.setValue(matched.value, false);
+                        fetchUsedDatesForPetugas(matched.value);
+                    }
+                }
+                group.appendChild(ss.element);
+                state.fieldControllers.push({
+                    field: f,
+                    getValue: () => ss.getValue(),
+                    validate: () => {
+                        if (f.required && !ss.getValue()) {
+                            ss.setError(true);
+                            return { ok: false, message: f.label + ' wajib dipilih dari daftar.', el: ss.element };
+                        }
+                        return { ok: true };
+                    }
+                });
+            } else if (f.type === 'date') {
+                const inp = document.createElement('input');
+                inp.type = 'text';
+                inp.id = domId;
+                inp.placeholder = f.placeholder || 'dd/mm/yyyy';
+                group.appendChild(inp);
+
+                const badge = document.createElement('div');
+                badge.className = 'date-output-badge';
+                group.appendChild(badge);
+
+                const updateDateBadge = (dateStr) => {
+                    const targetEl = (fp && fp.altInput) ? fp.altInput : inp;
+                    if (!dateStr) {
+                        targetEl.classList.remove('field-invalid');
+                        badge.style.display = 'none';
+                        badge.style.background = '';
+                        badge.style.color = '';
+                        badge.style.borderColor = '';
+                        return;
+                    }
+                    const taken = getTakenDateInfo(dateStr);
+                    if (taken) {
+                        targetEl.classList.add('field-invalid');
+                        badge.style.display = 'block';
+                        badge.style.background = '#FEF2F2';
+                        badge.style.color = '#B91C1C';
+                        badge.style.borderColor = '#FECACA';
+                        badge.textContent = 'Tanggal sudah terpakai pada kegiatan "' + (taken.namaKegiatan || '-') + '". 1 petugas hanya boleh 1 laporan per tanggal.';
+                    } else {
+                        targetEl.classList.remove('field-invalid');
+                        badge.style.display = 'block';
+                        badge.style.background = '';
+                        badge.style.color = '';
+                        badge.style.borderColor = '';
+                        badge.textContent = 'Format laporan: ' + formatTanggalIndo(dateStr) + ' (Tersedia)';
+                    }
+                };
+
+                const kegMinDate = (state.selectedKegiatan && state.selectedKegiatan.tanggalMulai) ? state.selectedKegiatan.tanggalMulai : '';
+                const kegMaxDate = (state.selectedKegiatan && state.selectedKegiatan.tanggalSelesai) ? state.selectedKegiatan.tanggalSelesai : '';
+
+                let fp = null;
+                if (typeof flatpickr === 'function') {
+                    const fpOpts = {
+                        locale: 'id',
+                        dateFormat: 'Y-m-d',
+                        altInput: true,
+                        altFormat: 'd/m/Y',
+                        altInputClass: 'flatpickr-alt-input',
+                        allowInput: false,
+                        disable: [
+                            function(dateObj) {
+                                return Boolean(getTakenDateInfo(dateToYmdLocal(dateObj)));
+                            }
+                        ],
+                        onChange: (dates, dateStr) => {
+                            updateDateBadge(dateStr);
+                            if (dateStr && getTakenDateInfo(dateStr)) {
+                                showToast('Tanggal tersebut sudah memiliki laporan perjalanan dinas untuk petugas ini.', 'error');
+                            }
+                        }
+                    };
+                    if (kegMinDate) fpOpts.minDate = kegMinDate;
+                    if (kegMaxDate) fpOpts.maxDate = kegMaxDate;
+                    fp = flatpickr(inp, fpOpts);
+                    state.flatpickrInstances.push(fp);
+                } else {
+                    inp.type = 'date';
+                    inp.className = 'flatpickr-alt-input';
+                    if (kegMinDate) inp.min = kegMinDate;
+                    if (kegMaxDate) inp.max = kegMaxDate;
+                    inp.addEventListener('change', () => {
+                        updateDateBadge(inp.value);
+                        if (inp.value && getTakenDateInfo(inp.value)) {
+                            showToast('Tanggal tersebut sudah memiliki laporan perjalanan dinas untuk petugas ini.', 'error');
+                        }
+                    });
+                }
+
+                if (kegMinDate || kegMaxDate) {
+                    const pNote = document.createElement('div');
+                    pNote.className = 'helper-note';
+                    pNote.textContent = 'Rentang tanggal kegiatan: ' +
+                        (kegMinDate ? formatTanggalIndo(kegMinDate) : 'Awal') + ' s.d. ' +
+                        (kegMaxDate ? formatTanggalIndo(kegMaxDate) : 'Selesai') + '.';
+                    group.appendChild(pNote);
+                }
+
+                state.fieldControllers.push({
+                    field: f,
+                    getValue: () => formatTanggalIndo(inp.value),
+                    getRawIso: () => inp.value,
+                    revalidateDate: () => updateDateBadge(inp.value),
+                    validate: () => {
+                        const targetEl = (fp && fp.altInput) ? fp.altInput : inp;
+                        if (f.required && !inp.value) {
+                            targetEl.classList.add('field-invalid');
+                            return { ok: false, message: f.label + ' wajib diisi.', el: targetEl };
+                        }
+                        if (inp.value) {
+                            if (kegMinDate && inp.value < kegMinDate) {
+                                targetEl.classList.add('field-invalid');
+                                return { ok: false, message: 'Tanggal berada sebelum periode kegiatan (' + formatTanggalIndo(kegMinDate) + ').', el: targetEl };
+                            }
+                            if (kegMaxDate && inp.value > kegMaxDate) {
+                                targetEl.classList.add('field-invalid');
+                                return { ok: false, message: 'Tanggal melewati periode kegiatan (' + formatTanggalIndo(kegMaxDate) + ').', el: targetEl };
+                            }
+                            const taken = getTakenDateInfo(inp.value);
+                            if (taken) {
+                                targetEl.classList.add('field-invalid');
+                                return {
+                                    ok: false,
+                                    message: 'Validasi gagal: ' + getActivePetugasName() + ' sudah memiliki laporan pada ' + formatTanggalIndo(inp.value) + ' (' + (taken.namaKegiatan || '-') + '). 1 petugas hanya boleh 1 laporan per tanggal.',
+                                    el: targetEl
+                                };
+                            }
+                        }
+                        return { ok: true };
+                    }
+                });
+            } else if (f.type === 'time') {
+                const inp = document.createElement('input');
+                inp.type = 'time';
+                inp.id = domId;
+                inp.className = 'form-control';
+                inp.placeholder = f.placeholder || '08:00';
+                inp.addEventListener('input', () => inp.classList.remove('field-invalid'));
+                group.appendChild(inp);
+                state.fieldControllers.push({
+                    field: f,
+                    getValue: () => inp.value.trim(),
+                    validate: () => {
+                        if (f.required && !inp.value.trim()) {
+                            inp.classList.add('field-invalid');
+                            return { ok: false, message: f.label + ' wajib diisi.', el: inp };
+                        }
+                        return { ok: true };
+                    }
+                });
+            } else if (f.type === 'textarea') {
+                const ta = document.createElement('textarea');
+                ta.id = domId;
+                ta.placeholder = f.placeholder || '';
+                ta.addEventListener('input', () => ta.classList.remove('field-invalid'));
+                group.appendChild(ta);
+                state.fieldControllers.push({
+                    field: f,
+                    getValue: () => ta.value.trim(),
+                    validate: () => {
+                        if (f.required && !ta.value.trim()) {
+                            ta.classList.add('field-invalid');
+                            return { ok: false, message: f.label + ' wajib diisi.', el: ta };
+                        }
+                        return { ok: true };
+                    }
+                });
+            } else if (f.type === 'select') {
+                const opsi = (Array.isArray(f.options) && f.options.length > 0)
+                    ? f.options.map(v => String(v).trim()).filter(Boolean)
+                    : parseOpsiList(f.opsiSumber);
+                const sel = document.createElement('select');
+                sel.id = domId;
+                sel.className = 'form-control';
+                const emptyOpt = document.createElement('option');
+                emptyOpt.value = '';
+                emptyOpt.textContent = f.placeholder || '-- Pilih ' + f.label + ' --';
+                sel.appendChild(emptyOpt);
+                opsi.forEach(o => {
+                    const op = document.createElement('option');
+                    op.value = o; op.textContent = o;
+                    sel.appendChild(op);
+                });
+                sel.addEventListener('change', () => sel.classList.remove('field-invalid'));
+                group.appendChild(sel);
+                state.fieldControllers.push({
+                    field: f,
+                    getValue: () => sel.value,
+                    validate: () => {
+                        if (f.required && !sel.value) {
+                            sel.classList.add('field-invalid');
+                            return { ok: false, message: f.label + ' wajib dipilih.', el: sel };
+                        }
+                        return { ok: true };
+                    }
+                });
+            } else if (f.type === 'image') {
+                const box = document.createElement('div');
+                box.className = 'img-box';
+                const fileInp = document.createElement('input');
+                fileInp.type = 'file';
+                fileInp.id = domId;
+                fileInp.accept = 'image/*';
+                const preview = document.createElement('img');
+                preview.className = 'img-preview';
+                preview.alt = 'Preview ' + f.label;
+                const meta = document.createElement('div');
+                meta.className = 'img-meta hidden';
+
+                fileInp.addEventListener('change', () => {
+                    const file = fileInp.files && fileInp.files[0];
+                    box.classList.remove('field-invalid');
+                    if (!file) {
+                        delete state.compressedImages[f.key];
+                        delete state.pendingImages[f.key];
+                        box.classList.remove('has-file');
+                        preview.style.display = 'none';
+                        meta.classList.add('hidden');
+                        return;
+                    }
+                    if (!file.type.startsWith('image/')) {
+                        showToast('File harus berupa gambar (JPG/PNG).', 'error');
+                        fileInp.value = '';
+                        return;
+                    }
+                    const maxW = Number(getSetting('maxImageWidth', 'MAX_IMAGE_WIDTH', 1600)) || 1600;
+                    const quality = Number(getSetting('imageQuality', 'IMAGE_QUALITY', 0.82)) || 0.82;
+                    state.pendingImages[f.key] = true;
+                    meta.innerHTML = '';
+                    const waitTxt = document.createElement('span');
+                    waitTxt.textContent = 'Mengompresi foto...';
+                    meta.appendChild(waitTxt);
+                    meta.classList.remove('hidden');
+
+                    compressImageFile(file, maxW, quality)
+                        .then(res => {
+                            delete state.pendingImages[f.key];
+                            const safeName = (f.key + '_' + Date.now() + '.jpg').replace(/[^a-zA-Z0-9._-]/g, '_');
+                            state.compressedImages[f.key] = {
+                                fieldKey: f.key,
+                                fileName: safeName,
+                                name: safeName,
+                                mimeType: 'image/jpeg',
+                                bytes: res.bytes,
+                                dataUrl: res.dataUrl
+                            };
+                            preview.src = res.dataUrl;
+                            preview.style.display = 'block';
+                            box.classList.add('has-file');
+                            meta.innerHTML = '';
+                            const txt = document.createElement('span');
+                            txt.textContent = 'Siap diunggah (' + formatBytes(file.size) + ' \u203A ' + formatBytes(res.compressedBytes) + ')';
+                            const del = document.createElement('button');
+                            del.type = 'button'; del.className = 'btn-mini';
+                            del.textContent = 'Hapus';
+                            del.addEventListener('click', () => {
+                                fileInp.value = '';
+                                delete state.compressedImages[f.key];
+                                delete state.pendingImages[f.key];
+                                box.classList.remove('has-file');
+                                preview.style.display = 'none';
+                                meta.classList.add('hidden');
+                            });
+                            meta.appendChild(txt);
+                            meta.appendChild(del);
+                            meta.classList.remove('hidden');
+                        })
+                        .catch(err => {
+                            delete state.pendingImages[f.key];
+                            meta.classList.add('hidden');
+                            showToast('Gagal memproses foto: ' + err.message, 'error');
+                        });
+                });
+
+                box.appendChild(fileInp);
+                box.appendChild(preview);
+                box.appendChild(meta);
+                group.appendChild(box);
+
+                state.fieldControllers.push({
+                    field: f,
+                    getValue: () => '',
+                    validate: () => {
+                        if (f.required && !state.compressedImages[f.key]) {
+                            box.classList.add('field-invalid');
+                            return { ok: false, message: f.label + ' wajib diunggah.', el: box };
+                        }
+                        return { ok: true };
+                    }
+                });
+            } else {
+                const inp = document.createElement('input');
+                inp.type = f.type === 'number' ? 'number' : 'text';
+                inp.id = domId;
+                inp.placeholder = f.placeholder || '';
+                inp.addEventListener('input', () => inp.classList.remove('field-invalid'));
+                group.appendChild(inp);
+                state.fieldControllers.push({
+                    field: f,
+                    getValue: () => inp.value.trim(),
+                    validate: () => {
+                        if (f.required && !inp.value.trim()) {
+                            inp.classList.add('field-invalid');
+                            return { ok: false, message: f.label + ' wajib diisi.', el: inp };
+                        }
+                        return { ok: true };
+                    }
+                });
+            }
+
+            if (f.helper) {
+                const h = document.createElement('div');
+                h.className = 'helper-note' + (f.type === 'image' ? ' danger' : '');
+                h.textContent = f.helper;
+                group.appendChild(h);
+            }
+
+            return group;
+        }
+
+        function compressImageFile(file, maxWidth, quality) {
+            return new Promise((resolve, reject) => {
+                const useObjectUrl = typeof URL !== 'undefined' && typeof URL.createObjectURL === 'function';
+                const processImageSrc = (src, revokeFn) => {
+                    const img = new Image();
+                    img.onerror = () => {
+                        if (revokeFn) revokeFn();
+                        reject(new Error('Format gambar tidak didukung.'));
+                    };
+                    img.onload = () => {
+                        let w = img.width || 1;
+                        let h = img.height || 1;
+                        if (w > maxWidth) {
+                            h = Math.max(1, Math.round(h * (maxWidth / w)));
+                            w = maxWidth;
+                        }
+                        const canvas = document.createElement('canvas');
+                        canvas.width = w;
+                        canvas.height = h;
+                        const ctx = canvas.getContext('2d');
+                        ctx.imageSmoothingEnabled = true;
+                        ctx.imageSmoothingQuality = 'high';
+                        ctx.fillStyle = '#FFFFFF';
+                        ctx.fillRect(0, 0, w, h);
+                        ctx.drawImage(img, 0, 0, w, h);
+                        if (revokeFn) revokeFn();
+                        const dataUrl = canvas.toDataURL('image/jpeg', quality);
+                        const bytes = dataUrl.split(',')[1] || '';
+                        resolve({
+                            dataUrl: dataUrl,
+                            bytes: bytes,
+                            compressedBytes: Math.round(bytes.length * 0.75)
+                        });
+                    };
+                    img.src = src;
+                };
+
+                if (useObjectUrl) {
+                    const objUrl = URL.createObjectURL(file);
+                    processImageSrc(objUrl, () => { try { URL.revokeObjectURL(objUrl); } catch (e) { } });
+                } else {
+                    const reader = new FileReader();
+                    reader.onerror = () => reject(new Error('Gagal membaca file.'));
+                    reader.onload = (ev) => processImageSrc(ev.target.result, null);
+                    reader.readAsDataURL(file);
+                }
+            });
+        }
+
+        /* ==================== SUBMIT ==================== */
+        function setSubmittingUi(active) {
+            state.isSubmitting = active;
+            const btn = document.getElementById('btnSubmit');
+            const kegSel = document.getElementById('kegiatanSelect');
+            if (btn) {
+                btn.disabled = active;
+                btn.textContent = active ? 'Mengirim Laporan...' : 'Submit & Generate Laporan PDF';
+            }
+            if (kegSel) kegSel.disabled = active;
+        }
+
+        function handleSubmit(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            if (state.isSubmitting) return;
+            if (Object.keys(state.pendingImages).length > 0) {
+                showToast('Mohon tunggu sebentar, foto masih dikompresi...', 'error');
+                return;
+            }
+
+            setSubmittingUi(true);
+
+            const fieldsMap = {};
+            const rawValuesMap = {};
+            let petugasVal = '';
+            let tanggalIso = '';
+            let tanggalFormatted = '';
+
+            for (let i = 0; i < state.fieldControllers.length; i++) {
+                const ctrl = state.fieldControllers[i];
+                const check = ctrl.validate();
+                if (!check.ok) {
+                    setSubmittingUi(false);
+                    showToast(check.message, 'error');
+                    if (check.el && check.el.scrollIntoView) check.el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    return;
+                }
+                if (ctrl.isRepeater) {
+                    const entries = ctrl.getEntries();
+                    Object.assign(fieldsMap, entries);
+                    Object.assign(rawValuesMap, entries);
+                } else if (ctrl.field.type !== 'image') {
+                    const val = ctrl.getValue();
+                    fieldsMap[ctrl.field.key] = val;
+                    if (ctrl.field.type === 'date') {
+                        tanggalIso = ctrl.getRawIso();
+                        tanggalFormatted = val;
+                        rawValuesMap[ctrl.field.key] = tanggalIso;
+                    } else {
+                        rawValuesMap[ctrl.field.key] = val;
+                    }
+                    if (ctrl.field.type === 'petugas') petugasVal = val;
+                }
+            }
+
+            if (state.wilkerstatWidget) {
+                const wCheck = state.wilkerstatWidget.validate();
+                if (!wCheck.ok) {
+                    setSubmittingUi(false);
+                    showToast(wCheck.message, 'error');
+                    if (wCheck.el && wCheck.el.scrollIntoView) wCheck.el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    return;
+                }
+                const wVals = state.wilkerstatWidget.getValues();
+                Object.assign(fieldsMap, wVals);
+                Object.assign(rawValuesMap, wVals);
+            }
+
+            if (!state.submissionRequestId) {
+                state.submissionRequestId = generateRequestId();
+            }
+
+            const kegId = state.selectedKegiatan.kegiatanId || state.selectedKegiatan.id || '';
+            const submitFn = resolveBackendFn('submit');
+
+            let payload;
+            if (submitFn === 'processFormSubmission') {
+                const filesPayload = {};
+                Object.keys(state.compressedImages).forEach(k => {
+                    const img = state.compressedImages[k];
+                    filesPayload[k] = {
+                        bytes: img.bytes,
+                        mimeType: img.mimeType,
+                        name: img.name || img.fileName
+                    };
+                });
+                payload = {
+                    requestId: state.submissionRequestId,
+                    kegiatanId: kegId,
+                    values: rawValuesMap,
+                    files: filesPayload
+                };
+            } else {
+                payload = {
+                    requestId: state.submissionRequestId,
+                    kegiatanId: kegId,
+                    kodeKegiatan: state.selectedKegiatan.kode,
+                    petugas: petugasVal || fieldsMap.nama_petugas || '',
+                    tanggalKegiatan: tanggalIso,
+                    tanggalFormatted: tanggalFormatted || fieldsMap.hari_tanggal || '',
+                    fields: fieldsMap,
+                    images: state.compressedImages
+                };
+            }
+
+            showLoading('Membuat Laporan PDF...', 'Mengunggah dokumentasi & merender dokumen ke Drive...');
+
+            callBackend('submit', payload)
+                .then(res => {
+                    hideLoading();
+                    setSubmittingUi(false);
+                    if (!res || (res.status !== 'success' && !res.ok)) {
+                        showToast((res && res.message) || 'Gagal membuat laporan.', 'error');
+                        return;
+                    }
+                    state.submissionRequestId = '';
+                    const submittedPetugas = (petugasVal || fieldsMap.nama_petugas || '').trim().toLowerCase();
+                    if (submittedPetugas && tanggalIso) {
+                        if (!state.usedDatesByPetugas[submittedPetugas]) state.usedDatesByPetugas[submittedPetugas] = {};
+                        state.usedDatesByPetugas[submittedPetugas][tanggalIso] = {
+                            namaKegiatan: state.selectedKegiatan ? state.selectedKegiatan.nama : '',
+                            kodeKegiatan: state.selectedKegiatan ? state.selectedKegiatan.kode : ''
+                        };
+                    }
+                    renderSuccess(res, {
+                        petugas: petugasVal || fieldsMap.nama_petugas || '',
+                        tanggalFormatted: tanggalFormatted || fieldsMap.hari_tanggal || '',
+                        tanggalKegiatan: tanggalIso,
+                        fields: fieldsMap
+                    });
+                })
+                .catch(err => {
+                    hideLoading();
+                    setSubmittingUi(false);
+                    showToast('Terjadi kesalahan saat submit: ' + err.message, 'error');
+                });
+        }
+
+        function renderSuccess(res, payload) {
+            document.getElementById('dynamicForm').classList.add('hidden');
+            const box = document.getElementById('successBox');
+            box.innerHTML = '';
+
+            const h3 = document.createElement('h3');
+            h3.textContent = 'Laporan Berhasil Dibuat!';
+            box.appendChild(h3);
+
+            const detail = document.createElement('div');
+            detail.className = 'success-detail';
+            [
+                ['ID Laporan', res.submissionId || res.Submission_ID || '-'],
+                ['Kegiatan', state.selectedKegiatan.nama || '-'],
+                ['Petugas', payload.petugas || '-'],
+                ['Tanggal', payload.tanggalFormatted || payload.tanggalKegiatan || '-'],
+                ['Wilayah', [payload.fields.NMKEC, payload.fields.NMDESA, payload.fields.NMSLS, payload.fields.IDSUBSLS].filter(Boolean).join(' • ') || '-']
+            ].forEach(pair => {
+                const line = document.createElement('div');
+                const strong = document.createElement('strong');
+                strong.textContent = pair[0] + ': ';
+                line.appendChild(strong);
+                line.appendChild(document.createTextNode(pair[1]));
+                detail.appendChild(line);
+            });
+            box.appendChild(detail);
+
+            const showPdf = String(getSetting('showPdfLinkAfterSubmit', 'SHOW_PDF_LINK_AFTER_SUBMIT', 'TRUE')).toUpperCase() !== 'FALSE';
+            const pdfUrl = safeHttpUrl(res.pdfUrl || res.PDF_URL || '');
+            if (showPdf && pdfUrl) {
+                const link = document.createElement('a');
+                link.href = pdfUrl;
+                link.target = '_blank';
+                link.rel = 'noopener noreferrer';
+                link.className = 'btn-submit';
+                link.textContent = 'Buka / Unduh Laporan PDF';
+                box.appendChild(link);
+            }
+
+            const againBtn = document.createElement('button');
+            againBtn.type = 'button';
+            againBtn.className = 'btn-submit btn-secondary';
+            againBtn.textContent = 'Buat Laporan Baru';
+            againBtn.addEventListener('click', () => {
+                state.compressedImages = {};
+                state.pendingImages = {};
+                state.isSubmitting = false;
+                renderDynamicForm();
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            });
+            box.appendChild(againBtn);
+
+            const switchPortalBtn = document.createElement('button');
+            switchPortalBtn.type = 'button';
+            switchPortalBtn.className = 'btn-submit btn-secondary';
+            switchPortalBtn.style.background = '#475569';
+            switchPortalBtn.textContent = 'Ganti Petugas / Kegiatan Lain';
+            switchPortalBtn.addEventListener('click', () => {
+                state.compressedImages = {};
+                state.pendingImages = {};
+                state.isSubmitting = false;
+                state.viewMode = 'portal';
+                renderCurrentView();
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            });
+            box.appendChild(switchPortalBtn);
+
+            box.classList.remove('hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+    </script>
+</body>
+
+</html>

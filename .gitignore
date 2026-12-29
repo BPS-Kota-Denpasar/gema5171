@@ -1,0 +1,24 @@
+# Backend Google Apps Script (tetap dikelola di GAS, tidak dipush ke repo frontend)
+Code.js
+AdminService.js
+WilkerstatService.js
+Config.js
+Setup.js
+*.gs
+
+# Dokumentasi internal / AI agent
+AGENTS.md
+SKILL.md
+docs/
+
+# File sistem operasi & editor
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+*.log
+*.tmp
+*.bak
+.env
+.env.*
