@@ -87,8 +87,8 @@
         var css = [
             /* ===== LIGHT MODE — Indigo / Lavender Dashboard Palette ===== */
             ':root, html[data-theme="light"] {',
-            '  --primary: #5B6EF5;',
-            '  --primary-dark: #4658E0;',
+            '  --primary: #4C5EE8;',
+            '  --primary-dark: #3B4CD6;',
             '  --primary-soft: #EBEEFF;',
             '  --navy: #0F1D63;',
             '  --accent: #7D8CFA;',
@@ -177,8 +177,8 @@
             '}',
             '.kpi-card:hover, .kegiatan-card:hover { border-color: var(--primary) !important; box-shadow: var(--shadow-md) !important; }',
             '.kpi-value, .brand-title, .portal-title, h1, h2, h3 { color: var(--navy); }',
-            '.btn-primary, .btn-submit { background: linear-gradient(135deg, #6B7CF8 0%, #5B6EF5 100%) !important; border-color: transparent !important; color: #FFFFFF !important; box-shadow: 0 6px 16px rgba(91, 110, 245, 0.28); }',
-            '.btn-primary:hover, .btn-submit:hover { background: linear-gradient(135deg, #5B6EF5 0%, #4658E0 100%) !important; }',
+            '.btn-primary, .btn-submit { background: linear-gradient(135deg, #5B6EF5 0%, #4C5EE8 100%) !important; border-color: transparent !important; color: #FFFFFF !important; box-shadow: 0 6px 16px rgba(76, 94, 232, 0.28); }',
+            '.btn-primary:hover, .btn-submit:hover { background: linear-gradient(135deg, #4C5EE8 0%, #3B4CD6 100%) !important; }',
             '.btn-outline { background: var(--surface) !important; color: var(--text) !important; border-color: var(--border-strong) !important; }',
             '.btn-outline:hover { background: var(--primary-soft) !important; color: var(--primary) !important; border-color: var(--primary) !important; }',
             '.badge-superadmin { background: var(--primary-soft) !important; color: var(--primary) !important; border-color: rgba(91, 110, 245, 0.35) !important; }',
