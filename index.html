@@ -1395,6 +1395,7 @@
 
             document.getElementById('btnBackToPortal').addEventListener('click', () => {
                 if (state.isSubmitting) return;
+                if (state.viewMode === 'form' && !confirm('Keluar dari formulir ini? Isian yang belum dikirim akan hilang.')) return;
                 state.viewMode = 'portal';
                 renderCurrentView();
                 window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -4022,6 +4023,14 @@
                     fields: fieldsMap,
                     images: state.compressedImages
                 };
+            }
+
+            const confirmPetugas = petugasVal || fieldsMap.nama_petugas || '-';
+            const confirmKeg = (state.selectedKegiatan && state.selectedKegiatan.nama) ? state.selectedKegiatan.nama : '-';
+            const confirmTgl = tanggalFormatted || tanggalIso || fieldsMap.hari_tanggal || '-';
+            if (!confirm('Pastikan data laporan sudah benar sebelum dikirim:\n\nPetugas: ' + confirmPetugas + '\nKegiatan: ' + confirmKeg + '\nTanggal: ' + confirmTgl + '\n\nLanjutkan kirim dan buat PDF?')) {
+                setSubmittingUi(false);
+                return;
             }
 
             showLoading('Membuat Laporan PDF...', 'Mengunggah dokumentasi & merender dokumen ke Drive...');

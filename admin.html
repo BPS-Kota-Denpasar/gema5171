@@ -3458,6 +3458,7 @@
             }
 
             function handleLogout() {
+                if (!confirm('Yakin ingin keluar dari Panel Admin GEMA-5171?')) return;
                 var oldToken = state.token;
                 clearSession();
                 if (oldToken && hasServerFn('logout')) {
@@ -5376,6 +5377,7 @@
                     showToast('Fungsi adminEnsureWilkerstatFields belum tersedia di backend.', 'error');
                     return;
                 }
+                if (!confirm('Tambahkan 4 field Master_Wilkerstat (NMKEC, NMDESA, NMSLS, IDSUBSLS) ke kegiatan ini?')) return;
                 setLoading(true, 'Menambahkan field Master_Wilkerstat...');
                 callServer('ensureWilkerstatFields', state.token, kegId)
                     .then(function (res) {
@@ -5456,6 +5458,7 @@
                     showToast('Nomor versi wajib diisi.', 'warning');
                     return;
                 }
+                if (!confirm('Simpan perubahan versi aplikasi menjadi "' + version + '" (rilis ' + (releaseDate || 'hari ini') + ', channel ' + channel + ')?')) return;
                 var btn = $('btnSaveVersion');
                 btn.disabled = true;
                 setLoading(true, 'Menyimpan kontrol versi...');
@@ -5825,6 +5828,7 @@
                 };
 
                 var btn = $('btnSaveKegiatan');
+                if (!confirm((payload.Kegiatan_ID ? 'Simpan pembaruan data kegiatan "' : 'Tambahkan kegiatan baru "') + payload.Nama_Kegiatan + '"?')) return;
                 btn.disabled = true;
                 setLoading(true, 'Menyimpan kegiatan...');
                 callServer('saveKegiatan', state.token, payload)
@@ -6148,6 +6152,7 @@
                 };
 
                 var btn = $('btnSaveField');
+                if (!confirm((payload.Field_ID ? 'Simpan perubahan field "{{' : 'Tambahkan field baru "{{') + payload.Placeholder_Key + '}}"?')) return;
                 btn.disabled = true;
                 setLoading(true, 'Menyimpan field...');
 
@@ -6260,6 +6265,7 @@
                 };
 
                 var btn = $('btnSavePetugas');
+                if (!confirm((payload.Petugas_ID ? 'Simpan perubahan data petugas "' : 'Tambahkan petugas baru "') + nama + '"?')) return;
                 btn.disabled = true;
                 setLoading(true, 'Menyimpan petugas...');
 
@@ -6548,6 +6554,7 @@
                     return;
                 }
                 var btn = $('btnDoBulkPetugas');
+                if (!confirm('Impor massal daftar petugas ke kegiatan terpilih sekarang?')) return;
                 btn.disabled = true;
                 setLoading(true, 'Mengimpor daftar petugas...');
                 callServer('bulkImportPetugas', state.token, kegId, raw)
@@ -6616,6 +6623,7 @@
                     return;
                 }
                 var btn = $('btnSaveConfig');
+                if (!confirm('Simpan perubahan konfigurasi App_Config "' + key + '"?')) return;
                 btn.disabled = true;
                 setLoading(true, 'Menyimpan konfigurasi...');
                 callServer('saveConfig', state.token, {
@@ -6666,6 +6674,7 @@
                     return;
                 }
                 var btn = $('btnSaveAdmin');
+                if (!confirm((admId ? 'Simpan perubahan akun admin "' : 'Tambahkan akun admin baru "') + $('adm_email').value.trim() + '"?')) return;
                 btn.disabled = true;
                 setLoading(true, 'Menyimpan akun admin...');
                 callServer('saveAdmin', state.token, {
@@ -6705,6 +6714,7 @@
                     return;
                 }
                 var btn = $('btnSavePw');
+                if (!confirm('Yakin ingin mengubah password akun Anda? Anda perlu login kembali setelah password berubah.')) return;
                 btn.disabled = true;
                 setLoading(true, 'Mengubah password...');
                 callServer('changePassword', state.token, oldP, newP)
