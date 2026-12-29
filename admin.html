@@ -3346,8 +3346,53 @@
                 if (!anyOpen) document.body.classList.remove('modal-open');
             }
 
+            var DASH_SWR_PREFIX = 'gema_swr_admin_dash_v1::';
+            var DASH_SWR_TTL_MS = 12 * 60 * 60 * 1000; // 12 jam
+
+            function getDashSwrKey() {
+                var email = (state.profile && state.profile.Email) ? String(state.profile.Email).trim().toLowerCase() : '';
+                return email ? (DASH_SWR_PREFIX + email) : '';
+            }
+
+            function readDashSwr() {
+                try {
+                    var key = getDashSwrKey();
+                    if (!key) return null;
+                    var raw = localStorage.getItem(key);
+                    if (!raw) return null;
+                    var parsed = JSON.parse(raw);
+                    if (!parsed || !parsed.savedAt || (Date.now() - parsed.savedAt) > DASH_SWR_TTL_MS) {
+                        localStorage.removeItem(key);
+                        return null;
+                    }
+                    return (parsed.data && typeof parsed.data === 'object') ? parsed.data : null;
+                } catch (e) {
+                    return null;
+                }
+            }
+
+            function writeDashSwr(res) {
+                try {
+                    var key = getDashSwrKey();
+                    if (!key || !res || typeof res !== 'object') return;
+                    localStorage.setItem(key, JSON.stringify({ savedAt: Date.now(), data: res }));
+                } catch (e) { }
+            }
+
+            function clearAllDashSwr() {
+                try {
+                    var keys = [];
+                    for (var i = 0; i < localStorage.length; i++) {
+                        var k = localStorage.key(i);
+                        if (k && k.indexOf(DASH_SWR_PREFIX) === 0) keys.push(k);
+                    }
+                    keys.forEach(function (k) { localStorage.removeItem(k); });
+                } catch (e) { }
+            }
+
             /* ---------- Auth Handlers ---------- */
             function clearSession() {
+                clearAllDashSwr();
                 state.token = '';
                 state.profile = null;
                 state.detailLoadedFor = {};
@@ -3414,13 +3459,101 @@
                 showToast('Berhasil keluar dari Panel Admin.', 'success');
             }
 
-            /* ---------- Dashboard & Detail Loading ---------- */
+            /* ---------- Dashboard & Detail Loading (SWR) ---------- */
+            function applyDashboardResponse(res, opts) {
+                opts = opts || {};
+                var rawKeg = Array.isArray(res.kegiatan) ? res.kegiatan
+                    : (Array.isArray(res.kegiatanList) ? res.kegiatanList : []);
+                var isV2 = Array.isArray(res.kegiatan)
+                    || Array.isArray(res.fields)
+                    || Array.isArray(res.configs)
+                    || Array.isArray(res.admins)
+                    || (rawKeg.length > 0 && rawKeg[0] && ('Kegiatan_ID' in rawKeg[0]));
+
+                state.backendMode = isV2 ? 'v2' : 'v1';
+                state.spreadsheetUrl = res.spreadsheetUrl || res.Spreadsheet_URL || '';
+                state.stats = res.stats || null;
+                if (res.appVersion && typeof res.appVersion === 'object') {
+                    state.appVersion = {
+                        version: String(res.appVersion.version || 'v2.0.0'),
+                        channel: String(res.appVersion.channel || 'Production'),
+                        notes: String(res.appVersion.notes || ''),
+                        updatedAt: String(res.appVersion.updatedAt || ''),
+                        updatedBy: String(res.appVersion.updatedBy || ''),
+                        history: Array.isArray(res.appVersion.history) ? res.appVersion.history : []
+                    };
+                }
+                state.kegiatan = rawKeg.map(normKegiatan);
+                state.logs = (Array.isArray(res.logs) ? res.logs : (Array.isArray(res.recentLogs) ? res.recentLogs : [])).map(normLog);
+
+                if (Array.isArray(res.fields)) {
+                    state.fields = res.fields.map(function (f) { return normField(f); });
+                } else if (!isV2) {
+                    state.fields = [];
+                }
+
+                if (Array.isArray(res.petugas)) {
+                    state.petugas = res.petugas.map(function (p) { return normPetugas(p); });
+                } else if (!isV2) {
+                    state.petugas = [];
+                }
+
+                state.hasConfigsInRes = Array.isArray(res.configs);
+                state.configs = state.hasConfigsInRes ? res.configs.map(normConfig) : [];
+
+                state.hasAdminsInRes = Array.isArray(res.admins);
+                state.admins = state.hasAdminsInRes ? res.admins.map(normAdmin) : [];
+
+                if (res.admin || res.profile) {
+                    state.profile = normProfile(res.admin || res.profile);
+                    safeStorageSet(PROFILE_KEY, JSON.stringify(state.profile));
+                }
+
+                if (!opts.fromCache) {
+                    state.detailLoadedFor = {};
+                    state.reportsLoaded = false;
+                    if (state.activeTab === 'reports') {
+                        loadReports(false);
+                    }
+                }
+
+                if (state.backendMode === 'v1' && !hasServerFn('getKegiatanDetail')) {
+                    showBanner('globalNotice', 'Backend v1 terdeteksi, namun fungsi adminGetKegiatanDetail tidak tersedia sehingga detail Form Builder dan Petugas tidak dapat dimuat otomatis.', 'warning');
+                } else {
+                    showBanner('globalNotice', '', 'info');
+                }
+
+                populateKegiatanSelects();
+                showAppView();
+                renderAll();
+
+                // Jika sedang di tab yang membutuhkan detail per-kegiatan di mode v1, muat otomatis
+                var currentPromise = Promise.resolve();
+                if (!opts.fromCache && state.backendMode === 'v1' && state.kegiatan.length) {
+                    if (state.activeTab === 'fields' && $('fbKegiatanSelect').value) {
+                        currentPromise = ensureKegiatanDetail($('fbKegiatanSelect').value, true).then(renderFields);
+                    } else if (state.activeTab === 'petugas' && $('petugasKegiatanSelect').value) {
+                        currentPromise = ensureKegiatanDetail($('petugasKegiatanSelect').value, true).then(renderPetugas);
+                    }
+                }
+
+                return currentPromise;
+            }
+
             function loadDashboard(showSuccessToast) {
                 if (!state.token) {
                     showLoginView('');
                     return Promise.resolve();
                 }
-                setLoading(true, 'Memuat data panel admin...');
+
+                var cached = !showSuccessToast ? readDashSwr() : null;
+                if (cached) {
+                    // SWR: tampilkan dashboard cache instan tanpa overlay loading
+                    applyDashboardResponse(cached, { fromCache: true });
+                } else {
+                    setLoading(true, 'Memuat data panel admin...');
+                }
+
                 return callServer('getDashboard', state.token)
                     .then(function (res) {
                         if (!res || typeof res !== 'object') {
@@ -3430,95 +3563,27 @@
                             throw new Error(res.message || 'Gagal memuat dashboard.');
                         }
 
-                        var rawKeg = Array.isArray(res.kegiatan) ? res.kegiatan
-                            : (Array.isArray(res.kegiatanList) ? res.kegiatanList : []);
-                        var isV2 = Array.isArray(res.kegiatan)
-                            || Array.isArray(res.fields)
-                            || Array.isArray(res.configs)
-                            || Array.isArray(res.admins)
-                            || (rawKeg.length > 0 && rawKeg[0] && ('Kegiatan_ID' in rawKeg[0]));
-
-                        state.backendMode = isV2 ? 'v2' : 'v1';
-                        state.spreadsheetUrl = res.spreadsheetUrl || res.Spreadsheet_URL || '';
-                        state.stats = res.stats || null;
-                        if (res.appVersion && typeof res.appVersion === 'object') {
-                            state.appVersion = {
-                                version: String(res.appVersion.version || 'v2.0.0'),
-                                channel: String(res.appVersion.channel || 'Production'),
-                                notes: String(res.appVersion.notes || ''),
-                                updatedAt: String(res.appVersion.updatedAt || ''),
-                                updatedBy: String(res.appVersion.updatedBy || ''),
-                                history: Array.isArray(res.appVersion.history) ? res.appVersion.history : []
-                            };
-                        }
-                        state.kegiatan = rawKeg.map(normKegiatan);
-                        state.logs = (Array.isArray(res.logs) ? res.logs : (Array.isArray(res.recentLogs) ? res.recentLogs : [])).map(normLog);
-
-                        if (Array.isArray(res.fields)) {
-                            state.fields = res.fields.map(function (f) { return normField(f); });
-                        } else if (!isV2) {
-                            state.fields = [];
-                        }
-
-                        if (Array.isArray(res.petugas)) {
-                            state.petugas = res.petugas.map(function (p) { return normPetugas(p); });
-                        } else if (!isV2) {
-                            state.petugas = [];
-                        }
-
-                        state.hasConfigsInRes = Array.isArray(res.configs);
-                        state.configs = state.hasConfigsInRes ? res.configs.map(normConfig) : [];
-
-                        state.hasAdminsInRes = Array.isArray(res.admins);
-                        state.admins = state.hasAdminsInRes ? res.admins.map(normAdmin) : [];
-
-                        if (res.admin || res.profile) {
-                            state.profile = normProfile(res.admin || res.profile);
-                            safeStorageSet(PROFILE_KEY, JSON.stringify(state.profile));
-                        }
-
-                        state.detailLoadedFor = {};
-                        state.reportsLoaded = false;
-                        if (state.activeTab === 'reports') {
-                            loadReports(false);
-                        }
-
-                        if (state.backendMode === 'v1' && !hasServerFn('getKegiatanDetail')) {
-                            showBanner('globalNotice', 'Backend v1 terdeteksi, namun fungsi adminGetKegiatanDetail tidak tersedia sehingga detail Form Builder dan Petugas tidak dapat dimuat otomatis.', 'warning');
-                        } else {
-                            showBanner('globalNotice', '', 'info');
-                        }
-
-                        populateKegiatanSelects();
-                        showAppView();
-                        renderAll();
-
-                        // Jika sedang di tab yang membutuhkan detail per-kegiatan di mode v1, muat otomatis
-                        var currentPromise = Promise.resolve();
-                        if (state.backendMode === 'v1' && state.kegiatan.length) {
-                            if (state.activeTab === 'fields' && $('fbKegiatanSelect').value) {
-                                currentPromise = ensureKegiatanDetail($('fbKegiatanSelect').value, true).then(renderFields);
-                            } else if (state.activeTab === 'petugas' && $('petugasKegiatanSelect').value) {
-                                currentPromise = ensureKegiatanDetail($('petugasKegiatanSelect').value, true).then(renderPetugas);
-                            }
-                        }
+                        var p = applyDashboardResponse(res, { fromCache: false });
+                        writeDashSwr(res);
 
                         if (showSuccessToast) showToast('Dashboard berhasil dimuat.', 'success');
-                        return currentPromise;
+                        return p;
                     })
                     .catch(function (err) {
                         var msg = err && err.message ? err.message : String(err);
                         if (isAuthError(msg)) {
                             clearSession();
                             showLoginView('Sesi Anda telah berakhir. Silakan login kembali.');
-                        } else {
+                        } else if (!cached) {
                             showAppView();
                             showBanner('globalNotice', 'Gagal memuat dashboard: ' + msg, 'error');
                             showToast(msg, 'error');
+                        } else {
+                            showToast('Sinkronisasi background gagal: ' + msg, 'warning');
                         }
                     })
                     .finally(function () {
-                        setLoading(false);
+                        if (!cached) setLoading(false);
                     });
             }
 
@@ -5760,11 +5825,17 @@
             function handleToggleKegiatan(kegId) {
                 var k = findKegiatanById(kegId);
                 if (!k) return;
-                var nextStatus = !k.Status_Aktif;
+                var prevStatus = Boolean(k.Status_Aktif);
+                var nextStatus = !prevStatus;
                 var label = nextStatus ? 'mengaktifkan' : 'menonaktifkan';
                 if (!confirm('Yakin ingin ' + label + ' kegiatan "' + k.Nama_Kegiatan + '"?')) return;
 
-                setLoading(true, 'Memperbarui status kegiatan...');
+                // Optimistic UI: langsung ubah status & render ulang tanpa blocking loading overlay
+                k.Status_Aktif = nextStatus;
+                populateKegiatanSelects();
+                renderAll();
+                showToast('Status diubah ke ' + (nextStatus ? 'Aktif' : 'Nonaktif') + ' (menyimpan...)', 'info');
+
                 var req;
                 if (hasServerFn('toggleKegiatan')) {
                     req = callServer('toggleKegiatan', state.token, k.Kegiatan_ID, nextStatus);
@@ -5806,12 +5877,23 @@
 
                 req.then(function (res) {
                     if (res && res.status === 'error') throw new Error(res.message || 'Gagal memperbarui status.');
-                    showToast('Status kegiatan diperbarui.', 'success');
-                    return loadDashboard(false);
+                    showToast('Status kegiatan tersimpan.', 'success');
+                    // Sinkronkan cache SWR di latar belakang agar refresh berikutnya akurat
+                    var cachedDash = readDashSwr();
+                    if (cachedDash && Array.isArray(cachedDash.kegiatan)) {
+                        cachedDash.kegiatan.forEach(function (row) {
+                            if (row && (row.Kegiatan_ID === k.Kegiatan_ID || row.Kode_Kegiatan === k.Kode_Kegiatan)) {
+                                row.Status_Aktif = nextStatus;
+                            }
+                        });
+                        writeDashSwr(cachedDash);
+                    }
                 }).catch(function (err) {
-                    showToast(err && err.message ? err.message : String(err), 'error');
-                }).finally(function () {
-                    setLoading(false);
+                    // Rollback otomatis jika gagal di server
+                    k.Status_Aktif = prevStatus;
+                    populateKegiatanSelects();
+                    renderAll();
+                    showToast('Gagal menyimpan status — dikembalikan: ' + (err && err.message ? err.message : String(err)), 'error');
                 });
             }
 

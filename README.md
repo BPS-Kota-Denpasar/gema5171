@@ -42,6 +42,7 @@ Aplikasi web **BPS Kota Denpasar (5171)** untuk pembuatan, pemantauan, dan penge
 - **Wilkerstat 4 Level**: Cascade `NMKEC → NMDESA → NMSLS → IDSUBSLS` dari `MasterWilkerstat` + mode *Input Manual*.
 - **Kompresi Foto & PDF Rapi**: Kompresi foto di browser, font Google Docs terjaga, dan *Title Case* otomatis.
 - **Anti Double-Submit**: `requestId` unik, kunci tombol submit, dan deduplikasi cache di server.
+- **Loading Instan (SWR)**: Portal memakai cache *Stale-While-Revalidate* (`localStorage`, TTL 24 jam) dan sinkronisasi diam-diam di latar belakang.
 
     </td>
     <td width="50%" valign="top">

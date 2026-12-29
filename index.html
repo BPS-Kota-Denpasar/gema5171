@@ -2343,16 +2343,83 @@
             renderCurrentView();
         }
 
+        const BOOTSTRAP_SWR_PREFIX = 'gema_swr_bootstrap_v1::';
+        const BOOTSTRAP_SWR_TTL_MS = 24 * 60 * 60 * 1000; // 24 jam
+
+        function getBootstrapSwrKey(kode) {
+            return BOOTSTRAP_SWR_PREFIX + (String(kode || '').trim().toUpperCase() || 'PORTAL');
+        }
+
+        function readBootstrapSwr(kode) {
+            try {
+                const raw = localStorage.getItem(getBootstrapSwrKey(kode));
+                if (!raw) return null;
+                const parsed = JSON.parse(raw);
+                if (!parsed || !parsed.savedAt || (Date.now() - parsed.savedAt) > BOOTSTRAP_SWR_TTL_MS) {
+                    localStorage.removeItem(getBootstrapSwrKey(kode));
+                    return null;
+                }
+                if (parsed.data && (parsed.data.status === 'success' || parsed.data.ok)) {
+                    return parsed.data;
+                }
+            } catch (e) { }
+            return null;
+        }
+
+        function writeBootstrapSwr(kode, res) {
+            try {
+                if (!res || (res.status !== 'success' && !res.ok)) return;
+                localStorage.setItem(getBootstrapSwrKey(kode), JSON.stringify({
+                    savedAt: Date.now(),
+                    data: res
+                }));
+            } catch (e) { }
+        }
+
+        function bootstrapFingerprint(res) {
+            try {
+                return JSON.stringify({
+                    s: res.settings || {},
+                    k: (res.kegiatanList || []).map(x => [x.kode || x.Kode_Kegiatan, x.nama || x.Nama_Kegiatan, x.tanggalMulai || x.Tanggal_Mulai, x.tanggalSelesai || x.Tanggal_Selesai, x.statusAktif]),
+                    f: (res.fields || []).length,
+                    p: (res.petugasList || []).length,
+                    d: (res.petugasDirectory || []).length
+                });
+            } catch (e) {
+                return '';
+            }
+        }
+
         function loadBootstrap(kode, forceFormMode) {
-            showLoading('Memuat Formulir...', 'Menghubungkan ke database kegiatan...');
+            const cached = readBootstrapSwr(kode);
+            const cachedFp = cached ? bootstrapFingerprint(cached) : '';
+
+            if (cached) {
+                // SWR: tampilkan data cache instan tanpa overlay loading
+                applyBootstrapResponse(cached, Boolean(forceFormMode));
+            } else {
+                showLoading('Memuat Formulir...', 'Menghubungkan ke database kegiatan...');
+            }
+
             callBackend('bootstrap', kode || '')
                 .then(res => {
-                    hideLoading();
-                    applyBootstrapResponse(res, Boolean(forceFormMode));
+                    if (!cached) hideLoading();
+                    writeBootstrapSwr(kode, res);
+                    if (!cached) {
+                        applyBootstrapResponse(res, Boolean(forceFormMode));
+                        return;
+                    }
+                    // Background revalidation: perbarui UI hanya jika data berubah & user belum sedang submit/mengisi form
+                    const freshFp = bootstrapFingerprint(res);
+                    if (freshFp !== cachedFp && !state.isSubmitting && state.viewMode !== 'form') {
+                        applyBootstrapResponse(res, Boolean(forceFormMode));
+                    }
                 })
                 .catch(err => {
-                    hideLoading();
-                    showToast('Gagal terhubung ke server: ' + err.message, 'error');
+                    if (!cached) {
+                        hideLoading();
+                        showToast('Gagal terhubung ke server: ' + err.message, 'error');
+                    }
                 });
         }
 
