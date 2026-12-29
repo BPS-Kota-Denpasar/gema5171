@@ -251,6 +251,7 @@ stateDiagram-v2
 | [`admin.html`](admin.html) | UI Panel Admin (`fetch()` + fallback `google.script.run`). | ✅ |
 | [`config-frontend.js`](config-frontend.js) | Konfigurasi `GAS_API_URL`, `PUBLIC_APP_URL`, `INDEX_PAGE_PATH`, dan `ADMIN_PAGE_PATH`. | ✅ |
 | [`theme-prefs.js`](theme-prefs.js) | Tema **Indigo–Lavender** (Light & Dark Mode), kontrol **Ukuran Huruf (`85%–130%`)**, **Kerapatan**, dan **Sudut Kartu** tersimpan di `localStorage`. | ✅ |
+| [`docs/*.pdf`](docs/) | [`Panduan_User`](docs/Panduan_User_GEMA-5171.pdf), [`Panduan_Admin`](docs/Panduan_Admin_GEMA-5171.pdf), dan [`Buku_Pedoman_GEMA-5171`](docs/Buku_Pedoman_GEMA-5171.pdf) (tema Indigo–Lavender). | ✅ |
 | [`.gitignore`](.gitignore) | Mengecualikan backend GAS, dokumentasi internal, dan file sistem/editor. | ✅ |
 | [`README.md`](README.md) | Dokumentasi utama aplikasi, arsitektur, dan panduan deploy. | ✅ |
 | [`VERSIONS.md`](VERSIONS.md) | Riwayat perubahan aplikasi berdasarkan tanggal. | ✅ |
@@ -304,7 +305,10 @@ Seluruh commit pada repositori ini wajib menggunakan format:
 
 - **Rekomendasi Database:** Gunakan **1 Spreadsheet per tahun anggaran** (batas Google Sheets 10 juta sel) agar validasi lintas kegiatan di `Log_Submissions` tetap cepat.
 - **Riwayat Perubahan:** Lihat [`VERSIONS.md`](VERSIONS.md) *(setiap perubahan wajib memperbarui seluruh file `.md`)*.
-- **Panduan PDF Lokal:** `docs/Panduan_User_GEMA-5171.pdf` dan `docs/Panduan_Admin_GEMA-5171.pdf`.
+- **Panduan PDF Resmi:**
+  - [Panduan User (`Panduan_User_GEMA-5171.pdf`)](docs/Panduan_User_GEMA-5171.pdf) — juga tersedia di tombol **Panduan** Portal Petugas
+  - [Panduan Admin (`Panduan_Admin_GEMA-5171.pdf`)](docs/Panduan_Admin_GEMA-5171.pdf) — juga tersedia di tombol **Panduan** Panel Admin
+  - [Buku Pedoman Aplikasi (`Buku_Pedoman_GEMA-5171.pdf`)](docs/Buku_Pedoman_GEMA-5171.pdf) — pendahuluan, daftar isi, latar belakang, arsitektur, seluruh diagram + penjelasan, keamanan, dan deploy
 
 <div align="center">
   <sub>Dikembangkan untuk <b>BPS Kota Denpasar (5171)</b> · GEMA-5171</sub>

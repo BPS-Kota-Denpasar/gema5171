@@ -6,10 +6,11 @@ Config.js
 Setup.js
 *.gs
 
-# Dokumentasi internal / AI agent
+# Dokumentasi internal / AI agent (PDF panduan tetap dipublikasikan di GitHub Pages)
 AGENTS.md
 SKILL.md
-docs/
+docs/*
+!docs/*.pdf
 
 # File sistem operasi & editor
 .DS_Store
