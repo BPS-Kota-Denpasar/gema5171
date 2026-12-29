@@ -1,0 +1,29 @@
+name: Sync VERSIONS.md to Google Sheets
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'VERSIONS.md'
+  workflow_dispatch:
+
+jobs:
+  sync-versions:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trigger Google Apps Script webhook
+        env:
+          GAS_API_URL: ${{ secrets.GAS_API_URL }}
+          SYNC_WEBHOOK_SECRET: ${{ secrets.SYNC_WEBHOOK_SECRET }}
+        run: |
+          if [ -z "$GAS_API_URL" ] || [ -z "$SYNC_WEBHOOK_SECRET" ]; then
+            echo "Secrets GAS_API_URL atau SYNC_WEBHOOK_SECRET belum diset di GitHub Secrets."
+            exit 1
+          fi
+          PAYLOAD=$(jq -n --arg s "$SYNC_WEBHOOK_SECRET" '{action: "syncVersionsWebhook", args: [$s]}')
+          RESP=$(curl -sSL -X POST "$GAS_API_URL" \
+            -H "Content-Type: text/plain;charset=utf-8" \
+            -d "$PAYLOAD")
+          echo "GAS Response: $RESP"
+          echo "$RESP" | grep -q '"ok":true'
