@@ -6,7 +6,7 @@ Catatan riwayat rilis dan pengembangan aplikasi **GEMA-5171 : Generator dan Mana
 
 Format nomor versi: **`TAHUN.BULAN.PERUBAHAN`**
 - **Angka 1 (`TAHUN`):** tahun ke-`1` sejak aplikasi dirilis.
-- **Angka 2 (`BULAN`):** `0` untuk bulan pertama rilis (Desember 2026); bertambah `+1` setiap berganti bulan.
+- **Angka 2 (`BULAN`):** `0` untuk bulan pertama rilis (Desember 2026); bertambah `+1` **hanya saat ada perubahan di bulan yang berbeda** (tidak naik otomatis jika tidak ada perubahan di suatu bulan).
 - **Angka 3 (`PERUBAHAN`):** urutan pembaruan dalam bulan yang sama (`0` untuk rilis awal, lalu `1`, `2`, `3`, dst.).
 
 | Versi | Tanggal Rilis | Perubahan |
