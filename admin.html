@@ -5421,12 +5421,12 @@
                 }
                 body.innerHTML = history.map(function (item, idx) {
                     return '<tr>' +
-                        '<td data-label="Versi"><span class="mono">' + esc(item.version || '-') + '</span>' + (idx === 0 ? ' <span class="badge badge-success">Aktif</span>' : '') + '</td>' +
-                        '<td data-label="Channel"><span class="badge badge-info">' + esc(item.channel || 'Production') + '</span></td>' +
-                        '<td data-label="Catatan Rilis" style="word-break:break-word;">' + esc(item.notes || '-') + '</td>' +
-                        '<td data-label="Waktu Rilis" class="text-sm">' + esc(item.updatedAt || '-') + '</td>' +
-                        '<td data-label="Admin" class="text-sm">' + esc(item.updatedBy || '-') + '</td>' +
-                        '<td data-label="Aksi">' +
+                        '<td data-label="Versi" style="white-space:nowrap;min-width:118px;"><span class="mono" style="white-space:nowrap;">' + esc(item.version || '-') + '</span>' + (idx === 0 ? ' <span class="badge badge-success">Aktif</span>' : '') + '</td>' +
+                        '<td data-label="Channel" style="white-space:nowrap;"><span class="badge badge-info">' + esc(item.channel || 'Production') + '</span></td>' +
+                        '<td data-label="Catatan Rilis" style="min-width:260px;max-width:480px;line-height:1.55;word-break:break-word;">' + esc(item.notes || '-') + '</td>' +
+                        '<td data-label="Waktu Rilis" class="text-sm" style="white-space:nowrap;">' + esc(item.updatedAt || '-') + '</td>' +
+                        '<td data-label="Admin" class="text-sm" style="white-space:nowrap;">' + esc(item.updatedBy || '-') + '</td>' +
+                        '<td data-label="Aksi" style="white-space:nowrap;">' +
                         (canEdit ? '<button type="button" class="btn btn-outline btn-xs" data-action="use-version-entry" data-id="' + idx + '">Salin ke Form</button>' : '<span class="text-xs text-muted">-</span>') +
                         '</td>' +
                         '</tr>';
@@ -5506,11 +5506,21 @@
                     return;
                 }
                 body.innerHTML = state.configs.map(function (c) {
+                    var rawVal = String(c.Value == null ? '' : c.Value);
+                    var dispVal = rawVal;
+                    if (/^[A-Z][a-z]{2}\s+[A-Z][a-z]{2}\s+\d{2}\s+\d{4}\s+/.test(rawVal)) {
+                        var parsedD = new Date(rawVal);
+                        if (!isNaN(parsedD.getTime())) {
+                            dispVal = parsedD.getFullYear() + '-' + ('0' + (parsedD.getMonth() + 1)).slice(-2) + '-' + ('0' + parsedD.getDate()).slice(-2);
+                        }
+                    }
+                    var isLong = dispVal.length > 90;
+                    var shownVal = isLong ? (dispVal.slice(0, 90) + '...') : dispVal;
                     return '<tr>' +
-                        '<td data-label="Key"><span class="mono">' + esc(c.Key) + '</span></td>' +
-                        '<td data-label="Value" style="word-break:break-word;">' + esc(c.Value) + '</td>' +
-                        '<td data-label="Keterangan" class="text-xs text-muted">' + esc(c.Keterangan || '-') + '</td>' +
-                        '<td data-label="Aksi"><button type="button" class="btn btn-outline btn-xs" data-action="edit-config" data-key="' + esc(c.Key) + '">Edit</button></td>' +
+                        '<td data-label="Key" style="white-space:nowrap;"><span class="mono" style="white-space:nowrap;">' + esc(c.Key) + '</span></td>' +
+                        '<td data-label="Value" style="max-width:260px;word-break:break-word;" title="' + esc(rawVal) + '">' + esc(shownVal) + '</td>' +
+                        '<td data-label="Keterangan" class="text-xs text-muted" style="min-width:130px;">' + esc(c.Keterangan || '-') + '</td>' +
+                        '<td data-label="Aksi" style="white-space:nowrap;"><button type="button" class="btn btn-outline btn-xs" data-action="edit-config" data-key="' + esc(c.Key) + '">Edit</button></td>' +
                         '</tr>';
                 }).join('');
             }

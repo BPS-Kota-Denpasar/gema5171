@@ -2302,7 +2302,8 @@
                 badge.classList.remove('hidden');
             }
             if (footer) {
-                footer.textContent = 'GEMA-5171 • Versi ' + ver + (channel ? (' (' + channel + ')') : '') + (notes ? (' | ' + notes) : '');
+                footer.textContent = 'GEMA-5171 • Versi ' + ver + (channel ? (' (' + channel + ')') : '');
+                footer.title = notes ? ('Catatan rilis ' + ver + ': ' + notes) : '';
                 footer.classList.remove('hidden');
             }
         }
