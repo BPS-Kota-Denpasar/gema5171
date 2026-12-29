@@ -4,7 +4,7 @@
 
 ### Generator dan Manajemen Laporan Perjalanan Dinas — BPS Kota Denpasar
 
-[![Live Portal](https://img.shields.io/badge/Live_Portal-GitHub_Pages-F37021?style=for-the-badge&logo=githubpages&logoColor=white)](https://bps-kota-denpasar.github.io/gema5171/)
+[![Live Portal](https://img.shields.io/badge/Live_Portal-GitHub_Pages-5B6EF5?style=for-the-badge&logo=githubpages&logoColor=white)](https://bps-kota-denpasar.github.io/gema5171/)
 [![Panel Admin](https://img.shields.io/badge/Panel_Admin-RBAC_Protected-3730A3?style=for-the-badge&logo=shield&logoColor=white)](https://bps-kota-denpasar.github.io/gema5171/admin.html)
 [![Backend](https://img.shields.io/badge/Backend-Google_Apps_Script-4285F4?style=for-the-badge&logo=googleappsscript&logoColor=white)](https://github.com/BPS-Kota-Denpasar/gema5171)
 [![Database](https://img.shields.io/badge/Database-Google_Sheets-34A853?style=for-the-badge&logo=googlesheets&logoColor=white)](https://github.com/BPS-Kota-Denpasar/gema5171)
@@ -106,6 +106,7 @@ flowchart LR
 | [`index.html`](index.html) | UI Portal Petugas & Form Pelaporan Dinamis (`fetch()` + fallback `google.script.run`). | ✅ |
 | [`admin.html`](admin.html) | UI Panel Admin (`fetch()` + fallback `google.script.run`). | ✅ |
 | [`config-frontend.js`](config-frontend.js) | Konfigurasi `GAS_API_URL`, `PUBLIC_APP_URL`, `INDEX_PAGE_PATH`, dan `ADMIN_PAGE_PATH`. | ✅ |
+| [`theme-prefs.js`](theme-prefs.js) | Tema **Indigo–Lavender** (Light & Dark Mode), kontrol **Ukuran Huruf (`85%–130%`)**, **Kerapatan**, dan **Sudut Kartu** tersimpan di `localStorage`. | ✅ |
 | [`.gitignore`](.gitignore) | Mengecualikan backend GAS, dokumentasi internal, dan file sistem/editor. | ✅ |
 | [`README.md`](README.md) | Dokumentasi utama aplikasi, arsitektur, dan panduan deploy. | ✅ |
 | [`VERSIONS.md`](VERSIONS.md) | Riwayat perubahan aplikasi berdasarkan tanggal. | ✅ |

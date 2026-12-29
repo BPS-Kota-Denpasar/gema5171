@@ -6,26 +6,26 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>GEMA-5171 : Generator dan Manajemen Laporan Perjalanan Dinas BPS Kota Denpasar</title>
-    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23F37021'/%3E%3Cstop offset='100%25' stop-color='%23C2410C'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='15' fill='url(%23g)'/%3E%3Cpath d='M19 14h18l10 10v24a4 4 0 0 1-4 4H19a4 4 0 0 1-4-4V18a4 4 0 0 1 4-4z' fill='%23ffffff'/%3E%3Cpath d='M37 14v10h10' fill='%23FED7AA'/%3E%3Crect x='21' y='30' width='18' height='3.5' rx='1.75' fill='%23F37021'/%3E%3Crect x='21' y='37.5' width='12' height='3.5' rx='1.75' fill='%23FBAA19'/%3E%3Ccircle cx='43' cy='43' r='8.5' fill='%23FBAA19' stroke='%23ffffff' stroke-width='2.5'/%3E%3Cpath d='M39.5 43.2l2.3 2.3 4.8-4.8' fill='none' stroke='%23231F20' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%236B7CF8'/%3E%3Cstop offset='100%25' stop-color='%230F1D63'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='15' fill='url(%23g)'/%3E%3Cpath d='M19 14h18l10 10v24a4 4 0 0 1-4 4H19a4 4 0 0 1-4-4V18a4 4 0 0 1 4-4z' fill='%23ffffff'/%3E%3Cpath d='M37 14v10h10' fill='%23D6DCFF'/%3E%3Crect x='21' y='30' width='18' height='3.5' rx='1.75' fill='%235B6EF5'/%3E%3Crect x='21' y='37.5' width='12' height='3.5' rx='1.75' fill='%237D8CFA'/%3E%3Ccircle cx='43' cy='43' r='8.5' fill='%237D8CFA' stroke='%23ffffff' stroke-width='2.5'/%3E%3Cpath d='M39.5 43.2l2.3 2.3 4.8-4.8' fill='none' stroke='%230F1D63' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
     <style>
         :root {
-            --primary: #F37021;
-            --primary-dark: #D9580C;
-            --accent: #F59E0B;
-            --dark: #0F172A;
-            --bg: #F6F7FB;
-            --border: #E8ECF2;
+            --primary: #5B6EF5;
+            --primary-dark: #4658E0;
+            --accent: #7D8CFA;
+            --dark: #141B41;
+            --bg: #F4F5FC;
+            --border: #E6E9F6;
             --white: #FFFFFF;
-            --gray: #64748B;
-            --danger: #DC2626;
-            --success: #059669;
-            --info-bg: #EFF6FF;
-            --info-border: #BFDBFE;
-            --info-text: #1E40AF;
-            --warn-bg: #FFFBEB;
-            --warn-border: #FDE68A;
-            --warn-text: #92400E;
+            --gray: #6B7394;
+            --danger: #C93B3B;
+            --success: #137A48;
+            --info-bg: #EBEEFF;
+            --info-border: #CDD5FF;
+            --info-text: #2E3FB8;
+            --warn-bg: #FFF4E5;
+            --warn-border: #FCD9A4;
+            --warn-text: #9A4E04;
         }
 
         * {
@@ -1164,6 +1164,7 @@
             .my-rep-line2 { white-space: normal; }
         }
     </style>
+    <script src="./theme-prefs.js"></script>
 </head>
 
 <body>
@@ -1174,17 +1175,17 @@
                 <svg class="app-icon-svg" viewBox="0 0 64 64" role="img" aria-label="Ikon GEMA-5171">
                     <defs>
                         <linearGradient id="gemaIconGrad" x1="0" y1="0" x2="1" y2="1">
-                            <stop offset="0%" stop-color="#F37021"/>
-                            <stop offset="100%" stop-color="#C2410C"/>
+                            <stop offset="0%" stop-color="#6B7CF8"/>
+                            <stop offset="100%" stop-color="#0F1D63"/>
                         </linearGradient>
                     </defs>
                     <rect width="64" height="64" rx="15" fill="url(#gemaIconGrad)"/>
                     <path d="M19 14h18l10 10v24a4 4 0 0 1-4 4H19a4 4 0 0 1-4-4V18a4 4 0 0 1 4-4z" fill="#FFFFFF"/>
-                    <path d="M37 14v10h10" fill="#FED7AA"/>
-                    <rect x="21" y="30" width="18" height="3.5" rx="1.75" fill="#F37021"/>
-                    <rect x="21" y="37.5" width="12" height="3.5" rx="1.75" fill="#FBAA19"/>
-                    <circle cx="43" cy="43" r="8.5" fill="#FBAA19" stroke="#FFFFFF" stroke-width="2.5"/>
-                    <path d="M39.5 43.2l2.3 2.3 4.8-4.8" fill="none" stroke="#231F20" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M37 14v10h10" fill="#D6DCFF"/>
+                    <rect x="21" y="30" width="18" height="3.5" rx="1.75" fill="#5B6EF5"/>
+                    <rect x="21" y="37.5" width="12" height="3.5" rx="1.75" fill="#7D8CFA"/>
+                    <circle cx="43" cy="43" r="8.5" fill="#7D8CFA" stroke="#FFFFFF" stroke-width="2.5"/>
+                    <path d="M39.5 43.2l2.3 2.3 4.8-4.8" fill="none" stroke="#0F1D63" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
                 </svg>
                 <div class="app-brand-text">
                     <span class="app-brand-name">GEMA-5171</span>

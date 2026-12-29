@@ -1,0 +1,376 @@
+/**
+ * theme-prefs.js
+ * Tema Dashboard (Palette Indigo-Lavender), Dark Mode, dan Pengaturan Tampilan
+ * (Ukuran Huruf, Kerapatan, Sudut Kartu) untuk GEMA-5171 (index.html & admin.html).
+ */
+(function () {
+    'use strict';
+
+    var STORAGE_KEY = 'gema_ui_prefs_v1';
+    var DEFAULTS = {
+        theme: 'light',      // 'light' | 'dark'
+        fontScale: 100,      // 85..130 (%)
+        density: 'normal',   // 'compact' | 'normal' | 'comfortable'
+        radius: 18           // 10 | 18 | 24 (px)
+    };
+
+    function loadPrefs() {
+        try {
+            var raw = localStorage.getItem(STORAGE_KEY);
+            if (!raw) return Object.assign({}, DEFAULTS);
+            var parsed = JSON.parse(raw);
+            return {
+                theme: parsed.theme === 'dark' ? 'dark' : 'light',
+                fontScale: Math.min(130, Math.max(85, Number(parsed.fontScale) || 100)),
+                density: ['compact', 'normal', 'comfortable'].indexOf(parsed.density) >= 0 ? parsed.density : 'normal',
+                radius: [10, 18, 24].indexOf(Number(parsed.radius)) >= 0 ? Number(parsed.radius) : 18
+            };
+        } catch (e) {
+            return Object.assign({}, DEFAULTS);
+        }
+    }
+
+    function savePrefs(prefs) {
+        try {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(prefs));
+        } catch (e) { }
+    }
+
+    var state = loadPrefs();
+
+    function applyPrefs(p) {
+        var root = document.documentElement;
+        root.setAttribute('data-theme', p.theme);
+        root.setAttribute('data-density', p.density);
+        root.style.setProperty('--gema-scale', String(p.fontScale / 100));
+        root.style.setProperty('--radius', p.radius + 'px');
+        root.style.setProperty('--radius-sm', Math.max(6, Math.round(p.radius * 0.6)) + 'px');
+        root.style.setProperty('--gema-radius', p.radius + 'px');
+
+        // Scale base font size cleanly using rem multiplier variable & body size
+        var basePx = (14.5 * p.fontScale) / 100;
+        root.style.setProperty('--gema-base-font', basePx.toFixed(2) + 'px');
+        if (p.fontScale !== 100) {
+            root.setAttribute('data-font-scaled', '1');
+        } else {
+            root.removeAttribute('data-font-scaled');
+        }
+
+        // Update control UI if mounted
+        var panel = document.getElementById('gemaPrefsPanel');
+        if (!panel) return;
+
+        panel.querySelectorAll('[data-pref-theme]').forEach(function (btn) {
+            btn.classList.toggle('is-active', btn.getAttribute('data-pref-theme') === p.theme);
+        });
+        panel.querySelectorAll('[data-pref-density]').forEach(function (btn) {
+            btn.classList.toggle('is-active', btn.getAttribute('data-pref-density') === p.density);
+        });
+        panel.querySelectorAll('[data-pref-radius]').forEach(function (btn) {
+            btn.classList.toggle('is-active', Number(btn.getAttribute('data-pref-radius')) === p.radius);
+        });
+        panel.querySelectorAll('[data-pref-scale]').forEach(function (btn) {
+            btn.classList.toggle('is-active', Number(btn.getAttribute('data-pref-scale')) === p.fontScale);
+        });
+
+        var slider = document.getElementById('gemaFontSlider');
+        var valLbl = document.getElementById('gemaFontVal');
+        if (slider) slider.value = String(p.fontScale);
+        if (valLbl) valLbl.textContent = p.fontScale + '%';
+
+        var fabIcon = document.getElementById('gemaFabThemeIcon');
+        if (fabIcon) fabIcon.textContent = p.theme === 'dark' ? '🌙' : '☀️';
+    }
+
+    function injectStyles() {
+        if (document.getElementById('gemaThemeStyles')) return;
+        var css = [
+            /* ===== LIGHT MODE — Indigo / Lavender Dashboard Palette ===== */
+            ':root, html[data-theme="light"] {',
+            '  --primary: #5B6EF5;',
+            '  --primary-dark: #4658E0;',
+            '  --primary-soft: #EBEEFF;',
+            '  --navy: #0F1D63;',
+            '  --accent: #7D8CFA;',
+            '  --dark: #141B41;',
+            '  --text: #141B41;',
+            '  --gray: #6B7394;',
+            '  --text-muted: #6B7394;',
+            '  --bg: #F4F5FC;',
+            '  --white: #FFFFFF;',
+            '  --surface: #FFFFFF;',
+            '  --surface-alt: #F7F8FD;',
+            '  --border: #E6E9F6;',
+            '  --border-strong: #CFD5EE;',
+            '  --success: #137A48;',
+            '  --success-soft: #E6F7EE;',
+            '  --warning: #B25E09;',
+            '  --warning-soft: #FFF4E5;',
+            '  --danger: #C93B3B;',
+            '  --danger-soft: #FDECEC;',
+            '  --info: #3C4FD6;',
+            '  --info-soft: #EBEEFF;',
+            '  --info-bg: #EBEEFF;',
+            '  --info-border: #CDD5FF;',
+            '  --info-text: #2E3FB8;',
+            '  --warn-bg: #FFF4E5;',
+            '  --warn-border: #FCD9A4;',
+            '  --warn-text: #9A4E04;',
+            '  --shadow-sm: 0 2px 10px rgba(15, 29, 99, 0.04);',
+            '  --shadow-md: 0 8px 28px rgba(15, 29, 99, 0.07);',
+            '  --shadow-lg: 0 20px 48px rgba(15, 29, 99, 0.14);',
+            '  --radius: 18px;',
+            '  --radius-sm: 11px;',
+            '  --gema-scale: 1;',
+            '  --gema-base-font: 14.5px;',
+            '}',
+
+            /* ===== DARK MODE — Deep Navy Indigo ===== */
+            'html[data-theme="dark"] {',
+            '  --primary: #7585FF;',
+            '  --primary-dark: #8C9AFF;',
+            '  --primary-soft: rgba(117, 133, 255, 0.18);',
+            '  --navy: #EEF1FF;',
+            '  --accent: #9AA7FF;',
+            '  --dark: #EEF1FF;',
+            '  --text: #EEF1FF;',
+            '  --gray: #9AA4CC;',
+            '  --text-muted: #9AA4CC;',
+            '  --bg: #0B1026;',
+            '  --white: #131A38;',
+            '  --surface: #131A38;',
+            '  --surface-alt: #1A234A;',
+            '  --border: #253060;',
+            '  --border-strong: #344382;',
+            '  --success: #34D399;',
+            '  --success-soft: rgba(16, 185, 129, 0.16);',
+            '  --warning: #FBBF24;',
+            '  --warning-soft: rgba(245, 158, 11, 0.16);',
+            '  --danger: #F87171;',
+            '  --danger-soft: rgba(239, 68, 68, 0.16);',
+            '  --info: #93A3FF;',
+            '  --info-soft: rgba(117, 133, 255, 0.18);',
+            '  --info-bg: rgba(117, 133, 255, 0.15);',
+            '  --info-border: rgba(117, 133, 255, 0.35);',
+            '  --info-text: #C2CBFF;',
+            '  --warn-bg: rgba(245, 158, 11, 0.14);',
+            '  --warn-border: rgba(245, 158, 11, 0.35);',
+            '  --warn-text: #FCD34D;',
+            '  --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.25);',
+            '  --shadow-md: 0 10px 28px rgba(0, 0, 0, 0.38);',
+            '  --shadow-lg: 0 20px 50px rgba(0, 0, 0, 0.55);',
+            '  color-scheme: dark;',
+            '}',
+
+            /* ===== Polished Component Overrides matching Dashboard Template ===== */
+            'body { background-color: var(--bg) !important; color: var(--text) !important; transition: background-color .2s ease, color .2s ease; }',
+            '.main-container { background: var(--surface) !important; border-color: var(--border) !important; border-radius: var(--gema-radius, 18px) !important; box-shadow: var(--shadow-md) !important; }',
+            '.topbar { background: rgba(255, 255, 255, 0.88) !important; border-bottom-color: var(--border) !important; }',
+            'html[data-theme="dark"] .topbar { background: rgba(19, 26, 56, 0.88) !important; }',
+            '.tabs-bar { background: var(--surface) !important; border-bottom-color: var(--border) !important; }',
+            '.tab-btn.active { color: var(--primary) !important; border-bottom-color: var(--primary) !important; }',
+            '.card, .kpi-card, .modal-card, .login-card, .portal-card, .kegiatan-card, .form-section, .report-card, .info-box, .sub-card {',
+            '  background-color: var(--surface) !important;',
+            '  border-color: var(--border) !important;',
+            '  border-radius: var(--gema-radius, 18px) !important;',
+            '  color: var(--text) !important;',
+            '}',
+            '.kpi-card:hover, .kegiatan-card:hover { border-color: var(--primary) !important; box-shadow: var(--shadow-md) !important; }',
+            '.kpi-value, .brand-title, .portal-title, h1, h2, h3 { color: var(--navy); }',
+            '.btn-primary, .btn-submit { background: linear-gradient(135deg, #6B7CF8 0%, #5B6EF5 100%) !important; border-color: transparent !important; color: #FFFFFF !important; box-shadow: 0 6px 16px rgba(91, 110, 245, 0.28); }',
+            '.btn-primary:hover, .btn-submit:hover { background: linear-gradient(135deg, #5B6EF5 0%, #4658E0 100%) !important; }',
+            '.btn-outline { background: var(--surface) !important; color: var(--text) !important; border-color: var(--border-strong) !important; }',
+            '.btn-outline:hover { background: var(--primary-soft) !important; color: var(--primary) !important; border-color: var(--primary) !important; }',
+            '.badge-superadmin { background: var(--primary-soft) !important; color: var(--primary) !important; border-color: rgba(91, 110, 245, 0.35) !important; }',
+            '.badge-admin { background: var(--warning-soft) !important; color: var(--warning) !important; border-color: rgba(178, 94, 9, 0.3) !important; }',
+            '.app-icon-svg { box-shadow: 0 6px 14px rgba(91, 110, 245, 0.28) !important; }',
+
+            /* Inputs, Selects, Textareas */
+            'input, select, textarea { background-color: var(--surface-alt) !important; color: var(--text) !important; border-color: var(--border-strong) !important; }',
+            'input:focus, select:focus, textarea:focus { border-color: var(--primary) !important; box-shadow: 0 0 0 3px var(--primary-soft) !important; outline: none; }',
+            'input::placeholder, textarea::placeholder { color: var(--text-muted) !important; opacity: .75; }',
+
+            /* Dark mode polish for tables, modals, secondary surfaces & Flatpickr */
+            'html[data-theme="dark"] th { background: var(--surface-alt) !important; color: var(--text-muted) !important; border-color: var(--border) !important; }',
+            'html[data-theme="dark"] td { border-color: var(--border) !important; color: var(--text) !important; }',
+            'html[data-theme="dark"] tr:hover td { background: rgba(117, 133, 255, 0.06) !important; }',
+            'html[data-theme="dark"] .modal-header, html[data-theme="dark"] .modal-footer, html[data-theme="dark"] .card-header { background: var(--surface-alt) !important; border-color: var(--border) !important; }',
+            'html[data-theme="dark"] .user-pill, html[data-theme="dark"] .version-pill, html[data-theme="dark"] .admin-link { background: var(--surface-alt) !important; color: var(--text) !important; border-color: var(--border) !important; }',
+            'html[data-theme="dark"] .flatpickr-calendar { background: var(--surface) !important; border-color: var(--border) !important; box-shadow: var(--shadow-lg) !important; }',
+            'html[data-theme="dark"] .flatpickr-day, html[data-theme="dark"] .flatpickr-months, html[data-theme="dark"] .flatpickr-weekday, html[data-theme="dark"] .flatpickr-monthDropdown-months, html[data-theme="dark"] .numInput { color: var(--text) !important; }',
+            'html[data-theme="dark"] .flatpickr-day.selected { background: var(--primary) !important; border-color: var(--primary) !important; color: #FFFFFF !important; }',
+            'html[data-theme="dark"] .flatpickr-day.flatpickr-disabled { color: rgba(154, 164, 204, 0.35) !important; }',
+            'html[data-theme="dark"] .searchable-dropdown, html[data-theme="dark"] .dropdown-list, html[data-theme="dark"] .select-dropdown { background: var(--surface) !important; border-color: var(--border) !important; color: var(--text) !important; }',
+
+            /* ===== Density Options ===== */
+            'html[data-density="compact"] .card, html[data-density="compact"] .kpi-card { padding: 12px 14px !important; }',
+            'html[data-density="compact"] td, html[data-density="compact"] th { padding: 7px 10px !important; }',
+            'html[data-density="comfortable"] .card, html[data-density="comfortable"] .kpi-card { padding: 24px 26px !important; }',
+            'html[data-density="comfortable"] td, html[data-density="comfortable"] th { padding: 14px 16px !important; }',
+
+            /* ===== Font Scale (applied via CSS zoom on body excluding fixed widget) ===== */
+            'html[data-font-scaled="1"] body { font-size: var(--gema-base-font) !important; }',
+            'html[data-font-scaled="1"] body .main-container, html[data-font-scaled="1"] body #appView, html[data-font-scaled="1"] body #loginView { font-size: var(--gema-base-font); }',
+            'html[data-font-scaled="1"] body label, html[data-font-scaled="1"] body p, html[data-font-scaled="1"] body td, html[data-font-scaled="1"] body th, html[data-font-scaled="1"] body input, html[data-font-scaled="1"] body select, html[data-font-scaled="1"] body textarea, html[data-font-scaled="1"] body .btn { font-size: calc(0.95 * var(--gema-base-font)) !important; }',
+            'html[data-font-scaled="1"] body h1 { font-size: calc(1.55 * var(--gema-base-font)) !important; }',
+            'html[data-font-scaled="1"] body h2 { font-size: calc(1.28 * var(--gema-base-font)) !important; }',
+            'html[data-font-scaled="1"] body h3 { font-size: calc(1.08 * var(--gema-base-font)) !important; }',
+
+            /* ===== Floating Preferences Widget ===== */
+            '#gemaPrefsFab {',
+            '  position: fixed; right: 18px; bottom: 18px; z-index: 9998;',
+            '  display: inline-flex; align-items: center; gap: 6px;',
+            '  padding: 10px 14px; border-radius: 999px; border: 1px solid var(--border);',
+            '  background: var(--surface); color: var(--navy);',
+            '  box-shadow: var(--shadow-lg); cursor: pointer;',
+            '  font-size: 13px; font-weight: 700; line-height: 1;',
+            '  transition: transform .15s ease, box-shadow .15s ease;',
+            '}',
+            '#gemaPrefsFab:hover { transform: translateY(-2px); border-color: var(--primary); }',
+            '#gemaPrefsPanel {',
+            '  position: fixed; right: 18px; bottom: 68px; z-index: 9999;',
+            '  width: 280px; max-width: calc(100vw - 36px);',
+            '  padding: 16px; border-radius: 18px; border: 1px solid var(--border);',
+            '  background: var(--surface); color: var(--text);',
+            '  box-shadow: var(--shadow-lg);',
+            '  font-size: 13px;',
+            '  display: none;',
+            '}',
+            '#gemaPrefsPanel.is-open { display: block; animation: gemaFadeIn .15s ease; }',
+            '@keyframes gemaFadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }',
+            '.gp-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }',
+            '.gp-title { font-weight: 800; font-size: 14px; color: var(--navy); }',
+            '.gp-close { background: none; border: none; color: var(--text-muted); font-size: 18px; cursor: pointer; padding: 0 4px; }',
+            '.gp-group { margin-bottom: 12px; }',
+            '.gp-label { display: flex; justify-content: space-between; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--text-muted); margin-bottom: 6px; }',
+            '.gp-row { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }',
+            '.gp-row-3 { grid-template-columns: repeat(3, 1fr); }',
+            '.gp-row-4 { grid-template-columns: repeat(4, 1fr); }',
+            '.gp-btn {',
+            '  padding: 7px 6px; border-radius: 10px; border: 1px solid var(--border);',
+            '  background: var(--surface-alt); color: var(--text);',
+            '  font-size: 12px; font-weight: 600; cursor: pointer; transition: all .15s ease;',
+            '}',
+            '.gp-btn:hover { border-color: var(--primary); color: var(--primary); }',
+            '.gp-btn.is-active { background: var(--primary) !important; color: #FFFFFF !important; border-color: var(--primary) !important; }',
+            '#gemaFontSlider { width: 100%; accent-color: var(--primary); margin-top: 8px; cursor: pointer; }',
+            '.gp-reset { width: 100%; padding: 8px; border-radius: 10px; border: 1px dashed var(--border-strong); background: transparent; color: var(--text-muted); font-size: 12px; font-weight: 600; cursor: pointer; }',
+            '.gp-reset:hover { color: var(--danger); border-color: var(--danger); }'
+        ].join('\n');
+
+        var styleEl = document.createElement('style');
+        styleEl.id = 'gemaThemeStyles';
+        styleEl.textContent = css;
+        document.head.appendChild(styleEl);
+    }
+
+    function mountWidget() {
+        if (document.getElementById('gemaPrefsFab')) return;
+
+        var fab = document.createElement('button');
+        fab.type = 'button';
+        fab.id = 'gemaPrefsFab';
+        fab.title = 'Pengaturan Tampilan, Tema & Ukuran Huruf';
+        fab.setAttribute('aria-label', 'Pengaturan Tampilan');
+        fab.innerHTML = '<span id="gemaFabThemeIcon">☀️</span><span>Aa</span>';
+
+        var panel = document.createElement('div');
+        panel.id = 'gemaPrefsPanel';
+        panel.setAttribute('role', 'dialog');
+        panel.setAttribute('aria-label', 'Pengaturan Tampilan');
+        panel.innerHTML = [
+            '<div class="gp-head">',
+            '  <span class="gp-title">Tampilan GEMA-5171</span>',
+            '  <button type="button" class="gp-close" id="gemaPrefsClose" aria-label="Tutup">&times;</button>',
+            '</div>',
+            '<div class="gp-group">',
+            '  <div class="gp-label"><span>Tema Warna</span></div>',
+            '  <div class="gp-row">',
+            '    <button type="button" class="gp-btn" data-pref-theme="light">☀️ Terang</button>',
+            '    <button type="button" class="gp-btn" data-pref-theme="dark">🌙 Gelap</button>',
+            '  </div>',
+            '</div>',
+            '<div class="gp-group">',
+            '  <div class="gp-label"><span>Ukuran Huruf</span><span id="gemaFontVal">100%</span></div>',
+            '  <div class="gp-row gp-row-4">',
+            '    <button type="button" class="gp-btn" data-pref-scale="90">Kecil</button>',
+            '    <button type="button" class="gp-btn" data-pref-scale="100">Normal</button>',
+            '    <button type="button" class="gp-btn" data-pref-scale="112">Besar</button>',
+            '    <button type="button" class="gp-btn" data-pref-scale="124">XL</button>',
+            '  </div>',
+            '  <input type="range" id="gemaFontSlider" min="85" max="130" step="1" value="100" aria-label="Skala ukuran huruf">',
+            '</div>',
+            '<div class="gp-group">',
+            '  <div class="gp-label"><span>Kerapatan</span></div>',
+            '  <div class="gp-row gp-row-3">',
+            '    <button type="button" class="gp-btn" data-pref-density="compact">Ringkas</button>',
+            '    <button type="button" class="gp-btn" data-pref-density="normal">Normal</button>',
+            '    <button type="button" class="gp-btn" data-pref-density="comfortable">Nyaman</button>',
+            '  </div>',
+            '</div>',
+            '<div class="gp-group">',
+            '  <div class="gp-label"><span>Sudut Kartu</span></div>',
+            '  <div class="gp-row gp-row-3">',
+            '    <button type="button" class="gp-btn" data-pref-radius="10">Tegas</button>',
+            '    <button type="button" class="gp-btn" data-pref-radius="18">Normal</button>',
+            '    <button type="button" class="gp-btn" data-pref-radius="24">Lembut</button>',
+            '  </div>',
+            '</div>',
+            '<button type="button" class="gp-reset" id="gemaPrefsReset">↺ Reset ke Default</button>'
+        ].join('\n');
+
+        document.body.appendChild(fab);
+        document.body.appendChild(panel);
+
+        fab.addEventListener('click', function (e) {
+            e.stopPropagation();
+            panel.classList.toggle('is-open');
+        });
+        document.getElementById('gemaPrefsClose').addEventListener('click', function () {
+            panel.classList.remove('is-open');
+        });
+        document.addEventListener('click', function (e) {
+            if (panel.classList.contains('is-open') && !panel.contains(e.target) && e.target !== fab) {
+                panel.classList.remove('is-open');
+            }
+        });
+
+        panel.addEventListener('click', function (e) {
+            var btn = e.target.closest('button');
+            if (!btn) return;
+            if (btn.hasAttribute('data-pref-theme')) {
+                state.theme = btn.getAttribute('data-pref-theme');
+            } else if (btn.hasAttribute('data-pref-scale')) {
+                state.fontScale = Number(btn.getAttribute('data-pref-scale'));
+            } else if (btn.hasAttribute('data-pref-density')) {
+                state.density = btn.getAttribute('data-pref-density');
+            } else if (btn.hasAttribute('data-pref-radius')) {
+                state.radius = Number(btn.getAttribute('data-pref-radius'));
+            } else if (btn.id === 'gemaPrefsReset') {
+                state = Object.assign({}, DEFAULTS);
+            } else {
+                return;
+            }
+            savePrefs(state);
+            applyPrefs(state);
+        });
+
+        document.getElementById('gemaFontSlider').addEventListener('input', function (e) {
+            state.fontScale = Number(e.target.value);
+            savePrefs(state);
+            applyPrefs(state);
+        });
+
+        applyPrefs(state);
+    }
+
+    // Apply immediately in <head> to prevent theme flash
+    injectStyles();
+    applyPrefs(state);
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', mountWidget);
+    } else {
+        mountWidget();
+    }
+})();
