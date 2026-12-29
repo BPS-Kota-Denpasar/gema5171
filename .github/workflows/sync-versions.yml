@@ -1,4 +1,4 @@
-name: Sync VERSIONS.md to Google Sheets
+name: Sync VERSIONS & Docs to Google Sheets/Drive
 
 on:
   push:
@@ -6,10 +6,11 @@ on:
       - main
     paths:
       - 'VERSIONS.md'
+      - 'docs/*.pdf'
   workflow_dispatch:
 
 jobs:
-  sync-versions:
+  sync-all:
     runs-on: ubuntu-latest
     steps:
       - name: Trigger Google Apps Script webhook
@@ -21,7 +22,7 @@ jobs:
             echo "Secrets GAS_API_URL atau SYNC_WEBHOOK_SECRET belum diset di GitHub Secrets."
             exit 1
           fi
-          PAYLOAD=$(jq -n --arg s "$SYNC_WEBHOOK_SECRET" '{action: "syncVersionsWebhook", args: [$s]}')
+          PAYLOAD=$(jq -n --arg s "$SYNC_WEBHOOK_SECRET" '{action: "syncAllFromGitHubWebhook", args: [$s]}')
           RESP=$(curl -sSL -X POST "$GAS_API_URL" \
             -H "Content-Type: text/plain;charset=utf-8" \
             -d "$PAYLOAD")
