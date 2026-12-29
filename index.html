@@ -1165,7 +1165,7 @@
         }
     </style>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
-    <script src="./theme-prefs.js?v=20261229d"></script>
+    <script src="./theme-prefs.js?v=20261229e"></script>
 </head>
 
 <body>
@@ -1403,9 +1403,17 @@
                 openKegiatanForm(e.target.value);
             });
 
-            document.getElementById('btnBackToPortal').addEventListener('click', () => {
+            document.getElementById('btnBackToPortal').addEventListener('click', async () => {
                 if (state.isSubmitting) return;
-                if (state.viewMode === 'form' && !confirm('Keluar dari formulir ini? Isian yang belum dikirim akan hilang.')) return;
+                if (state.viewMode === 'form') {
+                    const ok = await window.gemaConfirm({
+                        title: 'Keluar dari Formulir?',
+                        message: 'Isian yang belum dikirim akan hilang jika Anda kembali ke halaman Portal.',
+                        confirmText: 'Ya, Keluar Form',
+                        warn: true
+                    });
+                    if (!ok) return;
+                }
                 state.viewMode = 'portal';
                 renderCurrentView();
                 window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -2319,14 +2327,20 @@
             return parts;
         }
 
+        function filterUserChangelogItems(items) {
+            const adminOnlyRe = /github pages|github actions|riwayat_versi|app_config|master_wilkerstat|readme\.md|versions\.md|commit|webhook|folder drive|deduplikasi|akses admin|akun admin|ganti password|\badmin\b|superadmin|dopost|sheet\s|html\)/i;
+            const filtered = items.filter(txt => !adminOnlyRe.test(txt));
+            return filtered.length ? filtered : items;
+        }
+
         function openChangelogModal(ver, channel, notes) {
             const modal = document.getElementById('changelogModal');
             const title = document.getElementById('changelogModalTitle');
             const list = document.getElementById('changelogModalList');
             if (!modal || !title || !list) return;
-            title.textContent = 'Catatan Rilis Versi ' + ver + (channel ? (' (' + channel + ')') : '');
+            title.textContent = 'Pembaruan Aplikasi Versi ' + ver + (channel ? (' (' + channel + ')') : '');
             list.innerHTML = '';
-            const items = splitChangelogItems(notes);
+            const items = filterUserChangelogItems(splitChangelogItems(notes));
             if (!items.length) {
                 const li = document.createElement('li');
                 li.textContent = 'Tidak ada catatan perubahan tambahan.';
@@ -4010,7 +4024,7 @@
             if (kegSel) kegSel.disabled = active;
         }
 
-        function handleSubmit(e) {
+        async function handleSubmit(e) {
             e.preventDefault();
             e.stopPropagation();
             if (state.isSubmitting) return;
@@ -4107,7 +4121,12 @@
             const confirmPetugas = petugasVal || fieldsMap.nama_petugas || '-';
             const confirmKeg = (state.selectedKegiatan && state.selectedKegiatan.nama) ? state.selectedKegiatan.nama : '-';
             const confirmTgl = tanggalFormatted || tanggalIso || fieldsMap.hari_tanggal || '-';
-            if (!confirm('Pastikan data laporan sudah benar sebelum dikirim:\n\nPetugas: ' + confirmPetugas + '\nKegiatan: ' + confirmKeg + '\nTanggal: ' + confirmTgl + '\n\nLanjutkan kirim dan buat PDF?')) {
+            const okSubmit = await window.gemaConfirm({
+                title: 'Kirim Laporan PDF?',
+                message: 'Pastikan data berikut sudah benar:\n\nPetugas: ' + confirmPetugas + '\nKegiatan: ' + confirmKeg + '\nTanggal: ' + confirmTgl,
+                confirmText: 'Ya, Kirim Laporan'
+            });
+            if (!okSubmit) {
                 setSubmittingUi(false);
                 return;
             }

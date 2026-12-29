@@ -337,7 +337,32 @@
             '.gp-btn.is-active { background: var(--primary) !important; color: #FFFFFF !important; border-color: var(--primary) !important; }',
             '#gemaFontSlider { width: 100%; accent-color: var(--primary); margin-top: 8px; cursor: pointer; }',
             '.gp-reset { width: 100%; padding: 8px; border-radius: 10px; border: 1px dashed var(--border-strong); background: transparent; color: var(--text-muted); font-size: 12px; font-weight: 600; cursor: pointer; }',
-            '.gp-reset:hover { color: var(--danger); border-color: var(--danger); }'
+            '.gp-reset:hover { color: var(--danger); border-color: var(--danger); }',
+            /* ===== Shared Custom Confirmation Popup (replaces native browser confirm()) ===== */
+            '#gemaConfirmBackdrop {',
+            '  position: fixed; inset: 0; z-index: 10050;',
+            '  background: rgba(11, 16, 38, 0.62); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px);',
+            '  display: none; align-items: center; justify-content: center; padding: 16px;',
+            '}',
+            '#gemaConfirmBackdrop.is-open { display: flex; animation: gemaFadeIn .15s ease; }',
+            '#gemaConfirmCard {',
+            '  width: 100%; max-width: 430px; border-radius: 18px;',
+            '  background: var(--surface); color: var(--text); border: 1px solid var(--border);',
+            '  box-shadow: var(--shadow-lg); padding: 22px 22px 18px;',
+            '}',
+            '#gemaConfirmHead { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }',
+            '#gemaConfirmIcon { width: 40px; height: 40px; border-radius: 12px; display: inline-flex; align-items: center; justify-content: center; font-size: 19px; flex-shrink: 0; background: var(--primary-soft); color: var(--primary); }',
+            '#gemaConfirmIcon.is-danger { background: var(--danger-soft); color: var(--danger); }',
+            '#gemaConfirmIcon.is-warn { background: var(--warning-soft); color: var(--warning); }',
+            '#gemaConfirmTitle { margin: 0; font-size: 16px; font-weight: 800; color: var(--navy); line-height: 1.25; }',
+            '#gemaConfirmMsg { margin: 0 0 18px; font-size: 13.5px; line-height: 1.55; color: var(--text-muted); white-space: pre-line; }',
+            '#gemaConfirmActions { display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap; }',
+            '#gemaConfirmCancel { padding: 8px 15px; border-radius: 10px; border: 1px solid var(--border-strong); background: var(--surface-alt); color: var(--text); font-size: 13px; font-weight: 600; cursor: pointer; }',
+            '#gemaConfirmCancel:hover { border-color: var(--primary); color: var(--primary); }',
+            '#gemaConfirmOk { padding: 8px 16px; border-radius: 10px; border: none; background: linear-gradient(135deg, #5B6EF5 0%, #4C5EE8 100%); color: #FFFFFF; font-size: 13px; font-weight: 700; cursor: pointer; }',
+            '#gemaConfirmOk:hover { background: linear-gradient(135deg, #4C5EE8 0%, #3B4CD6 100%); }',
+            '#gemaConfirmOk.is-danger { background: #DC2626 !important; color: #FFFFFF !important; }',
+            '#gemaConfirmOk.is-danger:hover { background: #B91C1C !important; }'
         ].join('\n');
 
         var styleEl = document.createElement('style');
@@ -445,6 +470,70 @@
 
         applyPrefs(state);
     }
+
+    // Shared Promise-based custom confirmation popup (replaces browser confirm())
+    window.gemaConfirm = function (opts) {
+        opts = typeof opts === 'string' ? { message: opts } : (opts || {});
+        return new Promise(function (resolve) {
+            var bd = document.getElementById('gemaConfirmBackdrop');
+            if (!bd) {
+                bd = document.createElement('div');
+                bd.id = 'gemaConfirmBackdrop';
+                bd.setAttribute('role', 'dialog');
+                bd.setAttribute('aria-modal', 'true');
+                bd.innerHTML = [
+                    '<div id="gemaConfirmCard">',
+                    '  <div id="gemaConfirmHead">',
+                    '    <span id="gemaConfirmIcon"><i class="bi bi-question-circle"></i></span>',
+                    '    <h3 id="gemaConfirmTitle">Konfirmasi</h3>',
+                    '  </div>',
+                    '  <p id="gemaConfirmMsg"></p>',
+                    '  <div id="gemaConfirmActions">',
+                    '    <button type="button" id="gemaConfirmCancel">Batal</button>',
+                    '    <button type="button" id="gemaConfirmOk">Ya, Lanjutkan</button>',
+                    '  </div>',
+                    '</div>'
+                ].join('\n');
+                document.body.appendChild(bd);
+            }
+            var iconEl = document.getElementById('gemaConfirmIcon');
+            var titleEl = document.getElementById('gemaConfirmTitle');
+            var msgEl = document.getElementById('gemaConfirmMsg');
+            var okBtn = document.getElementById('gemaConfirmOk');
+            var cancelBtn = document.getElementById('gemaConfirmCancel');
+
+            var tone = opts.danger ? 'danger' : (opts.warn ? 'warn' : 'info');
+            iconEl.className = tone === 'danger' ? 'is-danger' : (tone === 'warn' ? 'is-warn' : '');
+            iconEl.innerHTML = tone === 'danger'
+                ? '<i class="bi bi-trash3"></i>'
+                : (tone === 'warn' ? '<i class="bi bi-exclamation-triangle"></i>' : '<i class="bi bi-check2-circle"></i>');
+            titleEl.textContent = opts.title || (tone === 'danger' ? 'Konfirmasi Hapus' : 'Konfirmasi Tindakan');
+            msgEl.textContent = opts.message || 'Apakah Anda yakin ingin melanjutkan?';
+            okBtn.textContent = opts.confirmText || (tone === 'danger' ? 'Ya, Hapus' : 'Ya, Lanjutkan');
+            okBtn.className = tone === 'danger' ? 'is-danger' : '';
+            cancelBtn.textContent = opts.cancelText || 'Batal';
+
+            function cleanup(result) {
+                bd.classList.remove('is-open');
+                okBtn.removeEventListener('click', onOk);
+                cancelBtn.removeEventListener('click', onCancel);
+                bd.removeEventListener('click', onBackdrop);
+                document.removeEventListener('keydown', onEsc);
+                resolve(result);
+            }
+            function onOk() { cleanup(true); }
+            function onCancel() { cleanup(false); }
+            function onBackdrop(e) { if (e.target === bd) cleanup(false); }
+            function onEsc(e) { if (e.key === 'Escape') cleanup(false); }
+
+            okBtn.addEventListener('click', onOk);
+            cancelBtn.addEventListener('click', onCancel);
+            bd.addEventListener('click', onBackdrop);
+            document.addEventListener('keydown', onEsc);
+            bd.classList.add('is-open');
+            okBtn.focus();
+        });
+    };
 
     // Apply immediately in <head> to prevent theme flash
     injectStyles();

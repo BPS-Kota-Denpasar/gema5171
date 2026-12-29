@@ -1449,7 +1449,7 @@
         }
     </style>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
-    <script src="./theme-prefs.js?v=20261229d"></script>
+    <script src="./theme-prefs.js?v=20261229e"></script>
 </head>
 
 <body>
@@ -3481,14 +3481,21 @@
             }
 
             function handleLogout() {
-                if (!confirm('Yakin ingin keluar dari Panel Admin GEMA-5171?')) return;
-                var oldToken = state.token;
-                clearSession();
-                if (oldToken && hasServerFn('logout')) {
-                    callServer('logout', oldToken).catch(function () { });
-                }
-                showLoginView('');
-                showToast('Berhasil keluar dari Panel Admin.', 'success');
+                window.gemaConfirm({
+                    title: 'Keluar dari Panel Admin?',
+                    message: 'Sesi Anda akan diakhiri dan Anda perlu login kembali untuk mengakses Panel Admin.',
+                    confirmText: 'Ya, Keluar',
+                    warn: true
+                }).then(function (ok) {
+                    if (!ok) return;
+                    var oldToken = state.token;
+                    clearSession();
+                    if (oldToken && hasServerFn('logout')) {
+                        callServer('logout', oldToken).catch(function () { });
+                    }
+                    showLoginView('');
+                    showToast('Berhasil keluar dari Panel Admin.', 'success');
+                });
             }
 
             /* ---------- Dashboard & Detail Loading (SWR) ---------- */
@@ -5390,7 +5397,7 @@
                 showToast('Export Excel riwayat penghapusan berhasil.', 'success');
             }
 
-            function handleEnsureWilkerstatFields() {
+            async function handleEnsureWilkerstatFields() {
                 var kegId = $('fbKegiatanSelect').value;
                 if (!kegId) {
                     showToast('Pilih kegiatan terlebih dahulu.', 'warning');
@@ -5400,7 +5407,7 @@
                     showToast('Fungsi adminEnsureWilkerstatFields belum tersedia di backend.', 'error');
                     return;
                 }
-                if (!confirm('Tambahkan 4 field Master_Wilkerstat (NMKEC, NMDESA, NMSLS, IDSUBSLS) ke kegiatan ini?')) return;
+                if (!(await window.gemaConfirm({ title: 'Tambah Field Wilkerstat?', message: 'Tambahkan 4 field Master_Wilkerstat (NMKEC, NMDESA, NMSLS, IDSUBSLS) ke kegiatan ini?', confirmText: 'Ya, Tambahkan' }))) return;
                 setLoading(true, 'Menambahkan field Master_Wilkerstat...');
                 callServer('ensureWilkerstatFields', state.token, kegId)
                     .then(function (res) {
@@ -5485,7 +5492,7 @@
                 openModal('versionModal');
             }
 
-            function handleSaveAppVersion(e) {
+            async function handleSaveAppVersion(e) {
                 e.preventDefault();
                 var version = $('v_version').value.trim();
                 var releaseDate = $('v_release_date').value.trim();
@@ -5495,7 +5502,7 @@
                     showToast('Nomor versi wajib diisi.', 'warning');
                     return;
                 }
-                if (!confirm('Simpan perubahan versi aplikasi menjadi "' + version + '" (rilis ' + (releaseDate || 'hari ini') + ', channel ' + channel + ')?')) return;
+                if (!(await window.gemaConfirm({ title: 'Simpan Versi Aplikasi?', message: 'Perbarui versi aplikasi menjadi "' + version + '" (rilis ' + (releaseDate || 'hari ini') + ', channel ' + channel + ')?', confirmText: 'Ya, Simpan Versi' }))) return;
                 var btn = $('btnSaveVersion');
                 btn.disabled = true;
                 setLoading(true, 'Menyimpan kontrol versi...');
@@ -5786,7 +5793,7 @@
                     : 'ID Dokumen akan terdeteksi otomatis dari URL.';
             }
 
-            function handleSaveKegiatan(e) {
+            async function handleSaveKegiatan(e) {
                 e.preventDefault();
                 var kegId = $('k_id').value.trim();
                 var existing = kegId ? findKegiatanById(kegId) : null;
@@ -5865,7 +5872,7 @@
                 };
 
                 var btn = $('btnSaveKegiatan');
-                if (!confirm((payload.Kegiatan_ID ? 'Simpan pembaruan data kegiatan "' : 'Tambahkan kegiatan baru "') + payload.Nama_Kegiatan + '"?')) return;
+                if (!(await window.gemaConfirm({ title: payload.Kegiatan_ID ? 'Perbarui Kegiatan?' : 'Tambah Kegiatan Baru?', message: (payload.Kegiatan_ID ? 'Simpan perubahan data kegiatan "' : 'Tambahkan kegiatan baru "') + payload.Nama_Kegiatan + '"?', confirmText: 'Ya, Simpan' }))) return;
                 btn.disabled = true;
                 setLoading(true, 'Menyimpan kegiatan...');
                 callServer('saveKegiatan', state.token, payload)
@@ -5884,13 +5891,13 @@
                     });
             }
 
-            function handleToggleKegiatan(kegId) {
+            async function handleToggleKegiatan(kegId) {
                 var k = findKegiatanById(kegId);
                 if (!k) return;
                 var prevStatus = Boolean(k.Status_Aktif);
                 var nextStatus = !prevStatus;
                 var label = nextStatus ? 'mengaktifkan' : 'menonaktifkan';
-                if (!confirm('Yakin ingin ' + label + ' kegiatan "' + k.Nama_Kegiatan + '"?')) return;
+                if (!(await window.gemaConfirm({ title: nextStatus ? 'Aktifkan Kegiatan?' : 'Nonaktifkan Kegiatan?', message: 'Yakin ingin ' + label + ' kegiatan "' + k.Nama_Kegiatan + '"?', confirmText: nextStatus ? 'Ya, Aktifkan' : 'Ya, Nonaktifkan', warn: !nextStatus }))) return;
 
                 // Optimistic UI: langsung ubah status & render ulang tanpa blocking loading overlay
                 k.Status_Aktif = nextStatus;
@@ -6163,7 +6170,7 @@
                 openModal('fieldModal');
             }
 
-            function handleSaveField(e) {
+            async function handleSaveField(e) {
                 e.preventDefault();
                 var kegId = $('f_keg_id').value;
                 var fieldId = $('f_id').value.trim();
@@ -6189,7 +6196,7 @@
                 };
 
                 var btn = $('btnSaveField');
-                if (!confirm((payload.Field_ID ? 'Simpan perubahan field "{{' : 'Tambahkan field baru "{{') + payload.Placeholder_Key + '}}"?')) return;
+                if (!(await window.gemaConfirm({ title: payload.Field_ID ? 'Perbarui Field?' : 'Tambah Field Baru?', message: (payload.Field_ID ? 'Simpan perubahan field "{{' : 'Tambahkan field baru "{{') + payload.Placeholder_Key + '}}"?', confirmText: 'Ya, Simpan' }))) return;
                 btn.disabled = true;
                 setLoading(true, 'Menyimpan field...');
 
@@ -6231,8 +6238,8 @@
                 });
             }
 
-            function handleDeleteField(fieldId, kegId, key) {
-                if (!confirm('Hapus field "{{' + (key || fieldId) + '}}"?')) return;
+            async function handleDeleteField(fieldId, kegId, key) {
+                if (!(await window.gemaConfirm({ title: 'Hapus Field Form?', message: 'Hapus field "{{' + (key || fieldId) + '}}" dari formulir kegiatan ini?', confirmText: 'Ya, Hapus', danger: true }))) return;
                 setLoading(true, 'Menghapus field...');
 
                 var req;
@@ -6284,7 +6291,7 @@
                 openModal('petugasModal');
             }
 
-            function handleSavePetugas(e) {
+            async function handleSavePetugas(e) {
                 e.preventDefault();
                 var kegId = $('p_keg_id').value;
                 var nama = $('p_nama').value.trim();
@@ -6302,7 +6309,7 @@
                 };
 
                 var btn = $('btnSavePetugas');
-                if (!confirm((payload.Petugas_ID ? 'Simpan perubahan data petugas "' : 'Tambahkan petugas baru "') + nama + '"?')) return;
+                if (!(await window.gemaConfirm({ title: payload.Petugas_ID ? 'Perbarui Data Petugas?' : 'Tambah Petugas Baru?', message: (payload.Petugas_ID ? 'Simpan perubahan data petugas "' : 'Tambahkan petugas baru "') + nama + '"?', confirmText: 'Ya, Simpan' }))) return;
                 btn.disabled = true;
                 setLoading(true, 'Menyimpan petugas...');
 
@@ -6582,7 +6589,7 @@
                 }
             }
 
-            function handleBulkPetugas(e) {
+            async function handleBulkPetugas(e) {
                 e.preventDefault();
                 var kegId = $('bp_keg_id').value;
                 var raw = $('bp_raw').value.trim();
@@ -6591,7 +6598,7 @@
                     return;
                 }
                 var btn = $('btnDoBulkPetugas');
-                if (!confirm('Impor massal daftar petugas ke kegiatan terpilih sekarang?')) return;
+                if (!(await window.gemaConfirm({ title: 'Impor Massal Petugas?', message: 'Impor daftar petugas ke kegiatan terpilih sekarang?', confirmText: 'Ya, Impor' }))) return;
                 btn.disabled = true;
                 setLoading(true, 'Mengimpor daftar petugas...');
                 callServer('bulkImportPetugas', state.token, kegId, raw)
@@ -6616,8 +6623,8 @@
                     });
             }
 
-            function handleDeletePetugas(petugasId, kegId, nama) {
-                if (!confirm('Hapus petugas "' + (nama || petugasId) + '"?')) return;
+            async function handleDeletePetugas(petugasId, kegId, nama) {
+                if (!(await window.gemaConfirm({ title: 'Hapus Petugas?', message: 'Hapus petugas "' + (nama || petugasId) + '" dari kegiatan ini?', confirmText: 'Ya, Hapus', danger: true }))) return;
                 setLoading(true, 'Menghapus petugas...');
                 callServer('deletePetugas', state.token, petugasId)
                     .then(function (res) {
@@ -6652,7 +6659,7 @@
                 openModal('configModal');
             }
 
-            function handleSaveConfig(e) {
+            async function handleSaveConfig(e) {
                 e.preventDefault();
                 var key = $('cfg_key').value.trim().toUpperCase();
                 if (!key) {
@@ -6660,7 +6667,7 @@
                     return;
                 }
                 var btn = $('btnSaveConfig');
-                if (!confirm('Simpan perubahan konfigurasi App_Config "' + key + '"?')) return;
+                if (!(await window.gemaConfirm({ title: 'Simpan Konfigurasi?', message: 'Simpan perubahan konfigurasi App_Config "' + key + '"?', confirmText: 'Ya, Simpan' }))) return;
                 btn.disabled = true;
                 setLoading(true, 'Menyimpan konfigurasi...');
                 callServer('saveConfig', state.token, {
@@ -6702,7 +6709,7 @@
                 openModal('adminModal');
             }
 
-            function handleSaveAdmin(e) {
+            async function handleSaveAdmin(e) {
                 e.preventDefault();
                 var admId = $('adm_id').value.trim();
                 var pass = $('adm_pass').value;
@@ -6711,7 +6718,7 @@
                     return;
                 }
                 var btn = $('btnSaveAdmin');
-                if (!confirm((admId ? 'Simpan perubahan akun admin "' : 'Tambahkan akun admin baru "') + $('adm_email').value.trim() + '"?')) return;
+                if (!(await window.gemaConfirm({ title: admId ? 'Perbarui Akun Admin?' : 'Tambah Akun Admin?', message: (admId ? 'Simpan perubahan akun admin "' : 'Tambahkan akun admin baru "') + $('adm_email').value.trim() + '"?', confirmText: 'Ya, Simpan' }))) return;
                 btn.disabled = true;
                 setLoading(true, 'Menyimpan akun admin...');
                 callServer('saveAdmin', state.token, {
@@ -6737,7 +6744,7 @@
                     });
             }
 
-            function handleChangePassword(e) {
+            async function handleChangePassword(e) {
                 e.preventDefault();
                 var oldP = $('pwOld').value;
                 var newP = $('pwNew').value;
@@ -6751,7 +6758,7 @@
                     return;
                 }
                 var btn = $('btnSavePw');
-                if (!confirm('Yakin ingin mengubah password akun Anda? Anda perlu login kembali setelah password berubah.')) return;
+                if (!(await window.gemaConfirm({ title: 'Ubah Password Akun?', message: 'Setelah password diubah, sesi aktif akan berakhir dan Anda perlu login kembali.', confirmText: 'Ya, Ubah Password', warn: true }))) return;
                 btn.disabled = true;
                 setLoading(true, 'Mengubah password...');
                 callServer('changePassword', state.token, oldP, newP)
