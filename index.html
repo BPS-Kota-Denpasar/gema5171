@@ -2301,7 +2301,7 @@
                 badge.classList.remove('hidden');
             }
             if (footer) {
-                footer.textContent = 'GEMA-5171 • Versi ' + ver + (channel ? (' (' + channel + ')') : '') + (notes ? (' — ' + notes) : '');
+                footer.textContent = 'GEMA-5171 • Versi ' + ver + (channel ? (' (' + channel + ')') : '') + (notes ? (' | ' + notes) : '');
                 footer.classList.remove('hidden');
             }
         }
@@ -2575,7 +2575,7 @@
                 periodeParts.push('S.d.: ' + formatTanggalIndo(k.tanggalSelesai));
             }
             document.getElementById('brandSubtitle').textContent = periodeParts.length ? periodeParts.join(' • ') : 'Form Laporan Perjalanan Dinas';
-            document.title = 'GEMA-5171 — ' + (k.nama || 'Form Laporan');
+            document.title = 'GEMA-5171: ' + (k.nama || 'Form Laporan');
 
             selectEl.innerHTML = '';
             const eligibleList = state.selectedPetugasName

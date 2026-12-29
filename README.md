@@ -2,7 +2,7 @@
 
 # GEMA-5171
 
-### Generator dan Manajemen Laporan Perjalanan Dinas — BPS Kota Denpasar
+### Generator dan Manajemen Laporan Perjalanan Dinas: BPS Kota Denpasar
 
 [![Live Portal](https://img.shields.io/badge/Live_Portal-GitHub_Pages-4C5EE8?style=for-the-badge&logo=githubpages&logoColor=white)](https://bps-kota-denpasar.github.io/gema5171/)
 [![Panel Admin](https://img.shields.io/badge/Panel_Admin-RBAC_Protected-3730A3?style=for-the-badge&logo=shield&logoColor=white)](https://bps-kota-denpasar.github.io/gema5171/admin.html)
@@ -10,7 +10,7 @@
 [![Database](https://img.shields.io/badge/Database-Google_Sheets-34A853?style=for-the-badge&logo=googlesheets&logoColor=white)](https://github.com/BPS-Kota-Denpasar/gema5171)
 [![Conventional Commits](https://img.shields.io/badge/Conventional_Commits-1.0.0-FE5196?style=for-the-badge&logo=conventionalcommits&logoColor=white)](https://www.conventionalcommits.org/)
 
-Aplikasi web **BPS Kota Denpasar (5171)** untuk pembuatan, pemantauan, dan pengelolaan laporan perjalanan dinas (Perjadin) berformat **PDF** secara otomatis — menggunakan arsitektur **Hybrid** (*Frontend statis di GitHub Pages* + *Backend API di Google Apps Script*).
+Aplikasi web **BPS Kota Denpasar (5171)** untuk pembuatan, pemantauan, dan pengelolaan laporan perjalanan dinas (Perjadin) berformat **PDF** secara otomatis: menggunakan arsitektur **Hybrid** (*Frontend statis di GitHub Pages* + *Backend API di Google Apps Script*).
 
 [Portal Petugas](https://bps-kota-denpasar.github.io/gema5171/) · [Panel Admin](https://bps-kota-denpasar.github.io/gema5171/admin.html) · [Riwayat Perubahan](VERSIONS.md)
 
@@ -107,7 +107,7 @@ flowchart LR
 - Seluruh komunikasi ke backend dikirim sebagai `POST` JSON dengan `Content-Type: text/plain;charset=utf-8` ke endpoint `doPost(e)` (`Code.js`) agar tidak memicu *preflight* CORS `OPTIONS`.
 - **Google Apps Script** mengakses **Sheets**, **Docs**, dan **Drive** secara internal sehingga tidak memerlukan Google Sheets REST API atau API Key terpisah.
 
-### 2. Activity Diagram — Alur Pelaporan Petugas, Validasi 2 Langkah & Self-Edit
+### 2. Activity Diagram: Alur Pelaporan Petugas, Validasi 2 Langkah & Self-Edit
 
 ```mermaid
 flowchart TD
@@ -141,7 +141,7 @@ flowchart TD
 - **Validasi 1 Petugas = 1 Laporan/Tanggal (2 Langkah):** Langkah 1 menonaktifkan tanggal terpakai di datepicker Flatpickr; Langkah 2 memeriksa ulang di server (`findExistingPetugasDateReport_`) **sebelum upload Drive** (mencegah file yatim) dan kembali **di dalam `LockService`** (mencegah *race condition*).
 - **Self-Edit (`SELF_EDIT`):** Petugas dapat memperbaiki laporan melalui *Daftar Perjalanan Dinas*. Laporan lama (PDF, foto, baris Log/Rekap) dihapus dengan jejak audit ke `Log_Penghapusan`, lalu formulir dibuka kembali.
 
-### 3. Sequence Diagram — SWR & Optimistic UI
+### 3. Sequence Diagram: SWR & Optimistic UI
 
 ```mermaid
 sequenceDiagram
@@ -200,7 +200,7 @@ flowchart LR
 - **`ADMIN` (*Scoped*):** Hanya melihat dan mengelola kegiatan yang `Created_By`-nya memuat `Admin_ID` atau email miliknya. Di **Rekap Matriks** & **Kalender**, penanda **`KL`** hanya menginformasikan bentrok tanggal lintas kegiatan tanpa membocorkan PDF/foto/alamat kegiatan lain.
 - **Export Native `.xlsx`:** Dibuat langsung di browser tanpa CDN eksternal dengan format **Plain Text (`@`)** agar `IDSUBSLS` (16 digit) dan tanggal tidak rusak di Excel.
 
-### 5. ER Diagram — Struktur Relasi Google Sheets
+### 5. ER Diagram: Struktur Relasi Google Sheets
 
 ```mermaid
 erDiagram
@@ -220,7 +220,7 @@ erDiagram
 - **`LOG_SUBMISSIONS`** mencatat seluruh laporan lintas kegiatan (kunci validasi 1 petugas = 1 laporan/tanggal), sedangkan setiap kegiatan juga punya sheet rekap terpisah **`Rekap_<KODE>`**.
 - **`MASTER_WILKERSTAT`** menyimpan referensi 4 level (`NMKEC`, `NMDESA`, `NMSLS`, `IDSUBSLS`) berformat teks.
 
-### 6. State Diagram — Siklus Hidup Laporan Perjalanan Dinas
+### 6. State Diagram: Siklus Hidup Laporan Perjalanan Dinas
 
 ```mermaid
 stateDiagram-v2
@@ -266,7 +266,7 @@ stateDiagram-v2
 
 ## Panduan Setup & Deploy
 
-### 1. Backend — Google Apps Script
+### 1. Backend: Google Apps Script
 1. Salin seluruh file backend `.js` (`Code.js`, `AdminService.js`, `WilkerstatService.js`, `Config.js`, `Setup.js`) ke proyek Apps Script sebagai `.gs`.
 2. Sesuaikan `SEED_CONFIG` di `Setup.js`, lalu jalankan `setupDatabase()` sekali (idempoten).
 3. Klik **Deploy → New deployment → Web app** *(atau **Manage deployments → Edit → New version** setiap ada perubahan backend)*:
@@ -274,7 +274,7 @@ stateDiagram-v2
    - **Who has access:** `Anyone`
 4. Salin URL Web App yang berakhiran `/exec`. *(Tidak perlu Google Sheets REST API terpisah.)*
 
-### 2. Frontend — GitHub Pages
+### 2. Frontend: GitHub Pages
 1. Tempel URL `/exec` ke `GAS_API_URL` di [`config-frontend.js`](config-frontend.js).
 2. Commit & push ke branch `main` di [`BPS-Kota-Denpasar/gema5171`](https://github.com/BPS-Kota-Denpasar/gema5171).
 3. GitHub Pages aktif otomatis dari branch `main` / `/` dengan **HTTPS enforced**.
@@ -306,9 +306,9 @@ Seluruh commit pada repositori ini wajib menggunakan format:
 - **Rekomendasi Database:** Gunakan **1 Spreadsheet per tahun anggaran** (batas Google Sheets 10 juta sel) agar validasi lintas kegiatan di `Log_Submissions` tetap cepat.
 - **Riwayat Perubahan:** Lihat [`VERSIONS.md`](VERSIONS.md) *(setiap perubahan wajib memperbarui seluruh file `.md`)*.
 - **Panduan PDF Resmi:**
-  - [Panduan User (`Panduan_User_GEMA-5171.pdf`)](docs/Panduan_User_GEMA-5171.pdf) — juga tersedia di tombol **Panduan** Portal Petugas
-  - [Panduan Admin (`Panduan_Admin_GEMA-5171.pdf`)](docs/Panduan_Admin_GEMA-5171.pdf) — juga tersedia di tombol **Panduan** Panel Admin
-  - [Buku Pedoman Aplikasi (`Buku_Pedoman_GEMA-5171.pdf`)](docs/Buku_Pedoman_GEMA-5171.pdf) — pendahuluan, daftar isi, latar belakang, arsitektur, seluruh diagram + penjelasan, keamanan, dan deploy
+  - [Panduan User (`Panduan_User_GEMA-5171.pdf`)](docs/Panduan_User_GEMA-5171.pdf): juga tersedia di tombol **Panduan** Portal Petugas
+  - [Panduan Admin (`Panduan_Admin_GEMA-5171.pdf`)](docs/Panduan_Admin_GEMA-5171.pdf): juga tersedia di tombol **Panduan** Panel Admin
+  - [Buku Pedoman Aplikasi (`Buku_Pedoman_GEMA-5171.pdf`)](docs/Buku_Pedoman_GEMA-5171.pdf): pendahuluan, daftar isi, latar belakang, arsitektur, seluruh diagram + penjelasan, keamanan, dan deploy
 
 <div align="center">
   <sub>Dikembangkan untuk <b>BPS Kota Denpasar (5171)</b> · GEMA-5171</sub>

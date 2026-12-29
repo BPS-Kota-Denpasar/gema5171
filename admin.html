@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Panel Admin — GEMA-5171 : Generator dan Manajemen Laporan Perjalanan Dinas BPS Kota Denpasar</title>
+    <title>Panel Admin: GEMA-5171 : Generator dan Manajemen Laporan Perjalanan Dinas BPS Kota Denpasar</title>
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%236B7CF8'/%3E%3Cstop offset='100%25' stop-color='%230F1D63'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='15' fill='url(%23g)'/%3E%3Cpath d='M19 14h18l10 10v24a4 4 0 0 1-4 4H19a4 4 0 0 1-4-4V18a4 4 0 0 1 4-4z' fill='%23ffffff'/%3E%3Cpath d='M37 14v10h10' fill='%23D6DCFF'/%3E%3Crect x='21' y='30' width='18' height='3.5' rx='1.75' fill='%235B6EF5'/%3E%3Crect x='21' y='37.5' width='12' height='3.5' rx='1.75' fill='%237D8CFA'/%3E%3Ccircle cx='43' cy='43' r='8.5' fill='%237D8CFA' stroke='%23ffffff' stroke-width='2.5'/%3E%3Cpath d='M39.5 43.2l2.3 2.3 4.8-4.8' fill='none' stroke='%230F1D63' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
     <style>
         :root {
@@ -3625,12 +3625,12 @@
                 var prevFb = $('fbKegiatanSelect').value;
                 var prevPet = $('petugasKegiatanSelect').value;
                 var optsOnly = state.kegiatan.map(function (k) {
-                    return '<option value="' + esc(k.Kegiatan_ID) + '">' + esc(k.Kode_Kegiatan + ' — ' + k.Nama_Kegiatan) + '</option>';
+                    return '<option value="' + esc(k.Kegiatan_ID) + '">' + esc(k.Kode_Kegiatan + ': ' + k.Nama_Kegiatan) + '</option>';
                 }).join('');
 
                 $('fbKegiatanSelect').innerHTML = optsOnly || '<option value="">Belum ada kegiatan</option>';
                 var isSuper = state.profile && String(state.profile.Role || '').toUpperCase() === 'SUPERADMIN';
-                var allOpt = isSuper ? '<option value="ALL">ALL — Berlaku untuk Semua Kegiatan</option>' : '';
+                var allOpt = isSuper ? '<option value="ALL">ALL: Berlaku untuk Semua Kegiatan</option>' : '';
                 $('p_keg_id').innerHTML = (optsOnly ? optsOnly + allOpt : allOpt);
                 $('bp_keg_id').innerHTML = (optsOnly ? optsOnly + allOpt : allOpt);
                 var prevRepKeg = $('repKegiatanFilter') ? $('repKegiatanFilter').value : '';
@@ -4177,7 +4177,7 @@
                 var r = findReportById(subId);
                 if (!r) return;
                 state.activeDetailReportId = r.submissionId;
-                $('repDetailTitle').textContent = 'Detail Laporan — ' + r.submissionId;
+                $('repDetailTitle').textContent = 'Detail Laporan: ' + r.submissionId;
 
                 var fotoBtns = (r.fotoUrls || []).map(function (f, idx) {
                     var u = safeUrl(f.url);
@@ -4674,9 +4674,9 @@
                             var label = cnt === 0 ? (isOther ? 'KL' : '-') : (cnt === 1 ? '1' : cnt + '!');
                             var tip = cnt === 0
                                 ? (isOther
-                                    ? (row.nama + ' — ' + ymd + ': Sudah terpakai di kegiatan lain (' + otherList.map(function (x) { return x.namaKegiatan; }).join(', ') + ')')
-                                    : (row.nama + ' — ' + ymd + ': Kosong'))
-                                : (row.nama + ' — ' + ymd + ': ' + cnt + ' laporan (' + arr.map(function (x) { return x.kodeKegiatan || x.namaKegiatan; }).join(', ') + ')');
+                                    ? (row.nama + ': ' + ymd + ': Sudah terpakai di kegiatan lain (' + otherList.map(function (x) { return x.namaKegiatan; }).join(', ') + ')')
+                                    : (row.nama + ': ' + ymd + ': Kosong'))
+                                : (row.nama + ': ' + ymd + ': ' + cnt + ' laporan (' + arr.map(function (x) { return x.kodeKegiatan || x.namaKegiatan; }).join(', ') + ')');
                             cells += '<td><button type="button" class="mx-day-btn ' + cls + '" data-mxpet="' + esc(row.nama) + '" data-mxdate="' + esc(ymd) + '" title="' + esc(tip) + '">' + esc(label) + '</button></td>';
                         });
                         cells += '<td><strong>' + mTotal + '</strong></td>';
@@ -5168,7 +5168,7 @@
                         var cls = 'cal-cell ' + (isOut ? 'cal-out' : (isTaken ? 'cal-taken' : 'cal-free'));
                         if (ymd === todayStr) cls += ' cal-today';
                         if (ymd === state.calSelectedDate) cls += ' cal-selected';
-                        var badgeTxt = isOut ? '—' : (isTaken ? (list.length + ' lap') : 'Kosong');
+                        var badgeTxt = isOut ? '-' : (isTaken ? (list.length + ' lap') : 'Kosong');
                         var disAttr = isOut ? ' disabled title="Di luar periode pelaksanaan kegiatan"' : '';
                         var dimStyle = dimmedByFilter ? ' style="opacity:0.3;"' : '';
                         mHtml += '<button type="button" class="' + cls + '" data-caldate="' + esc(ymd) + '"' + disAttr + dimStyle + '>' +
@@ -5276,7 +5276,7 @@
                         else benarBelum.push(nm);
                     });
                     if (diKegiatanLain.length > 0) {
-                        html += '<div class="fw-600 text-sm" style="margin-bottom:6px;color:#3730A3;">Sudah Bertugas di Kegiatan Lain pada ' + esc(ymd) + ' (' + diKegiatanLain.length + ' petugas — terkunci):</div>' +
+                        html += '<div class="fw-600 text-sm" style="margin-bottom:6px;color:#3730A3;">Sudah Bertugas di Kegiatan Lain pada ' + esc(ymd) + ' (' + diKegiatanLain.length + ' petugas: terkunci):</div>' +
                             '<div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;">' +
                             diKegiatanLain.map(function (it) {
                                 return '<span class="badge badge-superadmin">' + esc(it.nama) + ' • ' + esc(it.kegs) + '</span>';
@@ -5895,7 +5895,7 @@
                     k.Status_Aktif = prevStatus;
                     populateKegiatanSelects();
                     renderAll();
-                    showToast('Gagal menyimpan status — dikembalikan: ' + (err && err.message ? err.message : String(err)), 'error');
+                    showToast('Gagal menyimpan status: dikembalikan: ' + (err && err.message ? err.message : String(err)), 'error');
                 });
             }
 
