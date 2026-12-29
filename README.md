@@ -102,6 +102,11 @@ flowchart LR
     R & AS & WS --> GS & GD & DR
 ```
 
+**Penjelasan:**
+- **GitHub Pages** menyajikan file statis (`index.html`, `admin.html`, `config-frontend.js`, `theme-prefs.js`) lewat CDN sehingga *first load* cepat tanpa dibungkus iframe Google Apps Script.
+- Seluruh komunikasi ke backend dikirim sebagai `POST` JSON dengan `Content-Type: text/plain;charset=utf-8` ke endpoint `doPost(e)` (`Code.js`) agar tidak memicu *preflight* CORS `OPTIONS`.
+- **Google Apps Script** mengakses **Sheets**, **Docs**, dan **Drive** secara internal sehingga tidak memerlukan Google Sheets REST API atau API Key terpisah.
+
 ### 2. Activity Diagram — Alur Pelaporan Petugas, Validasi 2 Langkah & Self-Edit
 
 ```mermaid
@@ -129,6 +134,12 @@ flowchart TD
     P --> Q["LockService: Re-check Duplikat\nTulis Log_Submissions & Rekap_KODE (@ Text)"]
     Q --> R["Sukses + Tautan PDF"]
 ```
+
+**Penjelasan:**
+- **Cache SWR:** Saat petugas membuka portal kembali, daftar kegiatan langsung tampil dari `localStorage` sambil diperbarui diam-diam di latar belakang (input form tidak ter-reset bila user sedang mengetik).
+- **2 Jalur Masuk:** Tanpa parameter URL masuk ke **Portal** (*Pilih Nama → Kegiatan / Daftar Perjalanan Dinas*); dengan `?kegiatan=KODE` langsung membuka formulir kegiatan tersebut.
+- **Validasi 1 Petugas = 1 Laporan/Tanggal (2 Langkah):** Langkah 1 menonaktifkan tanggal terpakai di datepicker Flatpickr; Langkah 2 memeriksa ulang di server (`findExistingPetugasDateReport_`) **sebelum upload Drive** (mencegah file yatim) dan kembali **di dalam `LockService`** (mencegah *race condition*).
+- **Self-Edit (`SELF_EDIT`):** Petugas dapat memperbaiki laporan melalui *Daftar Perjalanan Dinas*. Laporan lama (PDF, foto, baris Log/Rekap) dihapus dengan jejak audit ke `Log_Penghapusan`, lalu formulir dibuka kembali.
 
 ### 3. Sequence Diagram — SWR & Optimistic UI
 
@@ -165,6 +176,11 @@ sequenceDiagram
     end
 ```
 
+**Penjelasan:**
+- **SWR (*Stale-While-Revalidate*):** Digunakan untuk aksi **baca** (*Portal* TTL 24 jam, *Panel Admin* TTL 12 jam per email tanpa menyimpan token/password) sehingga perpindahan halaman terasa instan.
+- **Optimistic UI:** Digunakan untuk aksi **ringan & aman** seperti toggle status Aktif/Nonaktif kegiatan di Panel Admin. Bila server menolak, status otomatis kembali ke nilai semula (*rollback*).
+- Aksi kritis (**Submit Laporan**, **Login**, **Ganti Password**, **Hapus Laporan**) tetap menunggu konfirmasi server (*synchronous*).
+
 ### 4. Diagram RBAC & Alur Panel Admin
 
 ```mermaid
@@ -179,6 +195,11 @@ flowchart LR
     MN --> EX["Export Native Excel (.xlsx)\nPlain Text @ tanpa Duplikat"]
 ```
 
+**Penjelasan:**
+- **`SUPERADMIN`:** Memiliki akses penuh ke seluruh kegiatan, `App_Config`, `Master_Admin`, Kontrol Versi, cache `MasterWilkerstat`, dan pemberian akses multi-admin pada kegiatan.
+- **`ADMIN` (*Scoped*):** Hanya melihat dan mengelola kegiatan yang `Created_By`-nya memuat `Admin_ID` atau email miliknya. Di **Rekap Matriks** & **Kalender**, penanda **`KL`** hanya menginformasikan bentrok tanggal lintas kegiatan tanpa membocorkan PDF/foto/alamat kegiatan lain.
+- **Export Native `.xlsx`:** Dibuat langsung di browser tanpa CDN eksternal dengan format **Plain Text (`@`)** agar `IDSUBSLS` (16 digit) dan tanggal tidak rusak di Excel.
+
 ### 5. ER Diagram — Struktur Relasi Google Sheets
 
 ```mermaid
@@ -192,6 +213,12 @@ erDiagram
     LOG_SUBMISSIONS ||--o| LOG_PENGHAPUSAN : "diarsipkan saat dihapus"
     MASTERWILKERSTAT ||--o{ FORM_FIELDS : "sumber dropdown 4 level"
 ```
+
+**Penjelasan:**
+- **`MASTER_KEGIATAN`** menjadi tabel pusat yang menghubungkan definisi field (`FORM_FIELDS`), petugas (`MASTER_PETUGAS`), transaksi laporan (`LOG_SUBMISSIONS`), dan audit penghapusan (`LOG_PENGHAPUSAN`).
+- **`MASTER_PETUGAS.Kegiatan_ID`** dapat bernilai `Kegiatan_ID` tertentu atau `ALL` (berlaku lintas seluruh kegiatan).
+- **`LOG_SUBMISSIONS`** mencatat seluruh laporan lintas kegiatan (kunci validasi 1 petugas = 1 laporan/tanggal), sedangkan setiap kegiatan juga punya sheet rekap terpisah **`Rekap_<KODE>`**.
+- **`MASTERWILKERSTAT`** menyimpan referensi 4 level (`NMKEC`, `NMDESA`, `NMSLS`, `IDSUBSLS`) berformat teks.
 
 ### 6. State Diagram — Siklus Hidup Laporan Perjalanan Dinas
 
@@ -208,6 +235,11 @@ stateDiagram-v2
     DihapusAudit --> DraftForm : Input Ulang (SELF_EDIT)
     DihapusAudit --> [*]
 ```
+
+**Penjelasan:**
+- **`DraftForm → ValidasiClient`:** Petugas mengisi formulir; tanggal di luar periode kegiatan atau sudah terpakai otomatis diblokir di sisi browser.
+- **`MemprosesServer → Ditolak`:** Jika terjadi bentrok tanggal, duplikat `requestId`/konten, atau file gambar tidak valid (bukan magic bytes JPEG/PNG/WEBP/GIF), request ditolak tanpa menulis file sampah ke Drive.
+- **`Tersimpan → DihapusAudit`:** Baik penghapusan oleh Admin maupun **Edit / Input Ulang (`SELF_EDIT`)** oleh petugas selalu mencatat siapa, kapan, dan alasannya ke `Log_Penghapusan`.
 
 ---
 
