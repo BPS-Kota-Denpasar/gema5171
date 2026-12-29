@@ -362,7 +362,43 @@
             '#gemaConfirmOk { padding: 8px 16px; border-radius: 10px; border: none; background: linear-gradient(135deg, #5B6EF5 0%, #4C5EE8 100%); color: #FFFFFF; font-size: 13px; font-weight: 700; cursor: pointer; }',
             '#gemaConfirmOk:hover { background: linear-gradient(135deg, #4C5EE8 0%, #3B4CD6 100%); }',
             '#gemaConfirmOk.is-danger { background: #DC2626 !important; color: #FFFFFF !important; }',
-            '#gemaConfirmOk.is-danger:hover { background: #B91C1C !important; }'
+            '#gemaConfirmOk.is-danger:hover { background: #B91C1C !important; }',
+            /* ===== Shared 5-Version Scrollable Card Changelog Modal ===== */
+            '#gemaChangelogBackdrop {',
+            '  position: fixed; inset: 0; z-index: 10040;',
+            '  background: rgba(11, 16, 38, 0.62); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px);',
+            '  display: none; align-items: center; justify-content: center; padding: 16px;',
+            '}',
+            '#gemaChangelogBackdrop.is-open { display: flex; animation: gemaFadeIn .15s ease; }',
+            '#gemaChangelogCard {',
+            '  width: 100%; max-width: 600px; max-height: 82vh; display: flex; flex-direction: column;',
+            '  border-radius: 18px; background: var(--surface); color: var(--text);',
+            '  border: 1px solid var(--border); box-shadow: var(--shadow-lg); overflow: hidden;',
+            '}',
+            '#gemaChangelogHeader {',
+            '  display: flex; align-items: center; justify-content: space-between; gap: 10px;',
+            '  padding: 16px 20px; border-bottom: 1px solid var(--border); background: var(--surface-alt);',
+            '}',
+            '#gemaChangelogTitle { margin: 0; font-size: 16px; font-weight: 800; color: var(--navy); }',
+            '#gemaChangelogSub { margin: 2px 0 0; font-size: 12px; color: var(--text-muted); }',
+            '#gemaChangelogBody { padding: 14px 18px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }',
+            '.gcl-card { border: 1px solid var(--border); border-radius: 13px; background: var(--surface-alt); overflow: hidden; transition: border-color .15s ease; }',
+            '.gcl-card.is-open { border-color: var(--primary); }',
+            '.gcl-hdr {',
+            '  width: 100%; border: none; background: transparent; color: var(--text); cursor: pointer;',
+            '  padding: 12px 14px; display: flex; align-items: center; justify-content: space-between; gap: 10px; text-align: left;',
+            '}',
+            '.gcl-hdr:hover { background: var(--primary-soft); }',
+            '.gcl-left { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }',
+            '.gcl-ver { font-family: Consolas, monospace; font-size: 12.5px; font-weight: 700; padding: 2px 8px; border-radius: 7px; background: var(--primary-soft); color: var(--primary); border: 1px solid rgba(76, 94, 232, 0.30); }',
+            '.gcl-badge-active { font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: var(--success-soft); color: var(--success); }',
+            '.gcl-date { font-size: 12px; color: var(--text-muted); }',
+            '.gcl-chev { font-size: 13px; color: var(--text-muted); transition: transform .15s ease; }',
+            '.gcl-card.is-open .gcl-chev { transform: rotate(180deg); color: var(--primary); }',
+            '.gcl-list { display: none; margin: 0; padding: 4px 18px 14px 32px; border-top: 1px solid var(--border); background: var(--surface); font-size: 13px; line-height: 1.58; color: var(--text); }',
+            '.gcl-card.is-open .gcl-list { display: block; }',
+            '.gcl-list li { margin-top: 6px; }',
+            '#gemaChangelogFooter { padding: 12px 18px; border-top: 1px solid var(--border); display: flex; justify-content: flex-end; background: var(--surface-alt); }'
         ].join('\n');
 
         var styleEl = document.createElement('style');
@@ -533,6 +569,144 @@
             bd.classList.add('is-open');
             okBtn.focus();
         });
+    };
+
+    // Shared 5-version card-based scrollable Changelog modal (User & Admin)
+    function splitChangelogLines(rawNotes) {
+        var s = String(rawNotes || '').trim();
+        if (!s) return [];
+        var parts = s.split(/\r?\n|•/).map(function (x) { return x.trim(); }).filter(Boolean);
+        if (parts.length <= 1) {
+            parts = s.split(/\.\s+(?=[A-Z0-9])/).map(function (x) {
+                return x.trim().replace(/\.$/, '') + '.';
+            }).filter(Boolean);
+        }
+        return parts;
+    }
+
+    function filterUserChangelogLines(items) {
+        var techOnlyRe = /github pages|github actions|riwayat_versi|app_config|master_wilkerstat|readme\.md|versions\.md|commit|webhook|folder drive|deduplikasi|akses admin|akun admin|ganti password|\badmin\b|superadmin|dopost|sheet\s|html\)|role operator|checklist akses|impor massal/i;
+        var filtered = items.filter(function (txt) { return !techOnlyRe.test(txt); });
+        return filtered.length ? filtered : items;
+    }
+
+    function fmtIndoDateShort(raw) {
+        var s = String(raw || '').trim();
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
+        var m = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+        var p = s.split('-');
+        return Number(p[2]) + ' ' + m[Number(p[1]) - 1] + ' ' + p[0];
+    }
+
+    window.openGemaChangelogModal = function (opts) {
+        opts = opts || {};
+        var isAdmin = Boolean(opts.isAdmin);
+        var versions = Array.isArray(opts.versions) ? opts.versions.slice(0, 5) : [];
+
+        var bd = document.getElementById('gemaChangelogBackdrop');
+        if (!bd) {
+            bd = document.createElement('div');
+            bd.id = 'gemaChangelogBackdrop';
+            bd.setAttribute('role', 'dialog');
+            bd.setAttribute('aria-modal', 'true');
+            bd.innerHTML = [
+                '<div id="gemaChangelogCard">',
+                '  <div id="gemaChangelogHeader">',
+                '    <div><h3 id="gemaChangelogTitle">Riwayat Pembaruan</h3><p id="gemaChangelogSub">Klik kartu versi untuk melihat daftar perubahan</p></div>',
+                '    <button type="button" id="gemaChangelogX" class="gp-close" aria-label="Tutup">&times;</button>',
+                '  </div>',
+                '  <div id="gemaChangelogBody"></div>',
+                '  <div id="gemaChangelogFooter"><button type="button" id="gemaChangelogCloseBtn" class="gp-btn">Tutup</button></div>',
+                '</div>'
+            ].join('\n');
+            document.body.appendChild(bd);
+
+            var closeFn = function () { bd.classList.remove('is-open'); };
+            document.getElementById('gemaChangelogX').addEventListener('click', closeFn);
+            document.getElementById('gemaChangelogCloseBtn').addEventListener('click', closeFn);
+            bd.addEventListener('click', function (e) { if (e.target === bd) closeFn(); });
+            document.addEventListener('keydown', function (e) {
+                if (e.key === 'Escape' && bd.classList.contains('is-open')) closeFn();
+            });
+        }
+
+        document.getElementById('gemaChangelogTitle').textContent = opts.title || 'Riwayat Pembaruan (5 Versi Terakhir)';
+        document.getElementById('gemaChangelogSub').textContent = isAdmin
+            ? 'Menampilkan hingga 5 rilis terakhir (klik kartu untuk membuka detail)'
+            : 'Pembaruan yang dirasakan pengguna pada 5 versi terakhir (klik kartu)';
+
+        var body = document.getElementById('gemaChangelogBody');
+        body.innerHTML = '';
+
+        if (!versions.length) {
+            var empty = document.createElement('p');
+            empty.style.margin = '12px 0';
+            empty.style.color = 'var(--text-muted)';
+            empty.textContent = 'Belum ada riwayat pembaruan.';
+            body.appendChild(empty);
+        } else {
+            versions.forEach(function (v, idx) {
+                var card = document.createElement('div');
+                card.className = 'gcl-card' + (idx === 0 ? ' is-open' : '');
+
+                var hdr = document.createElement('button');
+                hdr.type = 'button';
+                hdr.className = 'gcl-hdr';
+                hdr.setAttribute('aria-expanded', idx === 0 ? 'true' : 'false');
+
+                var left = document.createElement('div');
+                left.className = 'gcl-left';
+                var verSpan = document.createElement('span');
+                verSpan.className = 'gcl-ver';
+                verSpan.textContent = 'v' + String(v.version || '-').replace(/^v/i, '');
+                left.appendChild(verSpan);
+
+                if (idx === 0) {
+                    var activePill = document.createElement('span');
+                    activePill.className = 'gcl-badge-active';
+                    activePill.textContent = 'Terbaru';
+                    left.appendChild(activePill);
+                }
+                if (v.releaseDate || v.updatedAt) {
+                    var dateSpan = document.createElement('span');
+                    dateSpan.className = 'gcl-date';
+                    dateSpan.textContent = fmtIndoDateShort(v.releaseDate || v.updatedAt);
+                    left.appendChild(dateSpan);
+                }
+
+                var chev = document.createElement('i');
+                chev.className = 'bi bi-chevron-down gcl-chev';
+                hdr.appendChild(left);
+                hdr.appendChild(chev);
+
+                var ul = document.createElement('ul');
+                ul.className = 'gcl-list';
+                var lines = splitChangelogLines(v.notes || v.perubahan || '');
+                if (!isAdmin) lines = filterUserChangelogLines(lines);
+                if (!lines.length) {
+                    var li0 = document.createElement('li');
+                    li0.textContent = 'Tidak ada catatan perubahan tambahan.';
+                    ul.appendChild(li0);
+                } else {
+                    lines.forEach(function (txt) {
+                        var li = document.createElement('li');
+                        li.textContent = txt;
+                        ul.appendChild(li);
+                    });
+                }
+
+                hdr.addEventListener('click', function () {
+                    var open = card.classList.toggle('is-open');
+                    hdr.setAttribute('aria-expanded', open ? 'true' : 'false');
+                });
+
+                card.appendChild(hdr);
+                card.appendChild(ul);
+                body.appendChild(card);
+            });
+        }
+
+        bd.classList.add('is-open');
     };
 
     // Apply immediately in <head> to prevent theme flash

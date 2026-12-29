@@ -1449,7 +1449,7 @@
         }
     </style>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
-    <script src="./theme-prefs.js?v=20261229e"></script>
+    <script src="./theme-prefs.js?v=20261229f"></script>
 </head>
 
 <body>
@@ -2292,7 +2292,10 @@
         </main>
         <footer id="adminFooter" style="max-width:1360px;margin:10px auto 28px;padding:16px 20px 0;border-top:1px solid var(--border);text-align:center;font-size:12.5px;color:var(--text-muted);line-height:1.6;">
             <div style="font-weight:600;">© <span id="adminFooterYear">2026</span> Badan Pusat Statistik Kota Denpasar (5171)</div>
-            <div id="adminFooterMeta">GEMA-5171 | Generator dan Manajemen Laporan Perjalanan Dinas</div>
+            <div style="display:inline-flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px;">
+                <span id="adminFooterMeta">GEMA-5171 | Generator dan Manajemen Laporan Perjalanan Dinas</span>
+                <button type="button" id="btnAdminChangelog" class="btn btn-outline btn-xs" style="padding:3px 10px;">Changelog</button>
+            </div>
         </footer>
     </section>
 
@@ -6890,6 +6893,23 @@
                 $('logSearch').addEventListener('input', renderLogs);
                 $('kegSearch').addEventListener('input', renderKegiatan);
 
+                var btnAdmCl = $('btnAdminChangelog');
+                if (btnAdmCl && !btnAdmCl._bound) {
+                    btnAdmCl._bound = true;
+                    btnAdmCl.addEventListener('click', function () {
+                        var vv = state.appVersion || {};
+                        var hist = Array.isArray(vv.history) && vv.history.length
+                            ? vv.history.slice(0, 5)
+                            : [{ version: vv.version || '1.0.3', releaseDate: vv.releaseDate || vv.updatedAt || '', notes: vv.notes || '' }];
+                        if (typeof window.openGemaChangelogModal === 'function') {
+                            window.openGemaChangelogModal({
+                                title: 'Changelog Admin (5 Versi Terakhir)',
+                                versions: hist,
+                                isAdmin: true
+                            });
+                        }
+                    });
+                }
                 $('btnRefreshReports').addEventListener('click', function () { loadReports(true); });
                 if ($('btnExportReportsFiltered')) {
                     $('btnExportReportsFiltered').addEventListener('click', function () {

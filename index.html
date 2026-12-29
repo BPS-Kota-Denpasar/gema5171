@@ -1165,7 +1165,7 @@
         }
     </style>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
-    <script src="./theme-prefs.js?v=20261229e"></script>
+    <script src="./theme-prefs.js?v=20261229f"></script>
 </head>
 
 <body>
@@ -2334,26 +2334,19 @@
         }
 
         function openChangelogModal(ver, channel, notes) {
-            const modal = document.getElementById('changelogModal');
-            const title = document.getElementById('changelogModalTitle');
-            const list = document.getElementById('changelogModalList');
-            if (!modal || !title || !list) return;
-            title.textContent = 'Pembaruan Aplikasi Versi ' + ver + (channel ? (' (' + channel + ')') : '');
-            list.innerHTML = '';
-            const items = filterUserChangelogItems(splitChangelogItems(notes));
-            if (!items.length) {
-                const li = document.createElement('li');
-                li.textContent = 'Tidak ada catatan perubahan tambahan.';
-                list.appendChild(li);
-            } else {
-                items.forEach(txt => {
-                    const li = document.createElement('li');
-                    li.style.marginBottom = '6px';
-                    li.textContent = txt;
-                    list.appendChild(li);
+            const rawHistory = (state.settings && Array.isArray(state.settings.appVersionHistory))
+                ? state.settings.appVersionHistory
+                : [];
+            const versions = rawHistory.length
+                ? rawHistory.slice(0, 5)
+                : [{ version: ver, channel: channel, notes: notes, releaseDate: '' }];
+            if (typeof window.openGemaChangelogModal === 'function') {
+                window.openGemaChangelogModal({
+                    title: 'Riwayat Pembaruan (5 Versi Terakhir)',
+                    versions: versions,
+                    isAdmin: false
                 });
             }
-            modal.classList.remove('hidden');
         }
 
         function renderAppVersion() {
