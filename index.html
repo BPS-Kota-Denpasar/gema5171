@@ -1301,7 +1301,7 @@
     <script>
         const GEMA_CFG = (typeof window !== 'undefined' && window.GEMA_CONFIG) ? window.GEMA_CONFIG : {};
         const GAS_API_URL = String(GEMA_CFG.GAS_API_URL || '').trim();
-        const ADMIN_PAGE_PATH = String(GEMA_CFG.ADMIN_PAGE_PATH || 'Admin.html').trim() || 'Admin.html';
+        const ADMIN_PAGE_PATH = String(GEMA_CFG.ADMIN_PAGE_PATH || 'admin.html').trim() || 'admin.html';
         const URL_PARAMS = new URLSearchParams(window.location.search || '');
         const APP_URL = String(GEMA_CFG.PUBLIC_APP_URL || '').trim() || window.location.href.split('?')[0].split('#')[0];
         const INITIAL_KODE = String(URL_PARAMS.get('kegiatan') || '').trim();

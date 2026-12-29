@@ -17,6 +17,6 @@ window.GEMA_CONFIG = {
     PUBLIC_APP_URL: '',
 
     // Nama file Portal & Panel Admin di GitHub Pages (case-sensitive di Linux/GitHub Pages).
-    INDEX_PAGE_PATH: 'Index.html',
-    ADMIN_PAGE_PATH: 'Admin.html'
+    INDEX_PAGE_PATH: 'index.html',
+    ADMIN_PAGE_PATH: 'admin.html'
 };

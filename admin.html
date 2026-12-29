@@ -2752,7 +2752,7 @@
 
             var GEMA_CFG = (typeof window !== 'undefined' && window.GEMA_CONFIG) ? window.GEMA_CONFIG : {};
             var GAS_API_URL = String(GEMA_CFG.GAS_API_URL || '').trim();
-            var INDEX_PAGE_PATH = String(GEMA_CFG.INDEX_PAGE_PATH || 'Index.html').trim() || 'Index.html';
+            var INDEX_PAGE_PATH = String(GEMA_CFG.INDEX_PAGE_PATH || 'index.html').trim() || 'index.html';
             var BASE_DIR_URL = window.location.href.split('?')[0].split('#')[0].replace(/\/[^\/]*$/, '/');
             var APP_URL = String(GEMA_CFG.PUBLIC_APP_URL || '').trim() || (BASE_DIR_URL + INDEX_PAGE_PATH);
 
