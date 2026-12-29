@@ -43,7 +43,7 @@ Aplikasi web **BPS Kota Denpasar (5171)** untuk pembuatan, pemantauan, dan penge
 - **Kompresi Foto & PDF Rapi**: Kompresi foto di browser, font Google Docs terjaga, dan *Title Case* otomatis.
 - **Anti Double-Submit**: `requestId` unik, kunci tombol submit, dan deduplikasi cache di server.
 - **Loading Instan (SWR)**: Portal memakai cache *Stale-While-Revalidate* (`localStorage`, TTL 24 jam) dan sinkronisasi diam-diam di latar belakang.
-- **Changelog 5 Versi & Popup Konfirmasi**: Tombol **Changelog** menampilkan 5 versi terakhir dalam kartu *accordion* yang bisa di-scroll (khusus perubahan sisi user), dan seluruh aksi penting memakai popup konfirmasi kustom (`gemaConfirm`).
+- **Changelog 5 Versi & Popup Konfirmasi**: Tombol **Changelog** menampilkan 5 versi terakhir dalam kartu *accordion* 1-per-1 yang bisa di-scroll (khusus perubahan sisi user), dan seluruh aksi penting memakai popup konfirmasi kustom (`gemaConfirm`).
 
     </td>
     <td width="50%" valign="top">
