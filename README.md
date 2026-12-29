@@ -39,7 +39,7 @@ Aplikasi web **BPS Kota Denpasar (5171)** untuk pembuatan, pemantauan, dan penge
 - **Alur Cepat**: Pilih **Nama Petugas → Kegiatan → Form**, lengkap dengan pencarian & pagination otomatis.
 - **Daftar Perjalanan Dinas**: Ringkasan pill, filter kegiatan/bulan, accordion per bulan, tautan PDF, dan **Edit / Input Ulang** (`SELF_EDIT`).
 - **Validasi 1 Petugas = 1 Laporan/Tanggal (2 Langkah)**: Nonaktifkan tanggal terpakai di Flatpickr + verifikasi ulang server sebelum upload & di dalam `LockService`.
-- **Wilkerstat 4 Level**: Cascade `NMKEC → NMDESA → NMSLS → IDSUBSLS` dari `MasterWilkerstat` + mode *Input Manual*.
+- **Wilkerstat 4 Level**: Cascade `NMKEC → NMDESA → NMSLS → IDSUBSLS` dari `Master_Wilkerstat` + mode *Input Manual*.
 - **Kompresi Foto & PDF Rapi**: Kompresi foto di browser, font Google Docs terjaga, dan *Title Case* otomatis.
 - **Anti Double-Submit**: `requestId` unik, kunci tombol submit, dan deduplikasi cache di server.
 - **Loading Instan (SWR)**: Portal memakai cache *Stale-While-Revalidate* (`localStorage`, TTL 24 jam) dan sinkronisasi diam-diam di latar belakang.
@@ -196,7 +196,7 @@ flowchart LR
 ```
 
 **Penjelasan:**
-- **`SUPERADMIN`:** Memiliki akses penuh ke seluruh kegiatan, `App_Config`, `Master_Admin`, Kontrol Versi, cache `MasterWilkerstat`, dan pemberian akses multi-admin pada kegiatan.
+- **`SUPERADMIN`:** Memiliki akses penuh ke seluruh kegiatan, `App_Config`, `Master_Admin`, Kontrol Versi, cache `Master_Wilkerstat`, dan pemberian akses multi-admin pada kegiatan.
 - **`ADMIN` (*Scoped*):** Hanya melihat dan mengelola kegiatan yang `Created_By`-nya memuat `Admin_ID` atau email miliknya. Di **Rekap Matriks** & **Kalender**, penanda **`KL`** hanya menginformasikan bentrok tanggal lintas kegiatan tanpa membocorkan PDF/foto/alamat kegiatan lain.
 - **Export Native `.xlsx`:** Dibuat langsung di browser tanpa CDN eksternal dengan format **Plain Text (`@`)** agar `IDSUBSLS` (16 digit) dan tanggal tidak rusak di Excel.
 
@@ -211,14 +211,14 @@ erDiagram
     MASTER_KEGIATAN ||--o{ LOG_PENGHAPUSAN : "jejak audit hapus"
     MASTER_PETUGAS ||--o{ LOG_SUBMISSIONS : "melapor (1 per tanggal)"
     LOG_SUBMISSIONS ||--o| LOG_PENGHAPUSAN : "diarsipkan saat dihapus"
-    MASTERWILKERSTAT ||--o{ FORM_FIELDS : "sumber dropdown 4 level"
+    MASTER_WILKERSTAT ||--o{ FORM_FIELDS : "sumber dropdown 4 level"
 ```
 
 **Penjelasan:**
 - **`MASTER_KEGIATAN`** menjadi tabel pusat yang menghubungkan definisi field (`FORM_FIELDS`), petugas (`MASTER_PETUGAS`), transaksi laporan (`LOG_SUBMISSIONS`), dan audit penghapusan (`LOG_PENGHAPUSAN`).
 - **`MASTER_PETUGAS.Kegiatan_ID`** dapat bernilai `Kegiatan_ID` tertentu atau `ALL` (berlaku lintas seluruh kegiatan).
 - **`LOG_SUBMISSIONS`** mencatat seluruh laporan lintas kegiatan (kunci validasi 1 petugas = 1 laporan/tanggal), sedangkan setiap kegiatan juga punya sheet rekap terpisah **`Rekap_<KODE>`**.
-- **`MASTERWILKERSTAT`** menyimpan referensi 4 level (`NMKEC`, `NMDESA`, `NMSLS`, `IDSUBSLS`) berformat teks.
+- **`MASTER_WILKERSTAT`** menyimpan referensi 4 level (`NMKEC`, `NMDESA`, `NMSLS`, `IDSUBSLS`) berformat teks.
 
 ### 6. State Diagram — Siklus Hidup Laporan Perjalanan Dinas
 
@@ -256,7 +256,7 @@ stateDiagram-v2
 | [`VERSIONS.md`](VERSIONS.md) | Riwayat perubahan aplikasi berdasarkan tanggal. | ✅ |
 | `Code.js` | Router API `doPost(e)`, health-check `doGet(e)`, bootstrap, submit, PDF generator, dan rekap dinamis. | Backend GAS |
 | `AdminService.js` | Endpoint Panel Admin, sesi token, RBAC, CRUD master data, export/monitoring. | Backend GAS |
-| `WilkerstatService.js` | Pembacaan, cache berjenjang, dan validasi sheet `MasterWilkerstat`. | Backend GAS |
+| `WilkerstatService.js` | Pembacaan, cache berjenjang, dan validasi sheet `Master_Wilkerstat`. | Backend GAS |
 | `Config.js` | Konstanta sheet, cache bootstrap, hashing password, dan helper keamanan. | Backend GAS |
 | `Setup.js` | Inisialisasi idempoten Spreadsheet/Drive (`setupDatabase`) dan reset password darurat. | Backend GAS |
 | `AGENTS.md` / `SKILL.md` / `docs/` | Dokumentasi internal pengembang & panduan PDF User/Admin. | Lokal |

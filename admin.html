@@ -2109,7 +2109,7 @@
                                 <tbody id="wlkBody">
                                     <tr>
                                         <td colspan="4" class="empty-row">Klik "Muat / Segarkan Data" atau buka tab ini
-                                            saat backend mendukung MasterWilkerstat.</td>
+                                            saat backend mendukung Master_Wilkerstat.</td>
                                     </tr>
                                 </tbody>
                             </table>
@@ -2348,7 +2348,7 @@
                     <div id="k_open_opts" class="form-group">
                         <label class="check-inline">
                             <input type="checkbox" id="k_use_wilkerstat">
-                            Sertakan field MasterWilkerstat (IDSUBSLS, NMKEC, NMDESA, NMSLS)
+                            Sertakan field Master_Wilkerstat (IDSUBSLS, NMKEC, NMDESA, NMSLS)
                         </label>
                     </div>
 
@@ -2451,7 +2451,7 @@
                     <div class="form-group">
                         <label for="f_opsi">Opsi / Sumber Data</label>
                         <input type="text" id="f_opsi" class="form-control"
-                            placeholder="MasterWilkerstat atau Opsi1|Opsi2|Opsi3">
+                            placeholder="Master_Wilkerstat atau Opsi1|Opsi2|Opsi3">
                     </div>
 
                     <div class="form-group">
@@ -3185,7 +3185,7 @@
                 }
                 if (key === 'NMKEC' || key === 'NMDESA' || key === 'NMSLS' || key === 'IDSUBSLS') {
                     var labels = { NMKEC: 'Kecamatan', NMDESA: 'Desa / Kelurahan', NMSLS: 'Nama SLS', IDSUBSLS: 'ID SubSLS' };
-                    return { key: key, label: labels[key], type: 'wilkerstat', step: 3, opsi: 'MasterWilkerstat' };
+                    return { key: key, label: labels[key], type: 'wilkerstat', step: 3, opsi: 'Master_Wilkerstat' };
                 }
                 if (lower.indexOf('foto') !== -1 || lower.indexOf('gambar') !== -1 || lower.indexOf('image') !== -1) {
                     return { key: key, label: key.replace(/_/g, ' ').replace(/\b\w/g, function (c) { return c.toUpperCase(); }), type: 'image', step: 4, opsi: '' };
@@ -5368,7 +5368,7 @@
                     showToast('Fungsi adminEnsureWilkerstatFields belum tersedia di backend.', 'error');
                     return;
                 }
-                setLoading(true, 'Menambahkan field MasterWilkerstat...');
+                setLoading(true, 'Menambahkan field Master_Wilkerstat...');
                 callServer('ensureWilkerstatFields', state.token, kegId)
                     .then(function (res) {
                         if (!res || res.status === 'error') throw new Error((res && res.message) || 'Gagal menambah field Wilkerstat.');
@@ -5543,23 +5543,23 @@
                     return;
                 }
                 if (!hasServerFn('getWilkerstat')) {
-                    showBanner('wlkNotice', 'Fungsi server getWilkerstatData belum tersedia di Code.gs. Tambahkan fungsi tersebut untuk menampilkan isi sheet MasterWilkerstat di panel ini.', 'info');
+                    showBanner('wlkNotice', 'Fungsi server getWilkerstatData belum tersedia di Code.gs. Tambahkan fungsi tersebut untuk menampilkan isi sheet Master_Wilkerstat di panel ini.', 'info');
                     return;
                 }
                 showBanner('wlkNotice', '', 'info');
                 setLoading(true, 'Memuat data Master Wilkerstat...');
                 callServer('getWilkerstat', state.token)
                     .then(function (res) {
-                        if (res && res.status === 'error') throw new Error(res.message || 'Gagal memuat MasterWilkerstat.');
+                        if (res && res.status === 'error') throw new Error(res.message || 'Gagal memuat Master_Wilkerstat.');
                         state.wlkRows = parseWlkRows(res);
                         state.wlkLoaded = true;
                         buildWlkKecOptions();
                         buildWlkDesaOptions('');
                         applyWlkFilter(true);
-                        showToast('MasterWilkerstat dimuat (' + state.wlkRows.length + ' baris).', 'success');
+                        showToast('Master_Wilkerstat dimuat (' + state.wlkRows.length + ' baris).', 'success');
                     })
                     .catch(function (err) {
-                        showBanner('wlkNotice', 'Gagal memuat MasterWilkerstat: ' + (err && err.message ? err.message : err), 'error');
+                        showBanner('wlkNotice', 'Gagal memuat Master_Wilkerstat: ' + (err && err.message ? err.message : err), 'error');
                         showToast('Gagal memuat Wilkerstat.', 'error');
                     })
                     .finally(function () {

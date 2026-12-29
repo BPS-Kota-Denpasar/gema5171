@@ -1678,7 +1678,7 @@
         function isWilkerstatField(f) {
             const keyUpper = String(f.key || '').toUpperCase();
             const opsiUpper = String(f.opsiSumber || '').toUpperCase();
-            return f.type === 'wilkerstat' || opsiUpper.includes('MASTERWILKERSTAT') || WILKERSTAT_KEYS.has(keyUpper);
+            return f.type === 'wilkerstat' || opsiUpper.includes('MASTER_WILKERSTAT') || opsiUpper.includes('MASTERWILKERSTAT') || WILKERSTAT_KEYS.has(keyUpper);
         }
 
         function normalizePetugasDirectory(raw) {
@@ -2490,14 +2490,14 @@
             callBackend('wilkerstat')
                 .then(res => {
                     if (res && (res.status === 'error' || res.ok === false)) {
-                        state.wilkerstatError = res.message || 'Gagal memuat data MasterWilkerstat.';
+                        state.wilkerstatError = res.message || 'Gagal memuat data Master_Wilkerstat.';
                         callback(null, state.wilkerstatError);
                         return;
                     }
                     if (res && typeof res === 'object' && !Array.isArray(res) && res.tree && typeof res.tree === 'object') {
                         const total = Number(res.totalRows || 0) || countTreeSubSls(res.tree);
                         if (total === 0) {
-                            state.wilkerstatError = 'Data sheet MasterWilkerstat kosong.';
+                            state.wilkerstatError = 'Data sheet Master_Wilkerstat kosong.';
                             callback(null, state.wilkerstatError);
                             return;
                         }
@@ -2524,7 +2524,7 @@
                     }
 
                     if (normalized.length === 0) {
-                        state.wilkerstatError = 'Data sheet MasterWilkerstat kosong.';
+                        state.wilkerstatError = 'Data sheet Master_Wilkerstat kosong.';
                         callback(null, state.wilkerstatError);
                         return;
                     }
@@ -2983,12 +2983,12 @@
             toolbar.className = 'wilkerstat-toolbar';
             const pTag = document.createElement('span');
             pTag.className = 'wilkerstat-mode-tag';
-            pTag.textContent = 'MasterWilkerstat';
+            pTag.textContent = 'Master_Wilkerstat';
 
             const refreshWlkBtn = document.createElement('button');
             refreshWlkBtn.type = 'button';
             refreshWlkBtn.className = 'btn-mini';
-            refreshWlkBtn.title = 'Muat ulang data MasterWilkerstat dari server';
+            refreshWlkBtn.title = 'Muat ulang data Master_Wilkerstat dari server';
             refreshWlkBtn.textContent = '↻ Segarkan';
 
             const resetBtn = document.createElement('button');
@@ -3268,7 +3268,7 @@
                 grid.classList.toggle('hidden', manualMode);
                 manualGrid.classList.toggle('hidden', !manualMode);
                 toggleManualBtn.textContent = manualMode ? 'Pakai Dropdown' : 'Input Manual';
-                pTag.textContent = manualMode ? 'Mode Manual' : (totalWilkerstatCount ? totalWilkerstatCount + ' SubSLS' : 'MasterWilkerstat');
+                pTag.textContent = manualMode ? 'Mode Manual' : (totalWilkerstatCount ? totalWilkerstatCount + ' SubSLS' : 'Master_Wilkerstat');
                 if (manualMode) {
                     if (!manualInputs.NMKEC.value && selectedKec) manualInputs.NMKEC.value = selectedKec;
                     if (!manualInputs.NMDESA.value && selectedDesa) manualInputs.NMDESA.value = selectedDesa;
@@ -3281,7 +3281,7 @@
             const showLoadError = (errMsg) => {
                 alertBox.innerHTML = '';
                 const msg = document.createElement('div');
-                msg.textContent = 'Data MasterWilkerstat belum dapat dimuat: ' + errMsg;
+                msg.textContent = 'Data Master_Wilkerstat belum dapat dimuat: ' + errMsg;
                 const acts = document.createElement('div');
                 acts.className = 'wilkerstat-alert-actions';
 
