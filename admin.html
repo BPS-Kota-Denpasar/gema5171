@@ -540,14 +540,20 @@
         }
 
         .topbar-inner {
-            max-width: 1280px;
+            max-width: 1360px;
             margin: 0 auto;
-            padding: 12px 20px;
+            padding: 10px 20px;
             display: flex;
             align-items: center;
             justify-content: space-between;
             gap: 14px;
-            flex-wrap: wrap;
+            flex-wrap: nowrap;
+        }
+
+        @media (max-width: 1180px) {
+            .topbar-inner {
+                flex-wrap: wrap;
+            }
         }
 
         .topbar-brand {
@@ -575,8 +581,16 @@
         .topbar-actions {
             display: flex;
             align-items: center;
-            gap: 8px;
+            justify-content: flex-end;
+            gap: 6px;
             flex-wrap: wrap;
+            flex-shrink: 0;
+        }
+
+        .topbar-actions .btn-sm {
+            padding: 5px 10px;
+            font-size: 12px;
+            white-space: nowrap;
         }
 
         .user-pill {
@@ -599,10 +613,11 @@
         }
 
         .tabs-inner {
-            max-width: 1280px;
+            max-width: 1360px;
             margin: 0 auto;
             padding: 0 20px;
             display: flex;
+            justify-content: space-between;
             gap: 4px;
             overflow-x: auto;
             -webkit-overflow-scrolling: touch;
@@ -5404,10 +5419,24 @@
                 if ($('vcUpdatedAt')) $('vcUpdatedAt').textContent = v.updatedAt || '-';
                 if ($('vcUpdatedBy')) $('vcUpdatedBy').textContent = v.updatedBy || '-';
 
+                function formatNotesAsListHtml(rawNotes) {
+                    var s = String(rawNotes || '').trim();
+                    if (!s) return '<span class="text-muted">-</span>';
+                    var parts = s.split(/\r?\n|•/).map(function (x) { return x.trim(); }).filter(Boolean);
+                    if (parts.length <= 1) {
+                        parts = s.split(/\.\s+(?=[A-Z0-9])/).map(function (x) {
+                            return x.trim().replace(/\.$/, '') + '.';
+                        }).filter(Boolean);
+                    }
+                    return '<ul style="margin:0;padding-left:18px;line-height:1.55;">' +
+                        parts.map(function (p) { return '<li style="margin-bottom:3px;">' + esc(p) + '</li>'; }).join('') +
+                        '</ul>';
+                }
+
                 var notesBox = $('vcNotesBox');
                 if (notesBox) {
                     if (v.notes) {
-                        notesBox.textContent = 'Catatan rilis aktif: ' + v.notes;
+                        notesBox.innerHTML = '<div style="font-weight:700;margin-bottom:6px;">Catatan rilis aktif (' + esc(v.version || '-') + '):</div>' + formatNotesAsListHtml(v.notes);
                         notesBox.classList.remove('hidden');
                     } else {
                         notesBox.classList.add('hidden');
@@ -5423,12 +5452,12 @@
                 }
                 body.innerHTML = history.map(function (item, idx) {
                     return '<tr>' +
-                        '<td data-label="Versi" style="white-space:nowrap;min-width:118px;"><span class="mono" style="white-space:nowrap;">' + esc(item.version || '-') + '</span>' + (idx === 0 ? ' <span class="badge badge-success">Aktif</span>' : '') + '</td>' +
-                        '<td data-label="Channel" style="white-space:nowrap;"><span class="badge badge-info">' + esc(item.channel || 'Production') + '</span></td>' +
-                        '<td data-label="Catatan Rilis" style="min-width:260px;max-width:480px;line-height:1.55;word-break:break-word;">' + esc(item.notes || '-') + '</td>' +
-                        '<td data-label="Waktu Rilis" class="text-sm" style="white-space:nowrap;">' + esc(item.updatedAt || '-') + '</td>' +
-                        '<td data-label="Admin" class="text-sm" style="white-space:nowrap;">' + esc(item.updatedBy || '-') + '</td>' +
-                        '<td data-label="Aksi" style="white-space:nowrap;">' +
+                        '<td data-label="Versi" style="white-space:nowrap;min-width:118px;vertical-align:top;"><span class="mono" style="white-space:nowrap;">' + esc(item.version || '-') + '</span>' + (idx === 0 ? ' <span class="badge badge-success">Aktif</span>' : '') + '</td>' +
+                        '<td data-label="Channel" style="white-space:nowrap;vertical-align:top;"><span class="badge badge-info">' + esc(item.channel || 'Production') + '</span></td>' +
+                        '<td data-label="Catatan Rilis" style="min-width:260px;max-width:480px;word-break:break-word;vertical-align:top;">' + formatNotesAsListHtml(item.notes) + '</td>' +
+                        '<td data-label="Waktu Rilis" class="text-sm" style="white-space:nowrap;vertical-align:top;">' + esc(item.updatedAt || '-') + '</td>' +
+                        '<td data-label="Admin" class="text-sm" style="white-space:nowrap;vertical-align:top;">' + esc(item.updatedBy || '-') + '</td>' +
+                        '<td data-label="Aksi" style="white-space:nowrap;vertical-align:top;">' +
                         (canEdit ? '<button type="button" class="btn btn-outline btn-xs" data-action="use-version-entry" data-id="' + idx + '">Salin ke Form</button>' : '<span class="text-xs text-muted">-</span>') +
                         '</td>' +
                         '</tr>';

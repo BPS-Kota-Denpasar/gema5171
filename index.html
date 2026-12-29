@@ -1284,6 +1284,16 @@
             </div>
         </div>
 
+        <div id="changelogModal" class="confirm-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="changelogModalTitle">
+            <div class="confirm-card" style="max-width:520px;max-height:80vh;display:flex;flex-direction:column;">
+                <h3 id="changelogModalTitle" style="margin-bottom:8px;">Catatan Rilis</h3>
+                <ul id="changelogModalList" style="margin:0 0 14px 0;padding-left:20px;line-height:1.6;font-size:13.5px;overflow-y:auto;"></ul>
+                <div class="confirm-actions">
+                    <button type="button" id="btnCloseChangelog" class="btn-outline-sm">Tutup</button>
+                </div>
+            </div>
+        </div>
+
         <form id="dynamicForm" class="hidden" action="javascript:void(0);" novalidate></form>
         <div id="successBox" class="success-box hidden"></div>
         <div id="appVersionFooter" class="form-app-footer hidden"></div>
@@ -1423,6 +1433,14 @@
             if (btnCancelEdit) btnCancelEdit.addEventListener('click', closeEditConfirmModal);
             const btnConfirmEdit = document.getElementById('btnConfirmEditDelete');
             if (btnConfirmEdit) btnConfirmEdit.addEventListener('click', executeDeleteAndEditReport);
+            const btnCloseChangelog = document.getElementById('btnCloseChangelog');
+            if (btnCloseChangelog) btnCloseChangelog.addEventListener('click', () => {
+                document.getElementById('changelogModal').classList.add('hidden');
+            });
+            const clModal = document.getElementById('changelogModal');
+            if (clModal) clModal.addEventListener('click', (ev) => {
+                if (ev.target === clModal) clModal.classList.add('hidden');
+            });
 
             document.addEventListener('click', (e) => {
                 document.querySelectorAll('.ss-wrapper').forEach(wrapper => {
@@ -2291,20 +2309,68 @@
             renderDynamicForm();
         }
 
+        function splitChangelogItems(rawNotes) {
+            const s = String(rawNotes || '').trim();
+            if (!s) return [];
+            let parts = s.split(/\r?\n|•/).map(x => x.trim()).filter(Boolean);
+            if (parts.length <= 1) {
+                parts = s.split(/\.\s+(?=[A-Z0-9])/).map(x => x.trim().replace(/\.$/, '') + '.').filter(Boolean);
+            }
+            return parts;
+        }
+
+        function openChangelogModal(ver, channel, notes) {
+            const modal = document.getElementById('changelogModal');
+            const title = document.getElementById('changelogModalTitle');
+            const list = document.getElementById('changelogModalList');
+            if (!modal || !title || !list) return;
+            title.textContent = 'Catatan Rilis Versi ' + ver + (channel ? (' (' + channel + ')') : '');
+            list.innerHTML = '';
+            const items = splitChangelogItems(notes);
+            if (!items.length) {
+                const li = document.createElement('li');
+                li.textContent = 'Tidak ada catatan perubahan tambahan.';
+                list.appendChild(li);
+            } else {
+                items.forEach(txt => {
+                    const li = document.createElement('li');
+                    li.style.marginBottom = '6px';
+                    li.textContent = txt;
+                    list.appendChild(li);
+                });
+            }
+            modal.classList.remove('hidden');
+        }
+
         function renderAppVersion() {
-            const ver = String(getSetting('appVersion', 'APP_VERSION', 'v2.0.0')).trim() || 'v2.0.0';
+            const ver = String(getSetting('appVersion', 'APP_VERSION', '1.0.3')).trim() || '1.0.3';
             const channel = String(getSetting('appVersionChannel', 'APP_VERSION_CHANNEL', 'Production')).trim();
             const notes = String(getSetting('appVersionNotes', 'APP_VERSION_NOTES', '')).trim();
             const badge = document.getElementById('appVersionBadge');
             const footer = document.getElementById('appVersionFooter');
             if (badge) {
                 badge.textContent = channel ? (ver + ' • ' + channel) : ver;
-                badge.title = notes ? ('Versi ' + ver + ': ' + notes) : ('Versi Aplikasi ' + ver);
+                badge.title = 'Klik untuk melihat Changelog';
+                badge.style.cursor = 'pointer';
+                badge.onclick = () => openChangelogModal(ver, channel, notes);
                 badge.classList.remove('hidden');
             }
             if (footer) {
-                footer.textContent = 'GEMA-5171 • Versi ' + ver + (channel ? (' (' + channel + ')') : '');
-                footer.title = notes ? ('Catatan rilis ' + ver + ': ' + notes) : '';
+                footer.innerHTML = '';
+                const span = document.createElement('span');
+                span.textContent = 'GEMA-5171 • Versi ' + ver + (channel ? (' (' + channel + ')') : '');
+                footer.appendChild(span);
+                if (notes) {
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.className = 'btn-outline-sm';
+                    btn.style.marginLeft = '10px';
+                    btn.style.padding = '3px 10px';
+                    btn.style.fontSize = '11.5px';
+                    btn.textContent = 'Changelog';
+                    btn.addEventListener('click', () => openChangelogModal(ver, channel, notes));
+                    footer.appendChild(btn);
+                }
                 footer.classList.remove('hidden');
             }
         }
