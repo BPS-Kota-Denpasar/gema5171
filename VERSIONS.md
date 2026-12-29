@@ -39,3 +39,12 @@ Catatan lengkap riwayat pengembangan, perubahan fitur, penghapusan, masalah (*bu
 | **Masalah** | • `SyntaxError: Unexpected identifier 'version' (line 20, file "Code")` saat membuka Web App.<br>• Semua modal form di `Admin.html` tidak bisa di-scroll.<br>• Kolom `instansi`, `kegiatan`, `nama_petugas`, `role_petugas` kosong pada laporan lama saat export CSV.<br>• Saat mengedit `requireRole_` secara massal, beberapa endpoint `ADMIN` sempat terkunci ke `SUPERADMIN`. |
 | **Solusi** | • Mengganti literal `'<?xml ...?>'` di `Admin.html` menjadi `'<' + '?xml ...?' + '>'` agar `HtmlService.evaluate()` tidak mengiranya scriptlet server.<br>• Menambahkan `.modal-card > form { display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; overflow: hidden; }` dan `flex: 1 1 auto; min-height: 0; overflow-y: auto;` pada `.modal-body`.<br>• Menambahkan fallback `Instansi` & `Role_Petugas` dari `Master_Kegiatan` saat export Excel.<br>• Mengembalikan `['SUPERADMIN', 'ADMIN']` pada 10 endpoint kegiatan/field/petugas/hapus yang sudah dijaga oleh `canMutateKegiatan_`. |
 | **Catatan** | • Naikkan versi cache bootstrap ke `BOOTSTRAP_*_V6` dan jalankan `syncSheetSchema_` di `Setup.js`.<br>• Seluruh file `.js`, `<script>`, dan `<style>` wajib diverifikasi sintaks & di-deploy sebagai **New version** di Google Apps Script. |
+
+---
+
+## 18 Desember 2026
+
+| Aspek | Detail |
+| :--- | :--- |
+| **Penambahan** | • **Rilis Perdana (Initial Release)** aplikasi **GEMA-5171 : Generator dan Manajemen Laporan Perjalanan Dinas BPS Kota Denpasar** (waktu rilis: **18/12/2026 pukul 15:21 WITA**, channel **Production**, dikelola oleh **Admin BPS Kota Denpasar**).<br>• Portal & form pelaporan dinamis berbasis Google Apps Script (`Index.html` + `Code.js`) terhubung ke Google Sheets, Google Docs, dan Google Drive.<br>• Generator dokumen laporan otomatis ke format PDF dengan penggantian placeholder dan unggah 2 foto dokumentasi.<br>• Panel Admin (`Admin.html` + `AdminService.js`) dengan autentikasi akun, RBAC, Kontrol Versi (`App_Config`), manajemen kegiatan, Form Builder, dan daftar petugas.<br>• Pembacaan dan caching berjenjang 4 level `Master_Wilkerstat` (`WilkerstatService.js`). |
+| **Catatan** | • Menjadi fondasi awal sebelum migrasi frontend ke GitHub Pages dan pengembangan lanjutan pada 21–29 Desember 2026. |
