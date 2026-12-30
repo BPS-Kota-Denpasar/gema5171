@@ -1449,7 +1449,7 @@
         }
     </style>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
-    <script src="./theme-prefs.js?v=20261230a"></script>
+    <script src="./theme-prefs.js?v=20261230b"></script>
 </head>
 
 <body>
@@ -2611,6 +2611,21 @@
                 <button type="button" id="btnOpenImportMitraFromPicker" class="btn btn-soft hidden"><i class="bi bi-file-earmark-arrow-up"></i> Import File Mitra</button>
                 <button type="button" class="btn btn-outline" data-close="masterMitraModal">Batal</button>
                 <button type="button" id="btnAddSelectedMitra" class="btn btn-primary">Tambahkan Mitra Terpilih</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL: DETAIL KEGIATAN MITRA ==================== -->
+    <div id="mitraKegDetailModal" class="modal-backdrop hidden" role="dialog" aria-modal="true"
+        aria-labelledby="mitraKegDetailTitle">
+        <div class="modal-card modal-sm" style="max-width:460px;">
+            <div class="modal-header">
+                <h3 id="mitraKegDetailTitle">Kegiatan Diikuti</h3>
+                <button type="button" class="modal-close" data-close="mitraKegDetailModal" aria-label="Tutup">×</button>
+            </div>
+            <div class="modal-body" id="mitraKegDetailBody" style="padding:16px 20px;"></div>
+            <div class="modal-footer" style="padding:12px 20px;">
+                <button type="button" class="btn btn-primary" data-close="mitraKegDetailModal">Tutup</button>
             </div>
         </div>
     </div>
@@ -7317,12 +7332,16 @@
                         var exists = !!(entry && (entry.seen[String(kegId)] || entry.seen['ALL']));
                         var checked = !exists && !!mmSelected[k];
                         var nikOk = String(m.statusNik || '').toLowerCase() === 'terverifikasi';
-                        var kegHtml = joinedList.length
-                            ? '<div style="display:flex;flex-wrap:wrap;gap:4px;">' + joinedList.map(function (item) {
-                                var isTarget = String(item.kegId) === String(kegId) || item.kegId === 'ALL';
-                                return '<span class="badge ' + (isTarget ? 'badge-info' : 'badge-warning') + '" style="font-size:11px;white-space:nowrap;" title="' + esc(item.nama) + '">' + (isTarget ? '<i class="bi bi-check-lg"></i> ' : '') + esc(item.kode) + '</span>';
-                            }).join('') + '</div>'
-                            : '<span class="text-xs text-muted">Belum ada</span>';
+                        var kegHtml = '';
+                        if (!joinedList.length) {
+                            kegHtml = '<span class="text-xs text-muted">Belum ada</span>';
+                        } else if (joinedList.length === 1) {
+                            var single = joinedList[0];
+                            var isTarget = String(single.kegId) === String(kegId) || single.kegId === 'ALL';
+                            kegHtml = '<span class="badge ' + (isTarget ? 'badge-info' : 'badge-warning') + '" style="font-size:11px;white-space:normal;line-height:1.3;" title="' + esc(single.nama) + '">' + (isTarget ? '<i class="bi bi-check-lg"></i> ' : '') + esc(single.nama) + '</span>';
+                        } else {
+                            kegHtml = '<button type="button" class="btn btn-outline btn-xs mm-detail-keg" data-sobat="' + esc(k) + '" data-nama="' + esc(m.nama) + '" style="white-space:nowrap;">' + (exists ? '<i class="bi bi-check-lg text-primary"></i> ' : '') + 'Detail (' + joinedList.length + ')</button>';
+                        }
                         return '<tr>' +
                             '<td data-label="Pilih" style="text-align:center;"><input type="checkbox" class="mm-chk" data-sobat="' + esc(k) + '" ' + (checked ? 'checked' : '') + ' ' + (exists ? 'disabled' : '') + '></td>' +
                             '<td data-label="SOBAT ID" style="white-space:nowrap;"><span class="mono">' + esc(m.sobatId) + '</span></td>' +
@@ -7340,6 +7359,27 @@
                             if (chk.checked) mmSelected[sk] = true;
                             else delete mmSelected[sk];
                             updateMmCount();
+                        });
+                    });
+                    body.querySelectorAll('.mm-detail-keg').forEach(function (btn) {
+                        btn.addEventListener('click', function () {
+                            var sk = btn.getAttribute('data-sobat');
+                            var mNama = btn.getAttribute('data-nama') || 'Mitra';
+                            var entryD = kegMap[sk];
+                            var listD = entryD ? entryD.list : [];
+                            if ($('mitraKegDetailTitle')) $('mitraKegDetailTitle').textContent = 'Kegiatan Diikuti: ' + mNama;
+                            if ($('mitraKegDetailBody')) {
+                                $('mitraKegDetailBody').innerHTML = listD.length
+                                    ? '<div style="display:flex;flex-direction:column;gap:8px;">' + listD.map(function (it) {
+                                        var isTgt = String(it.kegId) === String(kegId) || it.kegId === 'ALL';
+                                        return '<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border:1px solid var(--border);border-radius:10px;background:var(--surface-alt);">' +
+                                            '<span style="font-size:13px;font-weight:600;color:var(--text);">' + esc(it.nama) + '</span>' +
+                                            '<span class="badge ' + (isTgt ? 'badge-info' : 'badge-warning') + '" style="white-space:nowrap;">' + (isTgt ? '<i class="bi bi-check-lg"></i> Kegiatan Tujuan' : 'Kegiatan Lain') + '</span>' +
+                                            '</div>';
+                                    }).join('') + '</div>'
+                                    : '<div class="text-xs text-muted">Belum mengikuti kegiatan apa pun.</div>';
+                            }
+                            openModal('mitraKegDetailModal');
                         });
                     });
                     updateMmCount();
