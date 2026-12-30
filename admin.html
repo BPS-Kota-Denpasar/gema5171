@@ -1246,6 +1246,9 @@
             .modal-footer .btn {
                 flex: 1 1 auto;
             }
+            #testVisualGrid {
+                grid-template-columns: 1fr !important;
+            }
 
             .pagination {
                 padding: 10px 14px;
@@ -1578,6 +1581,7 @@
                 <button type="button" class="tab-btn" data-tab="petugas"><i class="bi bi-people"></i> Master Petugas</button>
                 <button type="button" class="tab-btn" data-tab="wilkerstat"><i class="bi bi-map"></i> Master Wilkerstat</button>
                 <button type="button" class="tab-btn" data-tab="settings"><i class="bi bi-gear"></i> Pengaturan &amp; Akun</button>
+                <button type="button" class="tab-btn hidden" id="tabBtnTesting" data-tab="testing"><i class="bi bi-shield-check"></i> Testing &amp; Audit</button>
             </div>
         </nav>
 
@@ -2291,6 +2295,87 @@
                     </div>
                 </div>
             </section>
+
+            <!-- TAB: TESTING & AUDIT (SUPERADMIN ONLY) -->
+            <section id="tab-testing" class="tab-pane hidden">
+                <div class="card">
+                    <div class="card-header">
+                        <div>
+                            <h2 style="margin:0;">Real-Time Testing &amp; Audit Sistem</h2>
+                            <div id="testLastRun" class="text-xs text-muted" style="margin-top:4px;">Belum dijalankan. Klik tombol di kanan untuk menguji kondisi sistem secara langsung.</div>
+                        </div>
+                        <div class="toolbar">
+                            <button type="button" id="btnRunSystemTests" class="btn btn-primary btn-sm"><i class="bi bi-play-circle"></i> Jalankan Testing Ulang</button>
+                        </div>
+                    </div>
+
+                    <div id="testVisualGrid" style="display:grid;grid-template-columns:220px 1fr;gap:16px;align-items:center;padding:16px;margin-bottom:14px;border:1px solid var(--border);border-radius:14px;background:var(--surface-alt);">
+                        <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;">
+                            <svg id="testGaugeSvg" viewBox="0 0 120 120" width="128" height="128" aria-label="Skor Kesiapan Sistem">
+                                <circle cx="60" cy="60" r="50" fill="none" stroke="var(--border-strong, #CBD5E1)" stroke-width="11" opacity="0.45"/>
+                                <circle id="testGaugeArc" cx="60" cy="60" r="50" fill="none" stroke="#4C5EE8" stroke-width="11" stroke-linecap="round" stroke-dasharray="314.16" stroke-dashoffset="314.16" transform="rotate(-90 60 60)" style="transition:stroke-dashoffset .45s ease, stroke .3s ease;"/>
+                                <text id="testGaugeScore" x="60" y="58" text-anchor="middle" fill="var(--text)" font-size="24" font-weight="800">--</text>
+                                <text x="60" y="75" text-anchor="middle" fill="var(--text-muted)" font-size="10" font-weight="600">/ 100</text>
+                            </svg>
+                            <div id="testGaugeLabel" class="badge badge-info" style="font-size:12px;">Siap Diuji</div>
+                        </div>
+                        <div id="testCategoryBars" style="display:flex;flex-direction:column;gap:10px;">
+                            <div class="text-xs text-muted">Ringkasan skor per kategori (Security, Data, UI/UX, Performance) akan muncul di sini setelah testing dijalankan.</div>
+                        </div>
+                    </div>
+
+                    <div id="testKpiGrid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:14px;">
+                        <div class="card" style="padding:12px;text-align:center;box-shadow:none;">
+                            <div class="text-xs text-muted">Total Pengujian</div>
+                            <div id="testKpiTotal" style="font-size:22px;font-weight:800;color:var(--text);">0</div>
+                        </div>
+                        <div class="card" style="padding:12px;text-align:center;box-shadow:none;">
+                            <div class="text-xs text-muted">PASS</div>
+                            <div id="testKpiPass" style="font-size:22px;font-weight:800;color:var(--success, #137A48);">0</div>
+                        </div>
+                        <div class="card" style="padding:12px;text-align:center;box-shadow:none;">
+                            <div class="text-xs text-muted">WARN</div>
+                            <div id="testKpiWarn" style="font-size:22px;font-weight:800;color:var(--warning, #B25E09);">0</div>
+                        </div>
+                        <div class="card" style="padding:12px;text-align:center;box-shadow:none;">
+                            <div class="text-xs text-muted">FAIL</div>
+                            <div id="testKpiFail" style="font-size:22px;font-weight:800;color:var(--danger, #DC2626);">0</div>
+                        </div>
+                        <div class="card" style="padding:12px;text-align:center;box-shadow:none;">
+                            <div class="text-xs text-muted">Waktu Uji</div>
+                            <div id="testKpiMs" style="font-size:22px;font-weight:800;color:var(--primary, #4C5EE8);">-</div>
+                        </div>
+                    </div>
+
+                    <div id="testFilterBar" style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;">
+                        <button type="button" class="btn btn-primary btn-xs test-filter-btn" data-cat="ALL">Semua</button>
+                        <button type="button" class="btn btn-outline btn-xs test-filter-btn" data-cat="Security">Security</button>
+                        <button type="button" class="btn btn-outline btn-xs test-filter-btn" data-cat="Data">Data</button>
+                        <button type="button" class="btn btn-outline btn-xs test-filter-btn" data-cat="UI/UX">UI/UX</button>
+                        <button type="button" class="btn btn-outline btn-xs test-filter-btn" data-cat="Performance">Performance</button>
+                    </div>
+
+                    <div class="table-wrap">
+                        <table class="responsive-table">
+                            <thead>
+                                <tr>
+                                    <th style="width:110px;">Kategori</th>
+                                    <th>Pengujian</th>
+                                    <th style="width:86px;text-align:center;">Status</th>
+                                    <th style="width:70px;text-align:center;">Skor</th>
+                                    <th>Hasil Live</th>
+                                    <th>Penjelasan</th>
+                                </tr>
+                            </thead>
+                            <tbody id="testResultsBody">
+                                <tr>
+                                    <td colspan="6" class="empty-row">Klik <strong>Jalankan Testing Ulang</strong> untuk melihat hasil pengujian real-time.</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
         </main>
         <footer id="adminFooter" style="max-width:1360px;margin:10px auto 28px;padding:16px 20px 0;border-top:1px solid var(--border);text-align:center;font-size:12.5px;color:var(--text-muted);line-height:1.6;">
             <div style="font-weight:600;">© <span id="adminFooterYear">2026</span> Badan Pusat Statistik Kota Denpasar (5171)</div>
@@ -2932,7 +3017,8 @@
                 saveConfig: ['adminSaveConfig'],
                 saveAppVersion: ['adminSaveAppVersion'],
                 saveAdmin: ['adminSaveAdmin'],
-                changePassword: ['adminChangePassword']
+                changePassword: ['adminChangePassword'],
+                runSystemHealthCheck: ['adminRunSystemHealthCheck']
             };
 
             var TOKEN_KEY = 'perjadin_admin_token';
@@ -3429,6 +3515,7 @@
                 if ($('btnClearWlkCache')) $('btnClearWlkCache').classList.toggle('hidden', !isSuper);
                 if ($('btnImportMasterMitra')) $('btnImportMasterMitra').classList.toggle('hidden', !isSuper);
                 if ($('btnOpenImportMitraFromPicker')) $('btnOpenImportMitraFromPicker').classList.toggle('hidden', !isSuper);
+                if ($('tabBtnTesting')) $('tabBtnTesting').classList.toggle('hidden', !isSuper);
 
                 var badge = $('backendBadge');
                 var vInfo = state.appVersion || {};
@@ -3476,6 +3563,8 @@
                     if (pKeg) ensureKegiatanDetail(pKeg, false).then(renderPetugas);
                 } else if (tabName === 'wilkerstat' && !state.wlkLoaded) {
                     loadWilkerstat(false);
+                } else if (tabName === 'testing') {
+                    if (!state.systemTestsLoaded && typeof runSystemHealthTests === 'function') runSystemHealthTests();
                 }
             }
 
@@ -7675,8 +7764,255 @@
                     attachUniversalPaginator(tid, 10);
                 });
 
+                // ==================== REAL-TIME TESTING & AUDIT (SUPERADMIN) ====================
+                var lastTestChecks = [];
+                var activeTestCat = 'ALL';
+
+                function parseCssColorRgb(str) {
+                    var s = String(str || '').trim();
+                    if (!s) return null;
+                    var hex = s.match(/^#([0-9a-f]{3}|[0-9a-f]{6})$/i);
+                    if (hex) {
+                        var h = hex[1];
+                        if (h.length === 3) h = h[0] + h[0] + h[1] + h[1] + h[2] + h[2];
+                        return [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16)];
+                    }
+                    var rgb = s.match(/rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)/i);
+                    if (rgb) return [parseInt(rgb[1], 10), parseInt(rgb[2], 10), parseInt(rgb[3], 10)];
+                    return null;
+                }
+                function relLum(rgb) {
+                    var a = rgb.map(function (v) {
+                        var c = v / 255;
+                        return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
+                    });
+                    return 0.2126 * a[0] + 0.7152 * a[1] + 0.0722 * a[2];
+                }
+                function contrastRatio(c1, c2) {
+                    if (!c1 || !c2) return 0;
+                    var l1 = relLum(c1), l2 = relLum(c2);
+                    return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
+                }
+
+                function collectClientSideTests() {
+                    var out = [];
+                    function push(id, category, name, status, detail, explanation) {
+                        out.push({
+                            id: id,
+                            category: category,
+                            name: name,
+                            status: status,
+                            score: status === 'PASS' ? 100 : (status === 'WARN' ? 60 : 0),
+                            detail: detail,
+                            explanation: explanation
+                        });
+                    }
+
+                    // Client Security
+                    var isHttps = location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1';
+                    push('fe_https', 'Security', 'Koneksi Aman (HTTPS)', isHttps ? 'PASS' : 'FAIL',
+                        location.protocol + '//' + (location.hostname || 'local'),
+                        'Memastikan data login dan laporan dikirim melalui koneksi terenkripsi.');
+
+                    var apiUrl = (window.GEMA_CONFIG && window.GEMA_CONFIG.GAS_API_URL) || '';
+                    var apiOk = /^https:\/\/script\.google\.com\/macros\/s\//.test(apiUrl);
+                    push('fe_api_url', 'Security', 'Validasi Endpoint GAS API', apiOk ? 'PASS' : 'WARN',
+                        apiOk ? 'URL HTTPS Google Apps Script valid' : ('URL tidak standar: ' + (apiUrl ? apiUrl.slice(0, 36) + '...' : 'kosong')),
+                        'Frontend hanya berkomunikasi dengan endpoint resmi Google Apps Script.');
+
+                    var tokenInLocal = false;
+                    try {
+                        for (var li = 0; li < localStorage.length; li++) {
+                            var lk = localStorage.key(li) || '';
+                            if (/gema_swr/i.test(lk)) {
+                                var lv = localStorage.getItem(lk) || '';
+                                if (lv.indexOf(state.token) >= 0 && state.token) tokenInLocal = true;
+                            }
+                        }
+                    } catch (e) {}
+                    push('fe_token_hygiene', 'Security', 'Keamanan Penyimpanan Sesi (SWR)', !tokenInLocal ? 'PASS' : 'FAIL',
+                        !tokenInLocal ? 'Token sesi hanya di sessionStorage (tidak bocor ke SWR)' : 'Token terdeteksi di localStorage!',
+                        'Cache SWR hanya menyimpan data tampilan, tidak pernah menyimpan token atau password admin.');
+
+                    // Live UI/UX
+                    var cs = getComputedStyle(document.documentElement);
+                    var bgCard = parseCssColorRgb(cs.getPropertyValue('--surface')) || [255, 255, 255];
+                    var txtMain = parseCssColorRgb(cs.getPropertyValue('--text')) || [15, 23, 42];
+                    var txtMuted = parseCssColorRgb(cs.getPropertyValue('--text-muted')) || [100, 116, 139];
+                    var pri = parseCssColorRgb(cs.getPropertyValue('--primary')) || [76, 94, 232];
+                    var ratioMain = contrastRatio(txtMain, bgCard);
+                    var ratioMuted = contrastRatio(txtMuted, bgCard);
+                    var ratioPri = contrastRatio([255, 255, 255], pri);
+                    var activeTheme = document.documentElement.getAttribute('data-theme') === 'dark' ? 'Dark Mode' : 'Light Mode';
+                    push('ui_contrast_text', 'UI/UX', 'Kontras Teks Utama (' + activeTheme + ')', ratioMain >= 4.5 ? 'PASS' : 'WARN',
+                        ratioMain.toFixed(2) + ':1 (target ≥ 4.5:1)',
+                        'Menjamin teks utama mudah dibaca sesuai standar aksesibilitas WCAG AA.');
+                    push('ui_contrast_muted', 'UI/UX', 'Kontras Teks Sekunder (' + activeTheme + ')', ratioMuted >= 4.5 ? 'PASS' : 'WARN',
+                        ratioMuted.toFixed(2) + ':1 (target ≥ 4.5:1)',
+                        'Menjamin label bantuan dan keterangan tetap terbaca jelas di tema aktif.');
+                    push('ui_contrast_btn', 'UI/UX', 'Kontras Tombol Utama', ratioPri >= 4.5 ? 'PASS' : 'WARN',
+                        ratioPri.toFixed(2) + ':1 (target ≥ 4.5:1)',
+                        'Menjamin teks putih pada tombol utama tetap tajam dan nyaman dilihat.');
+
+                    var seenIds = {};
+                    var dupIds = [];
+                    document.querySelectorAll('[id]').forEach(function (el) {
+                        if (!el.id) return;
+                        if (seenIds[el.id]) dupIds.push(el.id);
+                        seenIds[el.id] = true;
+                    });
+                    push('ui_unique_ids', 'UI/UX', 'Keunikan ID Elemen DOM', dupIds.length === 0 ? 'PASS' : 'FAIL',
+                        dupIds.length === 0 ? (Object.keys(seenIds).length + ' ID unik, 0 duplikat') : ('Duplikat: ' + dupIds.slice(0, 4).join(', ')),
+                        'ID HTML yang kembar dapat membuat tombol atau filter memengaruhi bagian halaman yang salah.');
+
+                    var hasVp = !!document.querySelector('meta[name="viewport"]');
+                    var dlCount = document.querySelectorAll('.responsive-table td[data-label]').length;
+                    push('ui_responsive', 'UI/UX', 'Responsivitas HP / Tablet', hasVp && dlCount >= 1 ? 'PASS' : 'WARN',
+                        'Viewport: ' + (hasVp ? 'Aktif' : 'Tidak ada') + ' | data-label aktif: ' + dlCount,
+                        'Memastikan tabel otomatis berubah menjadi tampilan kartu yang rapi di layar HP.');
+
+                    var modOk = typeof window.gemaConfirm === 'function' && typeof window.openGemaChangelogModal === 'function';
+                    push('ui_modules', 'UI/UX', 'Modul Konfirmasi & Riwayat Perubahan', modOk ? 'PASS' : 'WARN',
+                        modOk ? 'gemaConfirm & openGemaChangelogModal aktif' : 'Modul theme-prefs.js belum lengkap',
+                        'Memastikan dialog konfirmasi aman dan jendela Riwayat Perubahan siap dipakai.');
+
+                    return out;
+                }
+
+                function scoreColor(val) {
+                    if (val >= 90) return '#10B981';
+                    if (val >= 70) return '#F59E0B';
+                    return '#EF4444';
+                }
+
+                function renderSystemTestResults(checks, checkedAt, durationMs) {
+                    lastTestChecks = Array.isArray(checks) ? checks : [];
+                    var total = lastTestChecks.length;
+                    var pass = 0, warn = 0, fail = 0, sumScore = 0;
+                    var catStats = {};
+
+                    lastTestChecks.forEach(function (c) {
+                        var st = String(c.status || 'PASS').toUpperCase();
+                        if (st === 'PASS') pass++;
+                        else if (st === 'WARN') warn++;
+                        else fail++;
+                        var sc = Number(c.score || 0);
+                        sumScore += sc;
+                        if (!catStats[c.category]) catStats[c.category] = { sum: 0, count: 0, pass: 0, warn: 0, fail: 0 };
+                        catStats[c.category].sum += sc;
+                        catStats[c.category].count++;
+                        if (st === 'PASS') catStats[c.category].pass++;
+                        else if (st === 'WARN') catStats[c.category].warn++;
+                        else catStats[c.category].fail++;
+                    });
+
+                    var overall = total ? Math.round(sumScore / total) : 0;
+                    var arc = $('testGaugeArc');
+                    var circ = 314.16;
+                    if (arc) {
+                        arc.setAttribute('stroke-dashoffset', String(circ * (1 - (overall / 100))));
+                        arc.setAttribute('stroke', scoreColor(overall));
+                    }
+                    if ($('testGaugeScore')) $('testGaugeScore').textContent = total ? String(overall) : '--';
+                    if ($('testGaugeLabel')) {
+                        var lbl = overall >= 90 ? 'Sangat Baik' : (overall >= 70 ? 'Baik' : 'Perlu Perhatian');
+                        var bCls = overall >= 90 ? 'badge-success' : (overall >= 70 ? 'badge-warning' : 'badge-danger');
+                        $('testGaugeLabel').className = 'badge ' + bCls;
+                        $('testGaugeLabel').textContent = lbl + ' (' + overall + '%)';
+                    }
+
+                    if ($('testKpiTotal')) $('testKpiTotal').textContent = String(total);
+                    if ($('testKpiPass')) $('testKpiPass').textContent = String(pass);
+                    if ($('testKpiWarn')) $('testKpiWarn').textContent = String(warn);
+                    if ($('testKpiFail')) $('testKpiFail').textContent = String(fail);
+                    if ($('testKpiMs')) $('testKpiMs').textContent = durationMs ? (durationMs + ' ms') : '-';
+                    if ($('testLastRun') && checkedAt) $('testLastRun').textContent = 'Terakhir diuji secara real-time: ' + checkedAt + ' (durasi total ' + durationMs + ' ms)';
+
+                    var barsEl = $('testCategoryBars');
+                    if (barsEl) {
+                        var order = ['Security', 'Data', 'UI/UX', 'Performance'];
+                        barsEl.innerHTML = order.filter(function (k) { return !!catStats[k]; }).map(function (k) {
+                            var s = catStats[k];
+                            var avg = Math.round(s.sum / s.count);
+                            var col = scoreColor(avg);
+                            return '<div>' +
+                                '<div style="display:flex;justify-content:space-between;align-items:center;font-size:12.5px;margin-bottom:4px;">' +
+                                '<span style="font-weight:700;color:var(--text);">' + esc(k) + ' <span class="text-xs text-muted">(' + s.pass + ' pass, ' + s.warn + ' warn, ' + s.fail + ' fail)</span></span>' +
+                                '<span style="font-weight:800;color:' + col + ';">' + avg + '%</span>' +
+                                '</div>' +
+                                '<div style="width:100%;height:9px;border-radius:99px;background:var(--border);overflow:hidden;">' +
+                                '<div style="width:' + avg + '%;height:100%;border-radius:99px;background:' + col + ';transition:width .4s ease;"></div>' +
+                                '</div>' +
+                                '</div>';
+                        }).join('');
+                    }
+
+                    renderSystemTestTable();
+                }
+
+                function renderSystemTestTable() {
+                    var tbody = $('testResultsBody');
+                    if (!tbody) return;
+                    var list = activeTestCat === 'ALL'
+                        ? lastTestChecks
+                        : lastTestChecks.filter(function (c) { return c.category === activeTestCat; });
+                    if (!list.length) {
+                        tbody.innerHTML = '<tr><td colspan="6" class="empty-row">Tidak ada hasil pengujian pada kategori ini.</td></tr>';
+                        return;
+                    }
+                    tbody.innerHTML = list.map(function (c) {
+                        var st = String(c.status || 'PASS').toUpperCase();
+                        var bCls = st === 'PASS' ? 'badge-success' : (st === 'WARN' ? 'badge-warning' : 'badge-danger');
+                        var catCls = c.category === 'Security' ? 'badge-info' : (c.category === 'Data' ? 'badge-success' : (c.category === 'UI/UX' ? 'badge-warning' : 'badge-muted'));
+                        return '<tr>' +
+                            '<td data-label="Kategori"><span class="badge ' + catCls + '">' + esc(c.category) + '</span></td>' +
+                            '<td data-label="Pengujian" style="font-weight:600;">' + esc(c.name) + '</td>' +
+                            '<td data-label="Status" style="text-align:center;"><span class="badge ' + bCls + '">' + esc(st) + '</span></td>' +
+                            '<td data-label="Skor" style="text-align:center;font-weight:700;">' + esc(String(c.score)) + '</td>' +
+                            '<td data-label="Hasil Live" class="text-xs">' + esc(c.detail) + '</td>' +
+                            '<td data-label="Penjelasan" class="text-xs text-muted">' + esc(c.explanation) + '</td>' +
+                            '</tr>';
+                    }).join('');
+                }
+
+                function runSystemHealthTests() {
+                    if (!state.profile || String(state.profile.Role || '').toUpperCase() !== 'SUPERADMIN') {
+                        showToast('Fitur Testing & Audit hanya tersedia untuk SUPERADMIN.', 'error');
+                        return;
+                    }
+                    var tStart = Date.now();
+                    state.systemTestsLoaded = true;
+                    if ($('testResultsBody')) {
+                        $('testResultsBody').innerHTML = '<tr><td colspan="6" class="empty-row">Menjalankan pengujian real-time Security, Data, UI/UX &amp; Performance...</td></tr>';
+                    }
+                    var clientChecks = collectClientSideTests();
+                    callServer('runSystemHealthCheck', state.token)
+                        .then(function (res) {
+                            if (!res || res.status === 'error') throw new Error((res && res.message) || 'Gagal menjalankan pengujian server.');
+                            var merged = (Array.isArray(res.checks) ? res.checks : []).concat(clientChecks);
+                            renderSystemTestResults(merged, res.checkedAt || new Date().toLocaleString('id-ID'), Date.now() - tStart);
+                            showToast('Testing real-time selesai (' + merged.length + ' pengujian).', 'success');
+                        })
+                        .catch(function (err) {
+                            // Tetap tampilkan hasil pengujian client-side bila backend belum ter-deploy
+                            renderSystemTestResults(clientChecks, new Date().toLocaleString('id-ID') + ' (client saja)', Date.now() - tStart);
+                            showToast('Pengujian server gagal: ' + (err && err.message ? err.message : String(err)), 'warning');
+                        });
+                }
+
+                if ($('btnRunSystemTests')) $('btnRunSystemTests').addEventListener('click', runSystemHealthTests);
+                document.querySelectorAll('.test-filter-btn').forEach(function (btn) {
+                    btn.addEventListener('click', function () {
+                        activeTestCat = btn.getAttribute('data-cat') || 'ALL';
+                        document.querySelectorAll('.test-filter-btn').forEach(function (b) {
+                            b.className = 'btn btn-xs test-filter-btn ' + (b === btn ? 'btn-primary' : 'btn-outline');
+                        });
+                        renderSystemTestTable();
+                    });
+                });
+
                 $('btnLoadWlk').addEventListener('click', function () { loadWilkerstat(true); });
-                $('btnClearWlkCache').addEventListener('click', function () {
+                if ($('btnClearWlkCache')) $('btnClearWlkCache').addEventListener('click', function () {
                     if (!hasServerFn('clearWilkerstatCache')) {
                         showToast('Fungsi adminClearWilkerstatCache belum tersedia di backend.', 'info');
                         return;

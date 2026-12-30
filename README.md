@@ -54,6 +54,7 @@ Aplikasi web **BPS Kota Denpasar (5171)** untuk pembuatan, pemantauan, dan penge
 - **Form Builder & Scanner Docs**: Deteksi placeholder `{{key}}` otomatis serta tombol **`+ Wilkerstat (4 Field)`**.
 - **Monitoring Terpadu**: **KPI Dinamis**, **Daftar Laporan**, **Rekap Petugas × Tanggal** (dengan penanda **`KL`** lintas kegiatan), **Kalender Monitoring**, dan **Riwayat Penghapusan**.
 - **Export & Impor Excel Native (`.xlsx`)**: Export tanpa kolom duplikat (format Plain Text `@`), impor massal petugas tanpa CDN (cek duplikat wajib via **NIP / Sobat ID**), dan pemilih **`Master_Mitra`** dengan format **40 kolom (`A`–`AN`)** sesuai ekspor **Manajemen Mitra / SOBAT BPS** (termasuk fitur **Import File Master Mitra** khusus `SUPERADMIN` dengan mode *Gabung / Upsert* atau *Ganti Semua*).
+- **Real-Time Testing & Audit (`SUPERADMIN`)**: Tab khusus **Testing & Audit** yang menampilkan skor kesiapan sistem (*SVG Gauge*), grafik batang per kategori (**Security, Data, UI/UX, Performance**), jumlah `PASS`/`WARN`/`FAIL`, serta penjelasan tiap pengujian secara langsung.
 - **Responsif Penuh**: Nyaman di HP (`<= 640px`), Tablet (`641px–1024px`), dan Laptop (`> 1024px`).
 
     </td>
