@@ -6737,12 +6737,18 @@
             }
 
             async function handleDeletePetugas(petugasId, kegId, nama) {
-                if (!(await window.gemaConfirm({ title: 'Hapus Petugas?', message: 'Hapus petugas "' + (nama || petugasId) + '" dari kegiatan ini?', confirmText: 'Ya, Hapus', danger: true }))) return;
-                setLoading(true, 'Menghapus petugas...');
+                var isAll = String(kegId || '').toUpperCase() === 'ALL';
+                var kegObj = !isAll ? (state.kegiatan || []).find(function (k) { return String(k.Kegiatan_ID) === String(kegId); }) : null;
+                var scopeDesc = isAll
+                    ? 'SEMUA kegiatan'
+                    : ('kegiatan "' + (kegObj ? (kegObj.Kode_Kegiatan || kegObj.Nama_Kegiatan) : kegId) + '"');
+                var warnMsg = 'PERINGATAN: Menghapus petugas "' + (nama || petugasId) + '" dari ' + scopeDesc + ' akan MENGHAPUS SELURUH DATA terkait petugas tersebut (riwayat laporan, baris Rekap, file PDF, dan foto dokumentasi di Google Drive). Tindakan ini dicatat di Riwayat Penghapusan. Lanjutkan?';
+                if (!(await window.gemaConfirm({ title: 'Hapus Petugas & Semua Datanya?', message: warnMsg, confirmText: 'Ya, Hapus Semua Data', danger: true }))) return;
+                setLoading(true, 'Menghapus petugas dan seluruh data terkait...');
                 callServer('deletePetugas', state.token, petugasId)
                     .then(function (res) {
                         if (res && res.status === 'error') throw new Error(res.message || 'Gagal menghapus petugas.');
-                        showToast('Petugas berhasil dihapus.', 'success');
+                        showToast((res && res.message) || 'Petugas dan seluruh data terkait berhasil dihapus.', 'success');
                         if (state.backendMode === 'v1' && kegId) {
                             return ensureKegiatanDetail(kegId, true).then(renderPetugas);
                         }

@@ -68,7 +68,7 @@ Aplikasi web **BPS Kota Denpasar (5171)** untuk pembuatan, pemantauan, dan penge
 - **Proteksi Brute-Force & Sesi**: Penguncian login 10 menit setelah 5 gagal login + pencabutan sesi aktif otomatis saat password/role/status berubah.
 - **Allowlist API `doPost(e)`**: Hanya endpoint yang terdaftar di `getApiActionMap_()` (`Code.js`) yang boleh dipanggil via HTTP `POST` (menggunakan `Content-Type: text/plain;charset=utf-8` tanpa preflight CORS).
 - **Validasi Upload & Sanitasi**: Allowlist MIME (tanpa SVG) + *magic bytes*, escaping formula injection (`escapeSheetValue_`), serta proteksi sheet sistem (`isReservedSystemSheet_`).
-- **Audit Trail**: Setiap penghapusan laporan (Admin maupun `SELF_EDIT` petugas) tercatat di `Log_Penghapusan`.
+- **Audit Trail**: Setiap penghapusan laporan (Admin, hapus petugas *cascade*, maupun `SELF_EDIT` petugas) tercatat di `Log_Penghapusan`.
 
 ---
 
