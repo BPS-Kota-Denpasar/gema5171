@@ -5,6 +5,10 @@ WilkerstatService.js
 Config.js
 Setup.js
 *.gs
+.clasp.json
+.claspignore
+.clasprc.json
+appsscript.json
 
 # Dokumentasi internal / AI agent (PDF panduan tetap dipublikasikan di GitHub Pages)
 AGENTS.md
