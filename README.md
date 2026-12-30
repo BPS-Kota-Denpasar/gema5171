@@ -74,39 +74,43 @@ Aplikasi web **BPS Kota Denpasar (5171)** untuk pembuatan, pemantauan, dan penge
 
 ## Arsitektur & Diagram Sistem
 
-### 1. Arsitektur Hybrid (GitHub Pages + GAS API)
+### 1. Arsitektur Hybrid (GitHub Pages + GAS API `.gs` + Auto-Sync)
 
 ```mermaid
 flowchart LR
-    subgraph GH["GitHub Pages (Frontend Statis)"]
+    subgraph GH["GitHub Pages & Actions (main)"]
         U["index.html\n(Portal & Form)"]
         A["admin.html\n(Panel Admin)"]
         C["config-frontend.js\n(GAS_API_URL)"]
-        T["theme-prefs.js\n(Tema & Ukuran Huruf)"]
+        T["theme-prefs.js\n(Tema, Aa & Modal)"]
+        GA["GitHub Actions\n(Webhook Sync)"]
     end
 
-    subgraph GAS["Google Apps Script (Backend API)"]
-        R["Code.js\ndoPost(e) Router"]
-        AS["AdminService.js\nRBAC & CRUD"]
-        WS["WilkerstatService.js\nCache 4 Level"]
+    subgraph GAS["Google Apps Script (.gs)"]
+        R["Code.gs\ndoPost(e) Allowlist Router"]
+        AS["AdminService.gs\nRBAC, Mitra & Cascade Delete"]
+        WS["WilkerstatService.gs\nCache 4 Level"]
+        ST["Setup.gs\nSync Versi & PDF"]
     end
 
     subgraph GW["Google Workspace"]
-        GS["Google Sheets\n(Database & Rekap)"]
-        GD["Google Docs\n(Template)"]
-        DR["Google Drive\n(Foto & PDF)"]
+        GS["Google Sheets\n(13 Sheet Database)"]
+        GD["Google Docs\n(Template Open / Kustom)"]
+        DR["Google Drive\n(PDF, Foto, Panduan & Pedoman)"]
     end
 
     U & A --> T
     U & A --> C -->|"POST JSON (text/plain)"| R
+    GA -->|"Webhook POST (Secret)"| ST
     R --> AS & WS
-    R & AS & WS --> GS & GD & DR
+    R & AS & WS & ST --> GS & GD & DR
 ```
 
 **Penjelasan:**
 - **GitHub Pages** menyajikan file statis (`index.html`, `admin.html`, `config-frontend.js`, `theme-prefs.js`) lewat CDN sehingga *first load* cepat tanpa dibungkus iframe Google Apps Script.
-- Seluruh komunikasi ke backend dikirim sebagai `POST` JSON dengan `Content-Type: text/plain;charset=utf-8` ke endpoint `doPost(e)` (`Code.js`) agar tidak memicu *preflight* CORS `OPTIONS`.
-- **Google Apps Script** mengakses **Sheets**, **Docs**, dan **Drive** secara internal sehingga tidak memerlukan Google Sheets REST API atau API Key terpisah.
+- Seluruh komunikasi ke backend dikirim sebagai `POST` JSON dengan `Content-Type: text/plain;charset=utf-8` ke endpoint `doPost(e)` (`Code.gs`) agar tidak memicu *preflight* CORS `OPTIONS`.
+- **GitHub Actions Webhook** otomatis menyinkronkan `VERSIONS.md` ke sheet `Riwayat_Versi` dan `docs/*.pdf` ke folder Google Drive **`Panduan`** & **`Pedoman`** setiap kali ada push ke branch `main`.
+- **Google Apps Script (`.gs`)** di-push dan di-deploy langsung menggunakan **`clasp.cmd`** (`clasp.cmd push --force` + `clasp.cmd deploy`) tanpa copy-paste manual.
 
 ### 2. Activity Diagram: Alur Pelaporan Petugas, Validasi 2 Langkah & Self-Edit
 
@@ -187,39 +191,42 @@ sequenceDiagram
 ```mermaid
 flowchart LR
     L["adminLogin()"] --> V{"Role Akun?"}
-    V -- "SUPERADMIN" --> SA["Akses Penuh:\nApp_Config, Master_Admin,\nAssign Akses Kegiatan, Cache Wilkerstat"]
+    V -- "SUPERADMIN" --> SA["Akses Penuh:\nImport Master_Mitra (40 Kol.),\nApp_Config, Master_Admin, Versi,\nAssign Multi-Admin, Cache Wilkerstat"]
     V -- "ADMIN" --> AD["Scoped per Kegiatan\n(Created_By Multi-Admin)"]
     SA & AD --> K["Kelola Kegiatan\n(Template Open 2 Hal / Docs Kustom)"]
     K --> FB["Form Builder\n(+ Wilkerstat 4 Field / Scan Docs)"]
-    K --> PT["Impor Massal Petugas\n(Template .xlsx / .csv)"]
+    K --> PT["Master Petugas:\nWajib NIP/Sobat ID, Impor .xlsx,\nPilih Mitra (Detail), Hapus Cascade"]
     K --> MN["Data Laporan:\nKPI Dinamis, Daftar, Rekap Matriks,\nKalender (KL), Riwayat Hapus"]
     MN --> EX["Export Native Excel (.xlsx)\nPlain Text @ tanpa Duplikat"]
 ```
 
 **Penjelasan:**
-- **`SUPERADMIN`:** Memiliki akses penuh ke seluruh kegiatan, `App_Config`, `Master_Admin`, Kontrol Versi, cache `Master_Wilkerstat`, dan pemberian akses multi-admin pada kegiatan.
+- **`SUPERADMIN`:** Memiliki akses penuh ke seluruh kegiatan, **Import File `Master_Mitra` (40 kolom)**, `App_Config`, `Master_Admin`, Kontrol Versi, cache `Master_Wilkerstat`, dan pemberian akses multi-admin pada kegiatan.
 - **`ADMIN` (*Scoped*):** Hanya melihat dan mengelola kegiatan yang `Created_By`-nya memuat `Admin_ID` atau email miliknya. Di **Rekap Matriks** & **Kalender**, penanda **`KL`** hanya menginformasikan bentrok tanggal lintas kegiatan tanpa membocorkan PDF/foto/alamat kegiatan lain.
 - **Export Native `.xlsx`:** Dibuat langsung di browser tanpa CDN eksternal dengan format **Plain Text (`@`)** agar `IDSUBSLS` (16 digit) dan tanggal tidak rusak di Excel.
 
-### 5. ER Diagram: Struktur Relasi Google Sheets
+### 5. ER Diagram: Struktur Relasi Google Sheets (Crow's Foot)
 
 ```mermaid
 erDiagram
-    MASTER_ADMIN ||--o{ MASTER_KEGIATAN : "mengelola (Created_By)"
-    MASTER_KEGIATAN ||--o{ FORM_FIELDS : "memiliki field"
-    MASTER_KEGIATAN ||--o{ MASTER_PETUGAS : "memiliki petugas (atau ALL)"
-    MASTER_KEGIATAN ||--o{ LOG_SUBMISSIONS : "mencatat laporan"
-    MASTER_KEGIATAN ||--o{ LOG_PENGHAPUSAN : "jejak audit hapus"
-    MASTER_PETUGAS ||--o{ LOG_SUBMISSIONS : "melapor (1 per tanggal)"
-    LOG_SUBMISSIONS ||--o| LOG_PENGHAPUSAN : "diarsipkan saat dihapus"
-    MASTER_WILKERSTAT ||--o{ FORM_FIELDS : "sumber dropdown 4 level"
+    MASTER_ADMIN }o--o{ MASTER_KEGIATAN : "mengelola (M:N via Created_By)"
+    MASTER_KEGIATAN ||--o{ FORM_FIELDS : "memiliki field (1:N)"
+    MASTER_KEGIATAN ||--o{ MASTER_PETUGAS : "memiliki petugas / ALL (1:N)"
+    MASTER_MITRA ||--o{ MASTER_PETUGAS : "sumber opsional SOBAT ID (1:0..N)"
+    MASTER_KEGIATAN ||--o{ LOG_SUBMISSIONS : "mencatat laporan (1:N)"
+    MASTER_PETUGAS ||--o{ LOG_SUBMISSIONS : "melapor 1/tanggal (1:N)"
+    MASTER_WILKERSTAT ||--o{ LOG_SUBMISSIONS : "referensi IDSUBSLS (1:0..N)"
+    LOG_SUBMISSIONS ||--o| LOG_PENGHAPUSAN : "audit saat dihapus (1:0..1)"
+    LOG_SUBMISSIONS ||--|| REKAP_KODE : "disalin ke rekap (1:1)"
 ```
 
-**Penjelasan:**
-- **`MASTER_KEGIATAN`** menjadi tabel pusat yang menghubungkan definisi field (`FORM_FIELDS`), petugas (`MASTER_PETUGAS`), transaksi laporan (`LOG_SUBMISSIONS`), dan audit penghapusan (`LOG_PENGHAPUSAN`).
-- **`MASTER_PETUGAS.Kegiatan_ID`** dapat bernilai `Kegiatan_ID` tertentu atau `ALL` (berlaku lintas seluruh kegiatan).
-- **`LOG_SUBMISSIONS`** mencatat seluruh laporan lintas kegiatan (kunci validasi 1 petugas = 1 laporan/tanggal), sedangkan setiap kegiatan juga punya sheet rekap terpisah **`Rekap_<KODE>`**.
-- **`MASTER_WILKERSTAT`** menyimpan referensi 4 level (`NMKEC`, `NMDESA`, `NMSLS`, `IDSUBSLS`) berformat teks.
+**Penjelasan Kardinalitas:**
+- **`MASTER_ADMIN }o--o{ MASTER_KEGIATAN` (`M:N`):** Satu admin dapat mengelola banyak kegiatan, dan satu kegiatan dapat diakses oleh banyak admin (`Created_By` dipisah koma).
+- **`MASTER_KEGIATAN ||--o{ FORM_FIELDS` (`1:N`):** Satu kegiatan memiliki banyak definisi kolom formulir dinamis.
+- **`MASTER_MITRA ||--o{ MASTER_PETUGAS` (`1:0..N`):** Satu mitra di `Master_Mitra` (40 kolom Manajemen Mitra) dapat dipilih ke banyak kegiatan di `Master_Petugas`.
+- **`MASTER_PETUGAS ||--o{ LOG_SUBMISSIONS` (`1:N`):** Satu petugas dapat mengirim banyak laporan pada tanggal berbeda (maks. 1 laporan per tanggal lintas seluruh kegiatan).
+- **`LOG_SUBMISSIONS ||--o| LOG_PENGHAPUSAN` (`1:0..1`):** Setiap laporan yang dihapus (oleh Admin, hapus petugas *cascade*, atau `SELF_EDIT`) dicatat ke `Log_Penghapusan`.
+- **`LOG_SUBMISSIONS ||--|| REKAP_KODE` (`1:1`):** Setiap laporan tersimpan memiliki 1 baris koresponden pada sheet `Rekap_<KODE>`.
 
 ### 6. State Diagram: Siklus Hidup Laporan Perjalanan Dinas
 
@@ -232,7 +239,7 @@ stateDiagram-v2
     MemprosesServer --> Ditolak : Bentrok / Duplikat / File Invalid
     Ditolak --> DraftForm : Perbaiki Input
     MemprosesServer --> Tersimpan : PDF Dibuat & Tercatat di Log/Rekap
-    Tersimpan --> DihapusAudit : Dihapus Admin / SELF_EDIT Petugas
+    Tersimpan --> DihapusAudit : Admin / Hapus Petugas (Cascade) / SELF_EDIT
     DihapusAudit --> DraftForm : Input Ulang (SELF_EDIT)
     DihapusAudit --> [*]
 ```
@@ -240,7 +247,7 @@ stateDiagram-v2
 **Penjelasan:**
 - **`DraftForm → ValidasiClient`:** Petugas mengisi formulir; tanggal di luar periode kegiatan atau sudah terpakai otomatis diblokir di sisi browser.
 - **`MemprosesServer → Ditolak`:** Jika terjadi bentrok tanggal, duplikat `requestId`/konten, atau file gambar tidak valid (bukan magic bytes JPEG/PNG/WEBP/GIF), request ditolak tanpa menulis file sampah ke Drive.
-- **`Tersimpan → DihapusAudit`:** Baik penghapusan oleh Admin maupun **Edit / Input Ulang (`SELF_EDIT`)** oleh petugas selalu mencatat siapa, kapan, dan alasannya ke `Log_Penghapusan`.
+- **`Tersimpan → DihapusAudit`:** Penghapusan oleh Admin, penghapusan petugas (*cascade delete* seluruh data petugas di kegiatan terkait), maupun **Edit / Input Ulang (`SELF_EDIT`)** selalu mencatat siapa, kapan, dan alasannya ke `Log_Penghapusan`.
 
 ---
 
@@ -256,24 +263,25 @@ stateDiagram-v2
 | [`.gitignore`](.gitignore) | Mengecualikan backend GAS, dokumentasi internal, dan file sistem/editor. | ✅ |
 | [`README.md`](README.md) | Dokumentasi utama aplikasi, arsitektur, dan panduan deploy. | ✅ |
 | [`VERSIONS.md`](VERSIONS.md) | Riwayat perubahan aplikasi berdasarkan tanggal. | ✅ |
-| `Code.js` | Router API `doPost(e)`, health-check `doGet(e)`, bootstrap, submit, PDF generator, dan rekap dinamis. | Backend GAS |
-| `AdminService.js` | Endpoint Panel Admin, sesi token, RBAC, CRUD master data, export/monitoring. | Backend GAS |
-| `WilkerstatService.js` | Pembacaan, cache berjenjang, dan validasi sheet `Master_Wilkerstat`. | Backend GAS |
-| `Config.js` | Konstanta sheet, cache bootstrap, hashing password, dan helper keamanan. | Backend GAS |
-| `Setup.js` | Inisialisasi idempoten Spreadsheet/Drive (`setupDatabase`), auto-sync PDF GitHub -> Drive (`syncDocsFromGitHubToDrive`, `installDocsSyncTrigger`), dan reset password darurat. | Backend GAS |
-| `AGENTS.md` / `SKILL.md` / `docs/` | Dokumentasi internal pengembang & panduan PDF User/Admin. | Lokal |
+| `Code.gs` | Router API `doPost(e)`, health-check `doGet(e)`, allowlist, submit idempoten, PDF generator, dan rekap dinamis. | Backend GAS (`clasp`) |
+| `AdminService.gs` | Endpoint Panel Admin, sesi token, RBAC, Import Master Mitra 40 kolom, cascade delete petugas, monitoring. | Backend GAS (`clasp`) |
+| `WilkerstatService.gs` | Pembacaan, cache berjenjang, dan validasi sheet `Master_Wilkerstat`. | Backend GAS (`clasp`) |
+| `Config.gs` | Konstanta 13 sheet (termasuk `Master_Mitra` 40 kolom), cache bootstrap, hashing password `v2$`, dan helper keamanan. | Backend GAS (`clasp`) |
+| `Setup.gs` | Inisialisasi idempoten Spreadsheet/Drive (`setupDatabase`), webhook GitHub Actions (`syncAllFromGitHubWebhook`), dan reset password darurat. | Backend GAS (`clasp`) |
+| `AGENTS.md` / `SKILL.md` | Dokumentasi internal pengembang. | Lokal |
 
 ---
 
 ## Panduan Setup & Deploy
 
-### 1. Backend: Google Apps Script
-1. Salin seluruh file backend `.js` (`Code.js`, `AdminService.js`, `WilkerstatService.js`, `Config.js`, `Setup.js`) ke proyek Apps Script sebagai `.gs`.
-2. Sesuaikan `SEED_CONFIG` di `Setup.js`, lalu jalankan `setupDatabase()` sekali (idempoten).
-3. Klik **Deploy → New deployment → Web app** *(atau **Manage deployments → Edit → New version** setiap ada perubahan backend)*:
-   - **Execute as:** `Me`
-   - **Who has access:** `Anyone`
-4. Salin URL Web App yang berakhiran `/exec`. *(Tidak perlu Google Sheets REST API terpisah.)*
+### 1. Backend: Google Apps Script (`.gs` via `clasp.cmd`)
+1. Pastikan 5 file backend (`Code.gs`, `AdminService.gs`, `WilkerstatService.gs`, `Config.gs`, `Setup.gs`) dan `appsscript.json` terhubung via `.clasp.json`.
+2. Jalankan perintah berikut untuk push & perbarui deployment live tanpa mengubah URL Web App:
+   ```powershell
+   clasp.cmd push --force
+   clasp.cmd deploy -i AKfycbyI95vY8cOLf5fqTJd3a7F1-88IwGRg3mL3L0c0qfUjtgQ5ePOhjHxH6mDCIEWISY9CNg -d "GEMA-5171 <versi>"
+   ```
+3. Pastikan Web App memakai **Execute as: `Me`** dan **Who has access: `Anyone`**. *(Tidak perlu Google Sheets REST API terpisah.)*
 
 ### 2. Frontend: GitHub Pages
 1. Tempel URL `/exec` ke `GAS_API_URL` di [`config-frontend.js`](config-frontend.js).
