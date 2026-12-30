@@ -12,7 +12,7 @@ appsscript.json
 
 # Dokumentasi internal / AI agent (PDF panduan tetap dipublikasikan di GitHub Pages)
 AGENTS.md
-SKILL.md
+SKILLS.md
 docs/*
 !docs/*.pdf
 

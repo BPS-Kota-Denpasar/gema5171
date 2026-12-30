@@ -269,7 +269,7 @@ stateDiagram-v2
 | `WilkerstatService.gs` | Pembacaan, cache berjenjang, dan validasi sheet `Master_Wilkerstat`. | Backend GAS (`clasp`) |
 | `Config.gs` | Konstanta 13 sheet (termasuk `Master_Mitra` 40 kolom), cache bootstrap, hashing password `v2$`, dan helper keamanan. | Backend GAS (`clasp`) |
 | `Setup.gs` | Inisialisasi idempoten Spreadsheet/Drive (`setupDatabase`), webhook GitHub Actions (`syncAllFromGitHubWebhook`), dan reset password darurat. | Backend GAS (`clasp`) |
-| `AGENTS.md` / `SKILL.md` | Dokumentasi internal pengembang. | Lokal |
+| `AGENTS.md` / `SKILLS.md` | Dokumentasi internal pengembang. | Lokal |
 
 ---
 
