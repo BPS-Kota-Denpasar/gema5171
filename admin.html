@@ -2061,6 +2061,7 @@
                             <input type="search" id="petugasSearch" class="form-control"
                                 placeholder="Cari nama / NIP / unit...">
                             <button type="button" id="btnPickMasterMitra" class="btn btn-outline btn-sm"><i class="bi bi-person-plus"></i> Pilih Master Mitra</button>
+                            <button type="button" id="btnImportMasterMitra" class="btn btn-soft btn-sm hidden"><i class="bi bi-file-earmark-arrow-up"></i> Import Master Mitra</button>
                             <button type="button" id="btnBulkPetugas" class="btn btn-soft btn-sm">Impor Massal</button>
                             <button type="button" id="btnAddPetugas" class="btn btn-primary btn-sm">+ Tambah
                                 Petugas</button>
@@ -2607,9 +2608,46 @@
             </div>
             <div class="modal-footer">
                 <span id="mm_selected_count" class="text-xs text-muted" style="margin-right:auto;">0 mitra dipilih</span>
+                <button type="button" id="btnOpenImportMitraFromPicker" class="btn btn-soft hidden"><i class="bi bi-file-earmark-arrow-up"></i> Import File Mitra</button>
                 <button type="button" class="btn btn-outline" data-close="masterMitraModal">Batal</button>
                 <button type="button" id="btnAddSelectedMitra" class="btn btn-primary">Tambahkan Mitra Terpilih</button>
             </div>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL: IMPORT MASTER MITRA (SUPERADMIN) ==================== -->
+    <div id="importMitraModal" class="modal-backdrop hidden" role="dialog" aria-modal="true"
+        aria-labelledby="importMitraTitle">
+        <div class="modal-card modal-sm">
+            <div class="modal-header">
+                <h3 id="importMitraTitle">Import Data Master_Mitra</h3>
+                <button type="button" class="modal-close" data-close="importMitraModal" aria-label="Tutup">×</button>
+            </div>
+            <form id="importMitraForm">
+                <div class="modal-body">
+                    <div class="alert alert-info" style="margin-bottom:12px;">
+                        <i class="bi bi-info-circle"></i>
+                        Khusus <strong>SUPERADMIN</strong>. Upload file ekspor resmi <strong>Manajemen Mitra / SOBAT BPS</strong> (`.xlsx` atau `.csv`, 40 kolom). Baris kosong dan catatan kaki di akhir file dilewati otomatis.
+                    </div>
+                    <div class="form-group">
+                        <label for="im_file">File Ekspor Manajemen Mitra (.xlsx / .csv) *</label>
+                        <input type="file" id="im_file" class="form-control" accept=".xlsx,.csv">
+                    </div>
+                    <div class="form-group">
+                        <label for="im_mode">Mode Pembaruan Data</label>
+                        <select id="im_mode" class="form-control">
+                            <option value="upsert">Perbarui &amp; Tambah (Gabung berdasarkan SOBAT ID)</option>
+                            <option value="replace">Ganti Seluruh Data Master_Mitra</option>
+                        </select>
+                        <small class="text-muted">Mode <em>Gabung</em> aman untuk memperbarui data mitra yang sudah ada tanpa menghapus mitra lainnya.</small>
+                    </div>
+                    <div id="im_file_preview" class="alert hidden" style="margin-top:8px;"></div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline" data-close="importMitraModal">Batal</button>
+                    <button type="submit" id="btnDoImportMitra" class="btn btn-primary" disabled>Import ke Master_Mitra</button>
+                </div>
+            </form>
         </div>
     </div>
 
@@ -2873,6 +2911,7 @@
                 deletePetugas: ['adminDeletePetugas'],
                 getMasterMitra: ['adminGetMasterMitra'],
                 addMitraToKegiatan: ['adminAddMitraToKegiatan'],
+                importMasterMitra: ['adminImportMasterMitra'],
                 getWilkerstat: ['adminGetWilkerstatData', 'getWilkerstatData'],
                 clearWilkerstatCache: ['adminClearWilkerstatCache'],
                 saveConfig: ['adminSaveConfig'],
@@ -3373,6 +3412,8 @@
                 if ($('cardAppConfig')) $('cardAppConfig').classList.toggle('hidden', !isSuper);
                 if ($('cardMasterAdmin')) $('cardMasterAdmin').classList.toggle('hidden', !isSuper);
                 if ($('btnClearWlkCache')) $('btnClearWlkCache').classList.toggle('hidden', !isSuper);
+                if ($('btnImportMasterMitra')) $('btnImportMasterMitra').classList.toggle('hidden', !isSuper);
+                if ($('btnOpenImportMitraFromPicker')) $('btnOpenImportMitraFromPicker').classList.toggle('hidden', !isSuper);
 
                 var badge = $('backendBadge');
                 var vInfo = state.appVersion || {};
@@ -7279,7 +7320,7 @@
                     $('mm_select_all').checked = false;
                     $('mm_search').value = '';
                     openModal('masterMitraModal');
-                    $('mm_body').innerHTML = '<tr><td colspan="6" class="empty-row">Memuat data Master_Mitra...</td></tr>';
+                    $('mm_body').innerHTML = '<tr><td colspan="7" class="empty-row">Memuat data Master_Mitra...</td></tr>';
                     callServer('getMasterMitra', state.token).then(function (res) {
                         if (!res || res.status === 'error') throw new Error((res && res.message) || 'Gagal memuat Master_Mitra.');
                         mmCache = Array.isArray(res.mitra) ? res.mitra : [];
@@ -7291,9 +7332,208 @@
                         }).join('');
                         renderMasterMitraRows();
                     }).catch(function (err) {
-                        $('mm_body').innerHTML = '<tr><td colspan="6" class="empty-row">' + esc(err && err.message ? err.message : String(err)) + '</td></tr>';
+                        $('mm_body').innerHTML = '<tr><td colspan="7" class="empty-row">' + esc(err && err.message ? err.message : String(err)) + '</td></tr>';
                     });
                 }
+
+                // ==================== IMPORT MASTER MITRA (SUPERADMIN) ====================
+                var MITRA_40_HEADERS = [
+                    'Nama Lengkap', 'Posisi', 'Status Seleksi', 'Posisi Daftar',
+                    'Alamat Detail', 'Alamat Provinsi', 'Alamat Kab/Kota', 'Alamat Kecamatan', 'Alamat Desa/Kel',
+                    'Tempat, Tanggal Lahir', 'Umur', 'Jenis Kelamin', 'Status Kawin', 'Pendidikan',
+                    'Pekerjaan', 'Deskripsi Pekerjaan Lain', 'Terikat Kontrak KLDI Lain', 'Nama KLDI', 'Keterangan KLDI',
+                    'No Telp', 'SOBAT ID', 'Email',
+                    'Punya Kendaraan Bermotor', 'Bisa Mengendarai Motor', 'Berpengalaman CAPI',
+                    'Punya HP Android', 'Merk HP', 'Tipe HP', 'RAM HP',
+                    'Bisa Komputer', 'Punya Laptop', 'Pernah Pendataan BPS',
+                    'Pernah SP', 'Pernah ST', 'Pernah SE', 'Pernah Susenas', 'Pernah Sakernas', 'Pernah SBH',
+                    'Status NIK', 'Verifikasi Pada'
+                ];
+                var imParsedRows = [];
+                var imParsedFileName = '';
+
+                function setImPreview(kind, text) {
+                    var el = $('im_file_preview');
+                    if (!el) return;
+                    el.className = 'alert ' + (kind === 'error' ? 'alert-danger' : 'alert-success');
+                    el.textContent = text;
+                    el.classList.remove('hidden');
+                }
+
+                function openImportMitraModal() {
+                    if (!state.profile || String(state.profile.Role || '').toUpperCase() !== 'SUPERADMIN') {
+                        showToast('Hanya SUPERADMIN yang dapat mengimpor data Master_Mitra.', 'error');
+                        return;
+                    }
+                    imParsedRows = [];
+                    imParsedFileName = '';
+                    if ($('im_file')) $('im_file').value = '';
+                    if ($('im_mode')) $('im_mode').value = 'upsert';
+                    if ($('im_file_preview')) $('im_file_preview').classList.add('hidden');
+                    if ($('btnDoImportMitra')) $('btnDoImportMitra').disabled = true;
+                    openModal('importMitraModal');
+                }
+
+                function normMitraHeader(h) {
+                    return String(h || '').replace(/\s+/g, ' ').trim().toLowerCase();
+                }
+
+                async function parseUploadedMasterMitraFile(file) {
+                    imParsedRows = [];
+                    imParsedFileName = '';
+                    if ($('btnDoImportMitra')) $('btnDoImportMitra').disabled = true;
+                    if (!file) return;
+                    try {
+                        var rawRows = [];
+                        var lower = file.name.toLowerCase();
+                        if (lower.endsWith('.csv')) {
+                            var text = await file.text();
+                            text.replace(/^\uFEFF/, '').split(/\r?\n/).forEach(function (ln) {
+                                if (!ln.trim()) return;
+                                rawRows.push(parseCsvLineSimple(ln));
+                            });
+                        } else if (lower.endsWith('.xlsx')) {
+                            var buf = await file.arrayBuffer();
+                            var entries = await readZipEntries(buf);
+                            var shared = [];
+                            var dom = new DOMParser();
+                            if (entries['xl/sharedStrings.xml']) {
+                                var ssDoc = dom.parseFromString(entries['xl/sharedStrings.xml'], 'application/xml');
+                                var siNodes = ssDoc.getElementsByTagName('si');
+                                for (var i = 0; i < siNodes.length; i++) {
+                                    var tNodes = siNodes[i].getElementsByTagName('t');
+                                    var txt = '';
+                                    for (var t = 0; t < tNodes.length; t++) txt += tNodes[t].textContent || '';
+                                    shared.push(txt);
+                                }
+                            }
+                            if (!entries['xl/worksheets/sheet1.xml']) throw new Error('Sheet pertama tidak ditemukan di file Excel.');
+                            var shDoc = dom.parseFromString(entries['xl/worksheets/sheet1.xml'], 'application/xml');
+                            var rowNodes = shDoc.getElementsByTagName('row');
+                            for (var r = 0; r < rowNodes.length; r++) {
+                                var rowArr = [];
+                                var cNodes = rowNodes[r].getElementsByTagName('c');
+                                for (var c = 0; c < cNodes.length; c++) {
+                                    var cell = cNodes[c];
+                                    var cIdx = colRefToIndex(cell.getAttribute('r'));
+                                    var type = cell.getAttribute('t') || '';
+                                    var val = '';
+                                    if (type === 's') {
+                                        var vNode = cell.getElementsByTagName('v')[0];
+                                        val = vNode ? (shared[parseInt(vNode.textContent, 10)] || '') : '';
+                                    } else if (type === 'inlineStr') {
+                                        var isT = cell.getElementsByTagName('t')[0];
+                                        val = isT ? (isT.textContent || '') : '';
+                                    } else {
+                                        var vn = cell.getElementsByTagName('v')[0];
+                                        val = vn ? (vn.textContent || '') : '';
+                                    }
+                                    rowArr[cIdx] = String(val || '').trim();
+                                }
+                                if (rowArr.some(function (x) { return x; })) rawRows.push(rowArr);
+                            }
+                        } else {
+                            throw new Error('Gunakan file berformat .xlsx atau .csv dari Manajemen Mitra.');
+                        }
+
+                        if (!rawRows.length) throw new Error('File kosong atau tidak terbaca.');
+
+                        // Cari baris header (mengandung "nama lengkap" & "sobat id")
+                        var headerIdx = -1;
+                        var colMap = {};
+                        for (var hr = 0; hr < Math.min(rawRows.length, 5); hr++) {
+                            var rowNorm = rawRows[hr].map(normMitraHeader);
+                            if (rowNorm.indexOf('sobat id') >= 0 && rowNorm.indexOf('nama lengkap') >= 0) {
+                                headerIdx = hr;
+                                rowNorm.forEach(function (hn, idx) {
+                                    if (hn && colMap[hn] === undefined) colMap[hn] = idx;
+                                });
+                                break;
+                            }
+                        }
+
+                        var idxMap = MITRA_40_HEADERS.map(function (h, defaultIdx) {
+                            if (headerIdx >= 0) {
+                                var found = colMap[normMitraHeader(h)];
+                                return found !== undefined ? found : -1;
+                            }
+                            return defaultIdx;
+                        });
+
+                        var startIdx = headerIdx >= 0 ? headerIdx + 1 : 0;
+                        var validRows = [];
+                        var skipped = 0;
+                        for (var dr = startIdx; dr < rawRows.length; dr++) {
+                            var src = rawRows[dr];
+                            var out = new Array(MITRA_40_HEADERS.length);
+                            for (var mc = 0; mc < MITRA_40_HEADERS.length; mc++) {
+                                var srcIdx = idxMap[mc];
+                                out[mc] = srcIdx >= 0 ? String(src[srcIdx] || '').trim() : '';
+                            }
+                            var namaVal = out[0];
+                            var sobatVal = out[20];
+                            if (!namaVal || !sobatVal || normMitraHeader(sobatVal) === 'sobat id' || normMitraHeader(namaVal) === 'nama lengkap') {
+                                skipped++;
+                                continue;
+                            }
+                            validRows.push(out);
+                        }
+
+                        if (!validRows.length) {
+                            throw new Error('Tidak ditemukan baris mitra valid (kolom Nama Lengkap dan SOBAT ID wajib ada).');
+                        }
+
+                        imParsedRows = validRows;
+                        imParsedFileName = file.name;
+                        var sampleNames = validRows.slice(0, 3).map(function (x) { return x[0]; }).join(', ');
+                        var mapInfo = headerIdx >= 0 ? 'header terdeteksi otomatis' : 'urutan posisi 40 kolom';
+                        setImPreview('success', validRows.length + ' mitra valid siap diimpor dari "' + file.name + '" (' + mapInfo + (skipped > 0 ? ', ' + skipped + ' baris kosong/catatan kaki dilewati' : '') + '). Contoh: ' + sampleNames + (validRows.length > 3 ? ', ...' : '') + '.');
+                        if ($('btnDoImportMitra')) $('btnDoImportMitra').disabled = false;
+                    } catch (err) {
+                        setImPreview('error', err && err.message ? err.message : String(err));
+                        showToast(err && err.message ? err.message : String(err), 'error');
+                    }
+                }
+
+                if ($('btnImportMasterMitra')) $('btnImportMasterMitra').addEventListener('click', openImportMitraModal);
+                if ($('btnOpenImportMitraFromPicker')) $('btnOpenImportMitraFromPicker').addEventListener('click', function () {
+                    closeModal('masterMitraModal');
+                    openImportMitraModal();
+                });
+                if ($('im_file')) $('im_file').addEventListener('change', function () {
+                    if (this.files && this.files[0]) parseUploadedMasterMitraFile(this.files[0]);
+                });
+                if ($('importMitraForm')) $('importMitraForm').addEventListener('submit', async function (e) {
+                    e.preventDefault();
+                    if (!imParsedRows.length) {
+                        showToast('Pilih file ekspor Manajemen Mitra (.xlsx / .csv) terlebih dahulu.', 'warning');
+                        return;
+                    }
+                    var mode = $('im_mode') ? $('im_mode').value : 'upsert';
+                    var modeLabel = mode === 'replace'
+                        ? 'MENGGANTI SELURUH data Master_Mitra lama'
+                        : 'memperbarui / menambahkan data Master_Mitra (gabung by SOBAT ID)';
+                    var ok = await window.gemaConfirm({
+                        title: mode === 'replace' ? 'Ganti Seluruh Master_Mitra?' : 'Import Data Master_Mitra?',
+                        message: 'Import ' + imParsedRows.length + ' data mitra dari "' + imParsedFileName + '" dengan mode ' + modeLabel + '?',
+                        confirmText: mode === 'replace' ? 'Ya, Ganti Semua' : 'Ya, Import Sekarang',
+                        danger: mode === 'replace'
+                    });
+                    if (!ok) return;
+
+                    setLoading(true, 'Mengimpor ' + imParsedRows.length + ' mitra ke Master_Mitra...');
+                    callServer('importMasterMitra', state.token, imParsedRows, mode).then(function (res) {
+                        if (!res || res.status === 'error') throw new Error((res && res.message) || 'Gagal mengimpor Master_Mitra.');
+                        closeModal('importMitraModal');
+                        showToast(res.message || 'Data Master_Mitra berhasil diperbarui.', 'success');
+                        imParsedRows = [];
+                        imParsedFileName = '';
+                    }).catch(function (err) {
+                        showToast(err && err.message ? err.message : String(err), 'error');
+                    }).finally(function () {
+                        setLoading(false);
+                    });
+                });
 
                 if ($('btnPickMasterMitra')) $('btnPickMasterMitra').addEventListener('click', openMasterMitraModal);
                 if ($('mm_keg_id')) $('mm_keg_id').addEventListener('change', function () { mmSelected = {}; $('mm_select_all').checked = false; renderMasterMitraRows(); });
