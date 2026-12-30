@@ -2558,7 +2558,7 @@
     <!-- ==================== MODAL: MASTER MITRA PICKER ==================== -->
     <div id="masterMitraModal" class="modal-backdrop hidden" role="dialog" aria-modal="true"
         aria-labelledby="masterMitraTitle">
-        <div class="modal-card" style="max-width:860px;">
+        <div class="modal-card" style="max-width:960px;">
             <div class="modal-header">
                 <h3 id="masterMitraTitle">Pilih Mitra dari Master_Mitra</h3>
                 <button type="button" class="modal-close" data-close="masterMitraModal" aria-label="Tutup">×</button>
@@ -2589,13 +2589,13 @@
                     <table class="responsive-table" style="margin:0;">
                         <thead>
                             <tr>
-                                <th style="width:40px;text-align:center;"></th>
-                                <th style="text-align:left;white-space:nowrap;">SOBAT ID</th>
-                                <th style="text-align:left;">Nama Lengkap</th>
-                                <th style="text-align:left;">Posisi</th>
-                                <th style="text-align:left;">Kecamatan</th>
-                                <th style="text-align:center;white-space:nowrap;">Status NIK</th>
-                                <th style="text-align:center;white-space:nowrap;">Status</th>
+                                <th style="width:40px;text-align:center;position:sticky;top:0;z-index:2;"></th>
+                                <th style="text-align:left;white-space:nowrap;position:sticky;top:0;z-index:2;">SOBAT ID</th>
+                                <th style="text-align:left;position:sticky;top:0;z-index:2;">Nama Lengkap</th>
+                                <th style="text-align:left;position:sticky;top:0;z-index:2;">Posisi</th>
+                                <th style="text-align:left;position:sticky;top:0;z-index:2;">Kecamatan</th>
+                                <th style="text-align:center;white-space:nowrap;position:sticky;top:0;z-index:2;">Status NIK</th>
+                                <th style="text-align:left;position:sticky;top:0;z-index:2;">Kegiatan Diikuti</th>
                             </tr>
                         </thead>
                         <tbody id="mm_body">
@@ -7241,15 +7241,33 @@
 
                 function mmNormKey(v) { return String(v || '').replace(/\s+/g, '').trim().toLowerCase(); }
 
-                function mmExistingNipSet(kegId) {
-                    var set = {};
+                function mmKegiatanMap() {
+                    var kegLookup = {};
+                    (state.kegiatan || []).forEach(function (kg) {
+                        kegLookup[String(kg.Kegiatan_ID)] = {
+                            kegId: String(kg.Kegiatan_ID),
+                            kode: kg.Kode_Kegiatan || String(kg.Kegiatan_ID),
+                            nama: kg.Nama_Kegiatan || kg.Kode_Kegiatan || String(kg.Kegiatan_ID)
+                        };
+                    });
+                    var map = {};
                     (state.petugas || []).forEach(function (p) {
-                        if (String(p.Kegiatan_ID) === String(kegId)) {
-                            var k = mmNormKey(p.NIP || p.NIP_Sobat_ID);
-                            if (k && k !== '-') set[k] = true;
+                        var k = mmNormKey(p.NIP || p.NIP_Sobat_ID);
+                        if (!k || k === '-') return;
+                        var pKegId = String(p.Kegiatan_ID || '');
+                        if (!pKegId) return;
+                        if (!map[k]) map[k] = { seen: {}, list: [] };
+                        if (map[k].seen[pKegId]) return;
+                        map[k].seen[pKegId] = true;
+                        if (pKegId.toUpperCase() === 'ALL') {
+                            map[k].list.push({ kegId: 'ALL', kode: 'SEMUA', nama: 'Semua Kegiatan (ALL)' });
+                        } else if (kegLookup[pKegId]) {
+                            map[k].list.push(kegLookup[pKegId]);
+                        } else {
+                            map[k].list.push({ kegId: pKegId, kode: pKegId, nama: pKegId });
                         }
                     });
-                    return set;
+                    return map;
                 }
 
                 function updateMmCount() {
@@ -7262,7 +7280,7 @@
                     var kegId = $('mm_keg_id').value;
                     var tahun = $('mm_tahun').value;
                     var q = String($('mm_search').value || '').trim().toLowerCase();
-                    var existing = mmExistingNipSet(kegId);
+                    var kegMap = mmKegiatanMap();
 
                     var filtered = mmCache.filter(function (m) {
                         if (!m.aktif) return false;
@@ -7288,17 +7306,25 @@
 
                     body.innerHTML = filtered.map(function (m) {
                         var k = mmNormKey(m.sobatId);
-                        var exists = !!existing[k];
+                        var entry = kegMap[k];
+                        var joinedList = entry ? entry.list : [];
+                        var exists = !!(entry && (entry.seen[String(kegId)] || entry.seen['ALL']));
                         var checked = !exists && !!mmSelected[k];
                         var nikOk = String(m.statusNik || '').toLowerCase() === 'terverifikasi';
+                        var kegHtml = joinedList.length
+                            ? '<div style="display:flex;flex-wrap:wrap;gap:4px;">' + joinedList.map(function (item) {
+                                var isTarget = String(item.kegId) === String(kegId) || item.kegId === 'ALL';
+                                return '<span class="badge ' + (isTarget ? 'badge-info' : 'badge-warning') + '" style="font-size:11px;white-space:nowrap;" title="' + esc(item.nama) + '">' + (isTarget ? '<i class="bi bi-check-lg"></i> ' : '') + esc(item.kode) + '</span>';
+                            }).join('') + '</div>'
+                            : '<span class="text-xs text-muted">Belum ada</span>';
                         return '<tr>' +
-                            '<td data-label="Pilih"><input type="checkbox" class="mm-chk" data-sobat="' + esc(k) + '" ' + (checked ? 'checked' : '') + ' ' + (exists ? 'disabled' : '') + '></td>' +
+                            '<td data-label="Pilih" style="text-align:center;"><input type="checkbox" class="mm-chk" data-sobat="' + esc(k) + '" ' + (checked ? 'checked' : '') + ' ' + (exists ? 'disabled' : '') + '></td>' +
                             '<td data-label="SOBAT ID" style="white-space:nowrap;"><span class="mono">' + esc(m.sobatId) + '</span></td>' +
                             '<td data-label="Nama Lengkap">' + esc(m.nama) + '</td>' +
                             '<td data-label="Posisi" class="text-xs">' + esc(m.posisi || '-') + '</td>' +
                             '<td data-label="Kecamatan" class="text-xs">' + esc(m.kecamatan || '-') + '</td>' +
-                            '<td data-label="Status NIK">' + (m.statusNik ? ('<span class="badge ' + (nikOk ? 'badge-success' : 'badge-warning') + '">' + esc(m.statusNik) + '</span>') : '<span class="text-xs text-muted">-</span>') + '</td>' +
-                            '<td data-label="Status">' + (exists ? '<span class="badge badge-info">Sudah ada</span>' : '<span class="badge badge-success">Tersedia</span>') + '</td>' +
+                            '<td data-label="Status NIK" style="text-align:center;">' + (m.statusNik ? ('<span class="badge ' + (nikOk ? 'badge-success' : 'badge-warning') + '">' + esc(m.statusNik) + '</span>') : '<span class="text-xs text-muted">-</span>') + '</td>' +
+                            '<td data-label="Kegiatan Diikuti">' + kegHtml + '</td>' +
                             '</tr>';
                     }).join('');
 
