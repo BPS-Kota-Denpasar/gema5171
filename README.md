@@ -53,7 +53,7 @@ Aplikasi web **BPS Kota Denpasar (5171)** untuk pembuatan, pemantauan, dan penge
 - **Template "Open" 2 Halaman**: Generator otomatis halaman tabel kegiatan + tanda tangan + dokumentasi 2 foto.
 - **Form Builder & Scanner Docs**: Deteksi placeholder `{{key}}` otomatis serta tombol **`+ Wilkerstat (4 Field)`**.
 - **Monitoring Terpadu**: **KPI Dinamis**, **Daftar Laporan**, **Rekap Petugas × Tanggal** (dengan penanda **`KL`** lintas kegiatan), **Kalender Monitoring**, dan **Riwayat Penghapusan**.
-- **Export & Impor Excel Native (`.xlsx`)**: Export tanpa kolom duplikat (format Plain Text `@`), impor massal petugas tanpa CDN (cek duplikat wajib via **NIP / Sobat ID**), dan pemilih **`Master_Mitra`** (siap untuk Mitra 2027).
+- **Export & Impor Excel Native (`.xlsx`)**: Export tanpa kolom duplikat (format Plain Text `@`), impor massal petugas tanpa CDN (cek duplikat wajib via **NIP / Sobat ID**), dan pemilih **`Master_Mitra`** dengan format **40 kolom (`A`–`AN`)** sesuai ekspor **Manajemen Mitra / SOBAT BPS** (bisa tempel/impor langsung tanpa atur ulang kolom, siap untuk Mitra 2027).
 - **Responsif Penuh**: Nyaman di HP (`<= 640px`), Tablet (`641px–1024px`), dan Laptop (`> 1024px`).
 
     </td>

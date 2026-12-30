@@ -2589,16 +2589,17 @@
                         <thead>
                             <tr>
                                 <th style="width:36px;"></th>
-                                <th>Sobat ID</th>
-                                <th>Nama Mitra</th>
-                                <th>Tahun</th>
+                                <th>SOBAT ID</th>
+                                <th>Nama Lengkap</th>
+                                <th>Posisi</th>
                                 <th>Kecamatan</th>
+                                <th>Status NIK</th>
                                 <th>Status</th>
                             </tr>
                         </thead>
                         <tbody id="mm_body">
                             <tr>
-                                <td colspan="6" class="empty-row">Memuat data Master_Mitra...</td>
+                                <td colspan="7" class="empty-row">Memuat data Master_Mitra...</td>
                             </tr>
                         </tbody>
                     </table>
@@ -7230,12 +7231,12 @@
                     });
 
                     if (!mmCache.length) {
-                        body.innerHTML = '<tr><td colspan="6" class="empty-row">Sheet Master_Mitra masih kosong. Isi daftar Mitra (misal 2027) di Google Sheets untuk mulai memilih.</td></tr>';
+                        body.innerHTML = '<tr><td colspan="7" class="empty-row">Sheet Master_Mitra masih kosong. Tempel data ekspor Manajemen Mitra (40 kolom) ke Google Sheets untuk mulai memilih.</td></tr>';
                         updateMmCount();
                         return;
                     }
                     if (!filtered.length) {
-                        body.innerHTML = '<tr><td colspan="6" class="empty-row">Tidak ada mitra yang sesuai filter.</td></tr>';
+                        body.innerHTML = '<tr><td colspan="7" class="empty-row">Tidak ada mitra yang sesuai filter.</td></tr>';
                         updateMmCount();
                         return;
                     }
@@ -7244,12 +7245,14 @@
                         var k = mmNormKey(m.sobatId);
                         var exists = !!existing[k];
                         var checked = !exists && !!mmSelected[k];
+                        var nikOk = String(m.statusNik || '').toLowerCase() === 'terverifikasi';
                         return '<tr>' +
                             '<td data-label="Pilih"><input type="checkbox" class="mm-chk" data-sobat="' + esc(k) + '" ' + (checked ? 'checked' : '') + ' ' + (exists ? 'disabled' : '') + '></td>' +
-                            '<td data-label="Sobat ID" style="white-space:nowrap;"><span class="mono">' + esc(m.sobatId) + '</span></td>' +
-                            '<td data-label="Nama Mitra">' + esc(m.nama) + '</td>' +
-                            '<td data-label="Tahun">' + esc(m.tahun || '-') + '</td>' +
-                            '<td data-label="Kecamatan">' + esc(m.kecamatan || '-') + '</td>' +
+                            '<td data-label="SOBAT ID" style="white-space:nowrap;"><span class="mono">' + esc(m.sobatId) + '</span></td>' +
+                            '<td data-label="Nama Lengkap">' + esc(m.nama) + '</td>' +
+                            '<td data-label="Posisi" class="text-xs">' + esc(m.posisi || '-') + '</td>' +
+                            '<td data-label="Kecamatan" class="text-xs">' + esc(m.kecamatan || '-') + '</td>' +
+                            '<td data-label="Status NIK">' + (m.statusNik ? ('<span class="badge ' + (nikOk ? 'badge-success' : 'badge-warning') + '">' + esc(m.statusNik) + '</span>') : '<span class="text-xs text-muted">-</span>') + '</td>' +
                             '<td data-label="Status">' + (exists ? '<span class="badge badge-info">Sudah ada</span>' : '<span class="badge badge-success">Tersedia</span>') + '</td>' +
                             '</tr>';
                     }).join('');
