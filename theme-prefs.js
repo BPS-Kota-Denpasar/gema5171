@@ -621,7 +621,7 @@
             bd.innerHTML = [
                 '<div id="gemaChangelogCard">',
                 '  <div id="gemaChangelogHeader">',
-                '    <div><h3 id="gemaChangelogTitle">Riwayat Pembaruan</h3><p id="gemaChangelogSub">Klik kartu versi untuk melihat daftar perubahan</p></div>',
+                '    <div><h3 id="gemaChangelogTitle">Riwayat Perubahan</h3><p id="gemaChangelogSub">Klik kartu versi untuk membuka detail perubahan</p></div>',
                 '    <button type="button" id="gemaChangelogX" class="gp-close" aria-label="Tutup">&times;</button>',
                 '  </div>',
                 '  <div id="gemaChangelogBody"></div>',
@@ -639,10 +639,8 @@
             });
         }
 
-        document.getElementById('gemaChangelogTitle').textContent = opts.title || 'Riwayat Pembaruan (5 Versi Terakhir)';
-        document.getElementById('gemaChangelogSub').textContent = isAdmin
-            ? 'Menampilkan hingga 5 rilis terakhir (klik kartu untuk membuka detail)'
-            : 'Pembaruan yang dirasakan pengguna pada 5 versi terakhir (klik kartu)';
+        document.getElementById('gemaChangelogTitle').textContent = opts.title || 'Riwayat Perubahan';
+        document.getElementById('gemaChangelogSub').textContent = 'Klik kartu versi untuk membuka detail perubahan';
 
         var body = document.getElementById('gemaChangelogBody');
         body.innerHTML = '';
